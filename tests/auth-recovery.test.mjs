@@ -22,7 +22,7 @@ test('restored page appears before member read, remains inert until validation',
  let resolveRead;const pending=new Promise(r=>resolveRead=r);const shown=[];
  const nodes=new Proxy({}, {get:(o,k)=>o[k] ||= {textContent:'',classList:{add(){},remove(){}}}});
  const dashboard={inert:false},boot={};let renders=0,cleared=false;
- const ctx=vm.createContext({state:{},authRevision:0,readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'}},posts:[{id:'p'}]}),
+ const ctx=vm.createContext({state:{},authRevision:0,readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'}},posts:[{id:'p'}],reviewSummaries:[]}),
  clearReturnCache:()=>cleared=true,reviewReady:new Set(),feedHasSnapshot:false,feedLoadedAt:0,dashboardPage:dashboard,bootPage:boot,
  showOnly:p=>shown.push(p),renderFeed:()=>renders++,document:{getElementById:id=>nodes[id]},db:{},doc(){},getDoc:()=>pending,withTimeout:p=>p,
  auth:{},signOut:async()=>{},});

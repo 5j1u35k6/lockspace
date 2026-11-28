@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.26.0">
+  <meta name="application-version" content="0.27.0">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js">
   <title>lockspace. 會員登入</title>
@@ -262,6 +262,16 @@
     .site-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 42px; padding-top: 20px; border-top: 1px solid #ffffff16; color: var(--muted); font-size: 12px; }
     .site-footer a { color: #d8d5e0; }
     .modal-dialog { width: min(620px, calc(100% - 28px)); padding: 0; border: 1px solid #b6ff704d; border-radius: 8px; background: var(--panel); color: var(--text); }
+    #reportDialog { max-height: min(90vh, 820px); max-height: min(90dvh, 820px); overflow: auto; overscroll-behavior: contain; }
+    #reportDialog > .modal-head { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+    .report-form-body { padding: 18px; }
+    .report-task-preview { padding: 12px; border: 1px solid #ffffff18; border-radius: 6px; background: #ffffff06; overflow-wrap: anywhere; }
+    .report-reasons { display: grid; gap: 7px; margin: 14px 0; padding: 0; border: 0; }
+    .report-reasons legend { margin-bottom: 8px; color: #d9d6e1; font-size: 14px; font-weight: 700; }
+    .report-reason-option { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 9px 11px; border: 1px solid #ffffff16; border-radius: 6px; background: #ffffff05; }
+    .report-reason-option input { width: 18px; height: 18px; min-height: 0; flex: none; margin: 0; padding: 0; border: 0; background: transparent; accent-color: var(--lime); }
+    .report-form-body textarea { min-height: 96px; }
+    #reportMessage { min-height: 22px; }
     #taskIdeaDialog{max-height:min(88vh,900px);max-height:min(88dvh,900px);overflow:auto;overscroll-behavior:contain}#taskIdeaDialog>.modal-head{position:sticky;top:0;z-index:1;background:var(--panel)}.task-idea-history{padding:18px;border-top:1px solid #ffffff16}.task-idea-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.task-idea-history-head h2{margin:0;font-size:18px}.own-task-idea-list{display:grid;gap:10px}.own-task-idea{padding:13px;border:1px solid #ffffff16;border-radius:6px;overflow-wrap:anywhere}.own-task-idea-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.own-task-idea p{margin:10px 0 0;white-space:pre-wrap;font-size:14px}.own-task-idea-state{padding:4px 8px;border:1px solid #ffffff20;border-radius:999px;color:var(--muted)}.own-task-idea-state.approved{color:var(--lime);border-color:#b6ff7040;background:#b6ff7010}.own-task-idea-state.rejected{color:var(--red);border-color:#ff91a640;background:#ff91a610}.task-idea-history-status{padding:10px 12px;border:1px solid #ffffff16;border-radius:6px;color:var(--muted);font-size:13px}.task-idea-history-status.error{border-color:#ff617538;color:#ffb0bf}#taskIdeaMessage.error{color:#ffb0bf}#taskIdeaDialog button:disabled{opacity:.6;cursor:wait}@media(max-width:420px){.task-idea-history-head{align-items:flex-start;flex-wrap:wrap}.task-idea-history{padding:16px}.task-idea-history-head .button{min-height:44px}}
     .modal-dialog::backdrop { background: #000d; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid #ffffff16; }
@@ -286,7 +296,7 @@
       .option-menu { grid-template-columns: 1fr; }
     }
   </style>
-  <link rel="stylesheet" href="welcome.css?v=0.26.0">
+  <link rel="stylesheet" href="welcome.css?v=0.27.0">
 </head>
 <body>
   <button id="authLanguageButton" class="language-button auth-language-button" type="button" aria-label="選擇語言" title="選擇語言"><span class="globe-icon" aria-hidden="true"></span></button>
@@ -379,7 +389,7 @@
         <p id="signupError" class="error hidden" role="alert"></p>
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
-      <p class="version-stamp">Lockspace v0.26.0</p>
+      <p class="version-stamp">Lockspace v0.27.0</p>
     </section>
   </main>
 
@@ -571,7 +581,7 @@
       <label class="check-row"><input type="checkbox" name="publicDataConsent" required><span>我已閱讀並同意<a href="privacy.html" target="_blank">隱私權政策</a>及<a href="terms.html" target="_blank">平台使用須知、條款與懲處規範</a>；我同意標示為「公開」的已填資料顯示給平台會員，私人道具庫不包含在公開範圍內。</span></label>
       <p id="profileError" class="error hidden" role="alert" tabindex="-1"></p>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.26.0</p>
+      <p class="version-stamp">Lockspace v0.27.0</p>
     </form>
   </main>
 
@@ -620,7 +630,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.26.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -644,7 +654,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.26.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog">
@@ -664,6 +674,27 @@
       <section id="feedbackRepliesSection" class="version-rules hidden"><h2 style="color:var(--text);font-size:18px">問題回饋</h2><div id="notificationsList" class="notification-list"></div></section>
       <section class="version-rules"><h2 style="color:var(--text);font-size:18px">版本編號規則</h2><p class="muted"><strong>主版本號</strong>：不相容的 API 或資料契約修改。</p><p class="muted"><strong>次版本號</strong>：向下相容的新功能。</p><p class="muted"><strong>修訂號</strong>：向下相容的問題修正。</p></section>
     </div>
+  </dialog>
+
+  <dialog id="reportDialog" class="modal-dialog" aria-labelledby="reportTitle">
+    <div class="modal-head"><strong id="reportTitle" data-no-translate>檢舉任務</strong><button id="closeReport" class="button quiet" type="button" data-no-translate>關閉</button></div>
+    <form id="reportForm">
+      <div class="report-form-body">
+        <p id="reportIntro" class="muted" data-no-translate>請選擇最符合的原因，平台會交由管理員查看任務與說明。</p>
+        <div id="reportTaskPreview" class="report-task-preview notranslate" data-no-translate></div>
+        <fieldset class="report-reasons">
+          <legend id="reportReasonHeading" data-no-translate>檢舉原因</legend>
+          <label class="report-reason-option"><input type="radio" name="reason" value="code_mismatch" required><span id="reportReasonCode" data-no-translate>驗證碼不符</span></label>
+          <label class="report-reason-option"><input type="radio" name="reason" value="action_mismatch" required><span id="reportReasonAction" data-no-translate>動作不符</span></label>
+          <label class="report-reason-option"><input type="radio" name="reason" value="ai_generated" required><span id="reportReasonAI" data-no-translate>疑似使用人工智慧工具</span></label>
+          <label class="report-reason-option"><input type="radio" name="reason" value="unauthorized_content" required><span id="reportReasonConsent" data-no-translate>未經同意或其他違規內容</span></label>
+          <label class="report-reason-option"><input type="radio" name="reason" value="other" required><span id="reportReasonOther" data-no-translate>其他原因</span></label>
+        </fieldset>
+        <label><span id="reportDetailsLabel" data-no-translate>補充說明</span> <span id="reportOtherRequired" class="muted" data-no-translate>（其他原因必填，最多 400 字）</span><textarea id="reportDetails" name="details" maxlength="400" rows="4" placeholder="請簡單描述你看到的狀況"></textarea></label>
+        <p id="reportMessage" class="muted" role="status" aria-live="polite" data-no-translate></p>
+      </div>
+      <div class="modal-actions"><button id="submitReport" class="button primary" type="submit" data-no-translate>送出檢舉</button></div>
+    </form>
   </dialog>
 
   <dialog id="taskIdeaDialog" class="modal-dialog">
@@ -695,7 +726,7 @@
     <div class="guide-content"><span class="guide-icon" data-guide-icon aria-hidden="true"></span><h2 id="guideTitle" data-guide-title tabindex="-1"></h2><p class="guide-entry" data-guide-entry></p><div class="guide-example" data-guide-example aria-hidden="true"></div><p data-guide-body></p></div>
     <div class="guide-actions"><button class="button secondary" type="button" data-guide-back>上一步</button><button class="button primary" type="button" data-guide-next>下一步</button></div>
   </dialog>
-  <script src="entry.js?v=0.26.0"></script>
+  <script src="entry.js?v=0.27.0"></script>
   <script type="module">
     import { createWriteTracker } from "./confirmed-actions.js";
     import { createOnboarding } from "./onboarding.js";
@@ -940,9 +971,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.26.0";
+    const APP_VERSION = "0.27.0";
     const RELEASE_NOTES = [
-      { version: "0.26.0", date: "2026-11-28", changes: ["註冊後提供五步新手引導，也能從我的帳號重新開啟。", "檢舉與驗證送出時立即顯示進度，連線較慢也有明確提示。"] },
+      { version: "0.27.0", date: "2026-11-29", changes: ["重新開啟驗證紀錄時先呈現上次結果摘要，再於背景更新最新驗證資料。", "檢舉可選擇原因並補充說明，協助管理員更清楚了解狀況。"] },
       { version: "0.25.2", date: "2026-11-27", changes: ["註冊與會員資料的選項統一使用平台內建選單。"] },
       { version: "0.25.1", date: "2026-11-27", changes: ["手機註冊短欄位改為兩欄，減少留白與捲動。", "選單排列更緊湊，保留容易點選的大小。"] },
       { version: "0.25.0", date: "2026-11-27", changes: ["再次開啟時先顯示最近內容，再於背景更新。", "登出會清除這台裝置的最近紀錄。"] },
@@ -1007,6 +1038,7 @@
       previewUrl: "",
       posts: [],
       reviews: [],
+      reviewSummaryCache: new Map(),
       members: new Map(),
       feedback: [],
       dailyTask: null
@@ -1255,7 +1287,7 @@
     document.addEventListener("click", event => {
       if (!accountMenu.contains(event.target)) accountMenu.open = false;
     });
-    const feedWrites = createWriteTracker({ notify: () => updateFeedActionStates() });
+    const feedWrites = createWriteTracker({ notify: (key, entry) => { updateFeedActionStates(); updateReportComposerStatus(key, entry); } });
     const onboarding = createOnboarding({ dialog: document.getElementById("onboardingDialog"), getUid: () => state.member?.uid });
     document.getElementById("onboardingButton").addEventListener("click", () => { document.querySelector(".account-menu").open = false; onboarding.start(); });
     setupCustomSelects();
@@ -1281,6 +1313,10 @@
     document.getElementById("photoInput").addEventListener("change", event => choosePhoto(event.target.files[0]));
     document.getElementById("upload").addEventListener("submit", submitPreview);
     document.getElementById("taskIdeaForm").addEventListener("submit", submitTaskIdea);
+    document.getElementById("reportForm").addEventListener("submit", submitReportComposer);
+    document.getElementById("reportForm").addEventListener("change", updateReportComposerForm);
+    document.getElementById("reportDetails").addEventListener("input", updateReportComposerForm);
+    document.getElementById("closeReport").addEventListener("click", () => document.getElementById("reportDialog").close());
     document.getElementById("confirmAdultButton").addEventListener("click", confirmAgeGate);
     document.getElementById("ageGateDialog").addEventListener("cancel", event => event.preventDefault());
     document.getElementById("closeMemberProfile").addEventListener("click", () => document.getElementById("memberProfileDialog").close());
@@ -2010,6 +2046,27 @@
 
     const FEED_PAGE_SIZE = 5;
     const reviewReady = new Set();
+    const REPORT_REASON_LABELS = { code_mismatch:"驗證碼不符", action_mismatch:"動作不符", ai_generated:"疑似使用人工智慧工具", unauthorized_content:"未經同意或其他違規內容", other:"其他原因" };
+    const REPORT_UI_COPY = {
+      "zh-Hant":{title:"檢舉任務",close:"關閉",intro:"請選擇最符合的原因，平台會交由管理員查看任務與說明。",heading:"檢舉原因",code:"驗證碼不符",action:"動作不符",ai:"疑似使用人工智慧工具",consent:"未經同意或其他違規內容",other:"其他原因",details:"補充說明",otherRequired:"（其他原因必填，最多 400 字）",placeholder:"請簡單描述你看到的狀況",submit:"送出檢舉",sending:"正在送出檢舉…",slow:"連線較慢，檢舉仍在確認中，請稍候。",failed:"檢舉未能送出，原因已保留，請重試。",retry:"檢舉未能送出，原因已保留，請確認連線後重試。",duplicate:"你已檢舉過這個任務。",sent:"檢舉已送出，謝謝你協助維護內容。",confirmed:"檢舉已確認；同一任務不會重複建立檢舉。"},
+      en:{title:"Report task",close:"Close",intro:"Choose the closest reason. A moderator will review the task and your note.",heading:"Reason for report",code:"Verification code does not match",action:"Action does not match",ai:"Suspected use of AI tools",consent:"Non-consensual or other rule violation",other:"Other",details:"Additional details",otherRequired:"(Required for Other, up to 400 characters)",placeholder:"Briefly describe what you noticed",submit:"Submit report",sending:"Sending your report…",slow:"The connection is slow. Your report is still being confirmed; please wait.",failed:"Your report could not be sent. Your reason is saved; please try again.",retry:"Your report could not be sent. Your reason is saved; check your connection and try again.",duplicate:"You have already reported this task.",sent:"Your report was sent. Thanks for helping keep the community safe.",confirmed:"Report confirmed. A task can only be reported once."},
+      "zh-Hans":{title:"举报任务",close:"关闭",intro:"请选择最符合的原因，平台会交由管理员查看任务与说明。",heading:"举报原因",code:"验证码不符",action:"动作不符",ai:"疑似使用人工智能工具",consent:"未经同意或其他违规内容",other:"其他原因",details:"补充说明",otherRequired:"（其他原因必填，最多 400 字）",placeholder:"请简单描述你看到的情况",submit:"提交举报",sending:"正在提交举报…",slow:"连接较慢，举报仍在确认中，请稍候。",failed:"举报未能提交，原因已保留，请重试。",retry:"举报未能提交，原因已保留，请确认连接后重试。",duplicate:"你已举报过这个任务。",sent:"举报已提交，谢谢你协助维护内容。",confirmed:"举报已确认；同一任务不会重复创建举报。"},
+      ja:{title:"タスクを報告",close:"閉じる",intro:"最も当てはまる理由を選んでください。管理者がタスクと説明を確認します。",heading:"報告理由",code:"認証コードが一致しない",action:"動作が一致しない",ai:"AIツールの使用が疑われる",consent:"同意のない内容、またはその他の違反",other:"その他",details:"補足説明",otherRequired:"（その他の場合は必須、400文字まで）",placeholder:"気づいた点を簡単に説明してください",submit:"報告を送信",sending:"報告を送信中…",slow:"接続が遅れています。報告を確認中です。そのままお待ちください。",failed:"報告を送信できませんでした。内容は保持されています。もう一度お試しください。",retry:"報告を送信できませんでした。内容は保持されています。接続を確認して再試行してください。",duplicate:"このタスクはすでに報告されています。",sent:"報告を送信しました。コミュニティの安全にご協力ありがとうございます。",confirmed:"報告を確認しました。同じタスクは一度だけ報告できます。"},
+      ko:{title:"작업 신고",close:"닫기",intro:"가장 적합한 사유를 선택해 주세요. 관리자가 작업과 설명을 확인합니다.",heading:"신고 사유",code:"인증 코드 불일치",action:"동작 불일치",ai:"AI 도구 사용 의심",consent:"동의 없는 콘텐츠 또는 기타 규칙 위반",other:"기타",details:"추가 설명",otherRequired:"(기타 선택 시 필수, 최대 400자)",placeholder:"확인한 내용을 간단히 설명해 주세요",submit:"신고 제출",sending:"신고를 제출하는 중…",slow:"연결이 느립니다. 신고가 확인 중이니 잠시 기다려 주세요.",failed:"신고를 제출하지 못했습니다. 사유는 보존되었으니 다시 시도해 주세요.",retry:"신고를 제출하지 못했습니다. 사유는 보존되었습니다. 연결을 확인한 뒤 다시 시도해 주세요.",duplicate:"이 작업은 이미 신고했습니다.",sent:"신고를 제출했습니다. 커뮤니티를 안전하게 유지하는 데 도움을 주셔서 감사합니다.",confirmed:"신고가 확인되었습니다. 같은 작업은 한 번만 신고할 수 있습니다."}
+    };
+    function reportCopy(key) {
+      const language = document.getElementById("languageSelect")?.value || "zh-Hant";
+      return (REPORT_UI_COPY[language] || REPORT_UI_COPY.en)[key] || REPORT_UI_COPY.en[key] || key;
+    }
+    function updateReportComposerLanguage() {
+      const labels = { reportTitle:"title", closeReport:"close", reportIntro:"intro", reportReasonHeading:"heading", reportReasonCode:"code", reportReasonAction:"action", reportReasonAI:"ai", reportReasonConsent:"consent", reportReasonOther:"other", reportDetailsLabel:"details", reportOtherRequired:"otherRequired", submitReport:"submit" };
+      Object.entries(labels).forEach(([id, key]) => { const element = document.getElementById(id); if (element) element.textContent = reportCopy(key); });
+      document.getElementById("reportDetails").placeholder = reportCopy("placeholder");
+      const action = reportComposer.reporterUid && reportComposer.submissionId ? feedWrites.get(`report:${reportComposer.reporterUid}:${reportComposer.submissionId}`) : null;
+      const status = { pending:"sending", slow:"slow", failed:"failed", confirmed:"confirmed" }[action?.status];
+      if (status) document.getElementById("reportMessage").textContent = reportCopy(status);
+    }
+    const reportComposer = { submissionId:null, reporterUid:null, pendingKey:null };
     let feedLoadedAt = 0;
     let feedHasSnapshot = false;
     let feedLoadRevision = 0, feedCursor = null, feedHasMore = false, feedLoading = false, profileLoadRevision = 0;
@@ -2063,7 +2120,7 @@
       status.textContent = feedStatusKind === "loading" ? text.loading : feedStatusKind === "failed" ? `${text.failed}${state.posts.length ? ` ${text.saved}` : ""}` : "";
       renderFeedBrowser();
     }
-    document.getElementById("languageSelect").addEventListener("change", () => { renderFeedStatus(); if (state.member) renderFeed(); });
+    document.getElementById("languageSelect").addEventListener("change", () => { renderFeedStatus(); updateReportComposerLanguage(); if (state.member) renderFeed(); });
     renderFeedStatus();
 
     async function loadSubmissions({ append = false } = {}) {
@@ -2085,15 +2142,14 @@
         if (revision !== feedLoadRevision || state.member?.uid !== uid) return false;
         const posts = snapshot.docs.map(item => ({ id:item.id, ...item.data() }));
         const ids = posts.map(post => post.id);
-        if (!append) reviewReady.clear();
-        ids.forEach(id => reviewReady.delete(id));
         state.posts = [...new Map([...(append ? state.posts : []), ...posts].map(post => [post.id, post])).values()];
-        // Show available photos immediately; voting stays unavailable until reviews arrive.
+        // Photos stay available at once; result controls remain quiet until verified counts arrive.
         renderFeed();
         const reviewSnapshot = ids.length ? await withTimeout(getDocs(query(collection(db, "reviews"), where("submissionId", "in", ids))), 12000, "review-load-timeout") : null;
         if (revision !== feedLoadRevision || state.member?.uid !== uid) return false;
         const reviews = reviewSnapshot ? reviewSnapshot.docs.map(item => ({ id:item.id, ...item.data() })) : [];
-        ids.forEach(id => reviewReady.add(id));
+        if (!append) { reviewReady.clear(); state.reviewSummaryCache.clear(); }
+        ids.forEach(id => { reviewReady.add(id); state.reviewSummaryCache.delete(id); });
         // A read started before an acknowledged vote may still return an older snapshot.
         const loadedIds = new Set(state.posts.map(post => post.id));
         const newerVotes = [...acknowledgedReviews.values()].filter(item => item.epoch > reviewEpochAtStart && item.review.reviewerId === uid && loadedIds.has(item.review.submissionId)).map(item => item.review);
@@ -2104,7 +2160,7 @@
         feedStatusKind = "";
         feedLoadedAt = Date.now();
         feedHasSnapshot = true;
-        writeReturnCache(state.member, state.posts);
+        writeReturnCache(state.member, state.posts, state.reviews);
         renderFeed();
         return true;
       } catch (error) {
@@ -2175,12 +2231,13 @@
         const taskType = displayTaskType(rawTaskType);
         const taskInstruction = post.taskInstruction || (isLegacyCodeTask ? CODE_TASK.instruction : "");
         const reviews = state.reviews.filter(review => review.submissionId === post.id);
-        const approved = reviews.filter(review => review.decision === "approved").length;
-        const rejected = reviews.filter(review => review.decision === "rejected").length;
+        const cachedReviewSummary = !reviewReady.has(post.id) ? state.reviewSummaryCache.get(post.id) : null;
+        const approved = cachedReviewSummary?.approved ?? reviews.filter(review => review.decision === "approved").length;
+        const rejected = cachedReviewSummary?.rejected ?? reviews.filter(review => review.decision === "rejected").length;
         const totalReviews = approved + rejected;
         const matchRate = totalReviews ? Math.round((approved / totalReviews) * 100) : 0;
         const mine = reviews.find(review => review.reviewerId === state.member.uid);
-        const reviewControls = !reviewReady.has(post.id) ? `<span class="review-result">正在讀取驗證結果，照片可以先看。</span>` : post.ownerId === state.member.uid
+        const reviewControls = cachedReviewSummary ? `<span class="review-result">符合率 ${matchRate}% · ${totalReviews} 人驗證（背景更新中）</span>` : !reviewReady.has(post.id) ? "" : post.ownerId === state.member.uid
           ? `<span class="review-result">符合率 ${matchRate}% · ${totalReviews} 人驗證</span>`
           : mine
             ? `<span class="review-result">你已選擇${mine.decision === "approved" ? "符合條件" : "不符合條件"} · 符合率 ${matchRate}% · ${totalReviews} 人驗證</span>`
@@ -2197,7 +2254,7 @@
         </article>`;
       }).join("");
       feed.querySelectorAll("[data-review]").forEach(button => { button.disabled = reviewLocks.has(button.dataset.submission); button.addEventListener("click", () => reviewSubmission(button)); });
-      feed.querySelectorAll("[data-report]").forEach(button => button.addEventListener("click", () => reportSubmission(button)));
+      feed.querySelectorAll("[data-report]").forEach(button => button.addEventListener("click", () => openReportComposer(button.dataset.report)));
       feed.querySelectorAll("[data-member-profile]").forEach(button => button.addEventListener("click", () => openMemberProfile(button.dataset.memberProfile)));
       updateFeedActionStates();
     }
@@ -2288,17 +2345,79 @@
         const confirmedReview = { id, ...review };
         acknowledgedReviews.set(id, { epoch: ++reviewWriteEpoch, review: confirmedReview });
         state.reviews = [...state.reviews.filter(item => item.id !== id), confirmedReview];
+        writeReturnCache(state.member, state.posts, state.reviews);
       }
       reviewLocks.delete(submissionId);
       renderFeed();
     }
 
-    function reportSubmission(button) {
-      const uid = state.member?.uid, submissionId = button.dataset.report;
-      if (!uid || !submissionId) return;
-      return feedWrites.run(`report:${uid}:${submissionId}`, () => setDoc(doc(db, "reports", `${submissionId}_${uid}`), {
-        submissionId, reporterId: uid, createdAt: new Date().toISOString(), status: "open"
-      }));
+    function updateReportComposerForm() {
+      const form = document.getElementById("reportForm"), reason = form.elements.reason.value;
+      const details = document.getElementById("reportDetails"), key = reportComposer.reporterUid && reportComposer.submissionId ? `report:${reportComposer.reporterUid}:${reportComposer.submissionId}` : "";
+      const action = key ? feedWrites.get(key) : null;
+      details.required = reason === "other";
+      const locked = reportComposer.pendingKey === key || ["pending", "slow", "confirmed"].includes(action?.status);
+      form.querySelectorAll("input, textarea").forEach(field => { field.disabled = locked; });
+      document.getElementById("submitReport").disabled = locked || !reason || (reason === "other" && !details.value.trim());
+    }
+
+    function updateReportComposerStatus(key, entry) {
+      if (!reportComposer.submissionId || key !== `report:${reportComposer.reporterUid}:${reportComposer.submissionId}`) return;
+      const message = document.getElementById("reportMessage");
+      if (entry.status === "pending") message.textContent = reportCopy("sending");
+      else if (entry.status === "slow") message.textContent = reportCopy("slow");
+      else if (entry.status === "failed") message.textContent = reportCopy("failed");
+      updateReportComposerForm();
+    }
+
+    function openReportComposer(submissionId) {
+      const uid = state.member?.uid, post = state.posts.find(item => item.id === submissionId);
+      if (!uid || !post || post.ownerId === uid) return;
+      const keepDraft = reportComposer.submissionId === submissionId && reportComposer.reporterUid === uid;
+      reportComposer.submissionId = submissionId;
+      reportComposer.reporterUid = uid;
+      const form = document.getElementById("reportForm");
+      if (!keepDraft) form.reset();
+      updateReportComposerLanguage();
+      const type = displayTaskType(post.taskType || (post.taskCode ? "驗證任務碼" : "驗證任務"));
+      const detail = post.taskInstruction || post.taskCode || "";
+      document.getElementById("reportTaskPreview").textContent = detail ? `${type}｜${detail}` : type;
+      document.getElementById("reportMessage").textContent = "";
+      const action = feedWrites.get(`report:${uid}:${submissionId}`);
+      if (action?.status === "confirmed") document.getElementById("reportMessage").textContent = reportCopy("confirmed");
+      else if (action?.status === "pending") document.getElementById("reportMessage").textContent = reportCopy("sending");
+      else if (action?.status === "slow") document.getElementById("reportMessage").textContent = reportCopy("slow");
+      else if (action?.status === "failed") document.getElementById("reportMessage").textContent = reportCopy("failed");
+      updateReportComposerForm();
+      const dialog = document.getElementById("reportDialog");
+      if (!dialog.open) dialog.showModal();
+      form.querySelector('input[name="reason"]')?.focus({ preventScroll:true });
+    }
+
+    async function submitReportComposer(event) {
+      event.preventDefault();
+      const uid = state.member?.uid, submissionId = reportComposer.submissionId, revision = authRevision;
+      const key = uid && submissionId ? `report:${uid}:${submissionId}` : "";
+      if (!uid || uid !== reportComposer.reporterUid || !submissionId || reportComposer.pendingKey === key) return;
+      const form = event.currentTarget, formData = new FormData(form), reason = String(formData.get("reason") || ""), details = String(formData.get("details") || "").trim();
+      if (!REPORT_REASON_LABELS[reason] || (reason === "other" && !details)) { updateReportComposerForm(); return; }
+      reportComposer.pendingKey = key;
+      document.getElementById("reportMessage").textContent = reportCopy("sending");
+      updateReportComposerForm();
+      const result = await feedWrites.run(key, async () => {
+        const existing = await getDocs(query(collection(db, "reports"), where("submissionId", "==", submissionId), where("reporterId", "==", uid), limit(1)));
+        if (!existing.empty) return { duplicate:true };
+        await setDoc(doc(db, "reports", `${submissionId}_${uid}`), {
+          submissionId, reporterId:uid, createdAt:new Date().toISOString(), status:"open",
+          reason, details
+        });
+        return { duplicate:false };
+      }, { reason });
+      if (reportComposer.pendingKey === key) reportComposer.pendingKey = null;
+      if (state.member?.uid !== uid || revision !== authRevision || reportComposer.submissionId !== submissionId) return;
+      if (result.ok) document.getElementById("reportMessage").textContent = result.value?.duplicate ? reportCopy("duplicate") : reportCopy("sent");
+      else document.getElementById("reportMessage").textContent = reportCopy("retry");
+      updateReportComposerForm();
     }
 
     async function watermark(file) {
@@ -2397,6 +2516,7 @@
           state.member = cached.member;
           state.posts = cached.posts;
           state.reviews = [];
+          state.reviewSummaryCache = new Map(cached.reviewSummaries.map(summary => [summary.submissionId, summary]));
           reviewReady.clear();
           feedHasSnapshot = true;
           feedLoadedAt = 0;
@@ -2427,7 +2547,8 @@
         feedCursor = null; feedHasMore = false; feedLoading = false;
         reviewLocks.clear(); acknowledgedReviews.clear(); reviewWriteEpoch = 0;
         state.feedback = [];
-        for (const id of ["memberProfileDialog", "notificationsDialog", "taskIdeaDialog"]) { const dialog = document.getElementById(id); if (dialog.open) dialog.close(); }
+        for (const id of ["memberProfileDialog", "notificationsDialog", "taskIdeaDialog", "reportDialog"]) { const dialog = document.getElementById(id); if (dialog.open) dialog.close(); }
+        reportComposer.submissionId = null; reportComposer.reporterUid = null; reportComposer.pendingKey = null;
         document.getElementById("memberProfileTitle").textContent = "";
         document.getElementById("memberProfileContent").innerHTML = "";
         document.getElementById("notificationsList").innerHTML = "";
@@ -2437,6 +2558,7 @@
         document.getElementById("feedFilter").value = "all";
         state.posts = [];
         state.reviews = [];
+        state.reviewSummaryCache.clear();
         state.members = new Map();
         document.getElementById("feed").innerHTML = "";
         document.getElementById("feed").setAttribute("aria-busy", "false");

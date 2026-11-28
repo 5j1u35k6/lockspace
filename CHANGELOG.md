@@ -1,3 +1,10 @@
+## 0.27.0 — 2026-11-29
+
+- Load submission cards and their review results together, avoiding an intermediate per-card “reading results” message.
+- Cache only aggregate review totals with the recent feed; display those totals immediately on return and refresh them in the background.
+- Add reason categories and optional report details; require a moderator to view the task image and report reasons before deciding on each report.
+- Restrict new report reasons to the defined categories and allow admins to record only an open report's accepted or rejected decision.
+
 ## 0.26.0 — 2026-11-28
 
 - Bind admin login before optional language downloads; bundle the admin Firebase APIs locally and expose startup, sign-in, permission-check and retry states.

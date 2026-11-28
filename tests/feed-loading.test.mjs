@@ -10,7 +10,7 @@ function setup() {
   let calls=0;
   const renders=[];
   const ctx=vm.createContext({
-    state:{member:{uid:'viewer'},posts:[],reviews:[]},feedLoading:false,feedHasMore:false,feedCursor:null,feedLoadedAt:0,feedHasSnapshot:false,writeReturnCache(){},
+    state:{member:{uid:'viewer'},posts:[],reviews:[],reviewSummaryCache:new Map()},feedLoading:false,feedHasMore:false,feedCursor:null,feedLoadedAt:0,feedHasSnapshot:false,writeReturnCache(){},
     feedLoadRevision:0,reviewWriteEpoch:0,acknowledgedReviews:new Map(),reviewReady:new Set(),FEED_PAGE_SIZE:5,feedStatusKind:'',
     document:{getElementById:()=>({setAttribute(){},disabled:false})},db:{},
     collection:()=>({}),query:()=>({}),orderBy:()=>({}),limit:()=>({}),startAfter:()=>({}),where:()=>({}),
@@ -21,9 +21,10 @@ function setup() {
   vm.runInContext(fn+'\nthis.load = loadSubmissions;',ctx);
   return {ctx,renders,resolveReviews,rejectReviews,calls:()=>calls};
 }
-test('photos render before slow review query; controls become ready afterwards',async()=>{
+test('photos render immediately without the old loading message; controls become ready after fresh results',async()=>{
   const h=setup();const pending=h.ctx.load();await new Promise(r=>setImmediate(r));
   assert.deepEqual(h.renders,[{posts:1,ready:false}]);
+  assert.equal(html.includes('正在讀取驗證結果，照片可以先看。'),false);
   h.resolveReviews({docs:[]});await pending;
   assert.deepEqual(h.renders.at(-1),{posts:1,ready:true});assert.ok(h.ctx.feedLoadedAt>0);
 });

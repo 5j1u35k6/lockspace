@@ -193,15 +193,37 @@ service cloud.firestore {
 
       allow create: if isRegistered()
         && request.resource.data.keys().hasOnly([
-          "submissionId", "reporterId", "createdAt", "status"
+          "submissionId", "reporterId", "createdAt", "status",
+          "reason", "details"
         ])
         && request.resource.data.submissionId is string
         && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt.size() <= 40
+        && (
+          (request.resource.data.keys().hasAll(["reason", "details"])
+            && request.resource.data.reason in [
+              "code_mismatch", "action_mismatch", "ai_generated",
+              "unauthorized_content", "other"
+            ]
+            && request.resource.data.details is string
+            && request.resource.data.details.size() <= 400
+            && (request.resource.data.reason != "other"
+              || request.resource.data.details.size() > 0))
+          || !request.resource.data.keys().hasAny(["reason", "details"])
+        )
         && request.resource.data.status == "open"
         && reportId == request.resource.data.submissionId + "_" + request.auth.uid
         && exists(/databases/$(database)/documents/submissions/$(request.resource.data.submissionId));
 
-      allow update: if isAdmin();
+      allow update: if isAdmin()
+        && resource.data.status == "open"
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "status", "reviewedAt", "reviewedBy"
+        ])
+        && request.resource.data.status in ["accepted", "rejected"]
+        && request.resource.data.reviewedAt == request.time
+        && request.resource.data.reviewedBy == request.auth.uid;
       allow delete: if isAdmin()
         || (isRegistered() && resource.data.reporterId == request.auth.uid);
     }

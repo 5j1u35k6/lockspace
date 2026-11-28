@@ -5,10 +5,16 @@ let value=null;
 globalThis.localStorage={getItem:()=>value,setItem:(_,v)=>value=v,removeItem:()=>value=null};
 const member={uid:'one',account:'name',profile:{displayName:'Member',birthday:'private'},verification:{proofReady:true}};
 test('cache survives a new page read but omits private member fields and limits records',()=>{
- writeReturnCache(member,Array.from({length:8},(_,id)=>({id})));
+ writeReturnCache(member,Array.from({length:8},(_,id)=>({id})),[
+  {submissionId:0,reviewerId:'one',decision:'approved'},
+  {submissionId:0,reviewerId:'other',decision:'rejected'},
+ ]);
  const restored=readReturnCache('one');assert.equal(restored.posts.length,5);
  assert.deepEqual(restored.member.profile,{displayName:'Member'});
  assert.equal(restored.member.verification,undefined);
+ assert.deepEqual(restored.reviewSummaries[0],{submissionId:0,approved:1,rejected:1});
+ assert.equal('reviewerId' in restored.reviewSummaries[0],false);
+ assert.equal('decision' in restored.reviewSummaries[0],false);
 });
 test('account switching and logout remove previous content',()=>{
  writeReturnCache(member,[]);assert.equal(readReturnCache('two'),null);assert.equal(value,null);
