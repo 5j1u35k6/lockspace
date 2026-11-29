@@ -24,6 +24,7 @@ function setup() {
 test('photos render immediately without the old loading message; controls become ready after fresh results',async()=>{
   const h=setup();const pending=h.ctx.load();await new Promise(r=>setImmediate(r));
   assert.deepEqual(h.renders,[{posts:1,ready:false}]);
+  assert.equal(h.ctx.feedStatusKind, "");
   assert.equal(html.includes('正在讀取驗證結果，照片可以先看。'),false);
   h.resolveReviews({docs:[]});await pending;
   assert.deepEqual(h.renders.at(-1),{posts:1,ready:true});assert.ok(h.ctx.feedLoadedAt>0);

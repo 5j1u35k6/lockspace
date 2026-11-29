@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.27.1">
+  <meta name="application-version" content="0.27.2">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <script>
@@ -11,6 +11,48 @@
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v2"))
         document.documentElement.classList.add("restoring-session");
     } catch {}
+    // Bind navigation before the Firebase module downloads. Only navigation is replayed.
+    const homeNavigation = (() => {
+      let verified = false, bound = false, pending = null;
+      const root = document.documentElement;
+      function clear() {
+        pending = null;
+        root.classList.remove("opening-task");
+        const notice = document.getElementById("homeActionNotice");
+        if (notice) notice.textContent = "";
+      }
+      document.addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button || verified) return;
+        if (button.id === "taskBackButton" && root.classList.contains("opening-task")) {
+          event.stopImmediatePropagation();
+          clear();
+          return;
+        }
+        if (!button.closest("#dashboardPage")) return;
+        if (bound && ["dashboardLanguageButton", "logoutButton"].includes(button.id)) return;
+        event.stopImmediatePropagation();
+        if (!button.id && !button.dataset.memberProfile && !button.dataset.report) return;
+        pending = { id:button.id, profile:button.dataset.memberProfile, report:button.dataset.report };
+        root.classList.toggle("opening-task", button.id === "openTaskButton");
+        const label = button.querySelector("strong")?.textContent || button.getAttribute("aria-label") || button.textContent.trim();
+        document.getElementById("homeActionNotice").textContent = button.id === "openTaskButton" ? "" : "即將開啟：" + label;
+      }, true);
+      function replay() {
+        const action = pending;
+        clear();
+        if (!action) return;
+        const button = action.id ? document.getElementById(action.id)
+          : [...document.querySelectorAll("#feed button")].find(item => action.profile
+            ? item.dataset.memberProfile === action.profile : item.dataset.report === action.report);
+        button?.click();
+      }
+      return {
+        bind() { bound = true; if (["dashboardLanguageButton","logoutButton"].includes(pending?.id)) replay(); },
+        reset() { verified = false; clear(); },
+        ready() { verified = true; replay(); }
+      };
+    })();
   </script>
   <title>lockspace.</title>
   <meta name="description" content="Lockspace 18+ 成人會員社群：每天獲得隨機任務、提交驗證，也能把自己的任務點子送進每日任務池。僅限成年人自願參與。">
@@ -42,7 +84,10 @@
     button { color: inherit; cursor: pointer; }
     .hidden { display: none !important; }
     .restoring-session #authPage, .restoring-session .auth-language-button { display: none !important; }
-    .restoring-session #dashboardPage.hidden { display: block !important; }
+    html.opening-task #dashboardPage, html.opening-task #upload, html.opening-task #taskCode, html.opening-task #taskType { display: none !important; }
+    html.opening-task #taskPage { display: block !important; }
+    #homeActionNotice:not(:empty) { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: .6em 1em; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; z-index: 5; }
+    .restoring-session:not(.opening-task) #dashboardPage.hidden { display: block !important; }
     .boot-page, .auth-page, .registration-page {
       min-height: 100vh;
       display: grid;
@@ -304,7 +349,7 @@
       .option-menu { grid-template-columns: 1fr; }
     }
   </style>
-  <link rel="stylesheet" href="welcome.css?v=0.27.1">
+  <link rel="stylesheet" href="welcome.css?v=0.27.2">
 </head>
 <body>
   <button id="authLanguageButton" class="language-button auth-language-button" type="button" aria-label="選擇語言" title="選擇語言"><span class="globe-icon" aria-hidden="true"></span></button>
@@ -397,7 +442,7 @@
         <p id="signupError" class="error hidden" role="alert"></p>
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
-      <p class="version-stamp">Lockspace v0.27.1</p>
+      <p class="version-stamp">Lockspace v0.27.2</p>
     </section>
   </main>
 
@@ -589,11 +634,12 @@
       <label class="check-row"><input type="checkbox" name="publicDataConsent" required><span>我已閱讀並同意<a href="privacy.html" target="_blank">隱私權政策</a>及<a href="terms.html" target="_blank">平台使用須知、條款與懲處規範</a>；我同意標示為「公開」的已填資料顯示給平台會員，私人道具庫不包含在公開範圍內。</span></label>
       <p id="profileError" class="error hidden" role="alert" tabindex="-1"></p>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.27.1</p>
+      <p class="version-stamp">Lockspace v0.27.2</p>
     </form>
   </main>
 
-  <main id="dashboardPage" class="site-shell hidden" inert>
+  <div id="homeActionNotice" role="status"></div>
+  <main id="dashboardPage" class="site-shell hidden">
     <header class="topbar">
       <div class="topbar-brand"><div class="brand"><span class="brand-mark">⌑</span>lockspace<span class="brand-dot">.</span></div><button id="dashboardLanguageButton" class="language-button" type="button" aria-label="選擇語言" title="選擇語言"><span class="globe-icon" aria-hidden="true"></span></button></div>
       <details class="account-menu"><summary>我的帳號</summary><div class="header-actions">
@@ -638,7 +684,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.1</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.2</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -663,7 +709,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.1</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.2</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog">
@@ -735,7 +781,7 @@
     <div class="guide-content"><span class="guide-icon" data-guide-icon aria-hidden="true"></span><h2 id="guideTitle" data-guide-title tabindex="-1"></h2><p class="guide-entry" data-guide-entry></p><div class="guide-example" data-guide-example aria-hidden="true"></div><p data-guide-body></p></div>
     <div class="guide-actions"><button class="button secondary" type="button" data-guide-back>上一步</button><button class="button primary" type="button" data-guide-next>下一步</button></div>
   </dialog>
-  <script src="entry.js?v=0.27.1"></script>
+  <script src="entry.js?v=0.27.2"></script>
   <script type="module">
     import { createWriteTracker } from "./confirmed-actions.js";
     import { createOnboarding } from "./onboarding.js?v=2";
@@ -980,8 +1026,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.27.1";
+    const APP_VERSION = "0.27.2";
     const RELEASE_NOTES = [
+      { version: "0.27.2", date: "2026-11-29", changes: ["重新整理後可直接操作首頁，點開頭像會先看到會員名稱。"] },
       { version: "0.27.1", date: "2026-11-29", changes: ["重新開啟驗證紀錄時先呈現上次結果摘要，再於背景更新最新驗證資料。", "檢舉可選擇原因並補充說明，協助管理員更清楚了解狀況。"] },
       { version: "0.25.2", date: "2026-11-27", changes: ["註冊與會員資料的選項統一使用平台內建選單。"] },
       { version: "0.25.1", date: "2026-11-27", changes: ["手機註冊短欄位改為兩欄，減少留白與捲動。", "選單排列更緊湊，保留容易點選的大小。"] },
@@ -1550,11 +1597,11 @@
     }
 
     async function renderDashboard() {
-      dashboardPage.inert = false;
       const profile = state.member.profile;
       document.getElementById("memberHeroTitle").textContent = `${profile.displayName || state.member.account}，今天想挑戰什麼？`;
       document.getElementById("memberChip").textContent = `${profile.displayName || state.member.account} · 已註冊`;
       showOnly(dashboardPage);
+      homeNavigation.ready();
       onboarding.resume();
       const results = await Promise.allSettled([checkAdmin(), feedLoadedAt && Date.now() - feedLoadedAt < 60000 ? Promise.resolve(renderFeed()) : loadSubmissions(), loadFeedbackNotifications()]);
       results.forEach(result => {
@@ -2089,21 +2136,21 @@
     const reviewLocks = new Set(), acknowledgedReviews = new Map();
     let reviewWriteEpoch = 0;
     const FEED_TEXT = {
-      "zh-Hant": { refresh: "重新整理", loading: "正在載入驗證紀錄…", failed: "暫時無法載入驗證紀錄，請檢查網路後重新整理。", saved: "目前保留上次載入的紀錄。" },
-      "zh-Hans": { refresh: "刷新", loading: "正在加载验证记录…", failed: "暂时无法加载验证记录，请检查网络后刷新。", saved: "目前保留上次加载的记录。" },
-      en: { refresh: "Refresh", loading: "Loading verification records…", failed: "Records could not be loaded. Check your connection and refresh.", saved: "Previously loaded records are still shown." },
-      ja: { refresh: "再読み込み", loading: "認証記録を読み込み中…", failed: "記録を読み込めません。接続を確認して再読み込みしてください。", saved: "前回読み込んだ記録を表示しています。" },
-      ko: { refresh: "새로고침", loading: "인증 기록을 불러오는 중…", failed: "기록을 불러올 수 없습니다. 연결을 확인하고 새로고침하세요.", saved: "이전에 불러온 기록을 표시합니다." },
-      th: { refresh: "รีเฟรช", loading: "กำลังโหลดบันทึกการยืนยัน…", failed: "โหลดบันทึกไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วรีเฟรช", saved: "ยังแสดงบันทึกที่โหลดไว้ก่อนหน้า" },
-      vi: { refresh: "Tải lại", loading: "Đang tải hồ sơ xác minh…", failed: "Không thể tải hồ sơ. Kiểm tra kết nối rồi tải lại.", saved: "Vẫn hiển thị hồ sơ đã tải trước đó." },
-      id: { refresh: "Muat ulang", loading: "Memuat catatan verifikasi…", failed: "Catatan gagal dimuat. Periksa koneksi lalu muat ulang.", saved: "Catatan yang dimuat sebelumnya tetap ditampilkan." },
-      de: { refresh: "Aktualisieren", loading: "Verifizierungen werden geladen…", failed: "Datensätze konnten nicht geladen werden. Verbindung prüfen und aktualisieren.", saved: "Zuvor geladene Datensätze bleiben sichtbar." },
-      fr: { refresh: "Actualiser", loading: "Chargement des vérifications…", failed: "Impossible de charger les données. Vérifiez la connexion et actualisez.", saved: "Les données précédemment chargées restent affichées." }
+      "zh-Hant": { refresh: "重新整理", failed: "暫時無法載入驗證紀錄，請檢查網路後重新整理。", saved: "目前保留上次載入的紀錄。" },
+      "zh-Hans": { refresh: "刷新", failed: "暂时无法加载验证记录，请检查网络后刷新。", saved: "目前保留上次加载的记录。" },
+      en: { refresh: "Refresh", failed: "Records could not be loaded. Check your connection and refresh.", saved: "Previously loaded records are still shown." },
+      ja: { refresh: "再読み込み", failed: "記録を読み込めません。接続を確認して再読み込みしてください。", saved: "前回読み込んだ記録を表示しています。" },
+      ko: { refresh: "새로고침", failed: "기록을 불러올 수 없습니다. 연결을 확인하고 새로고침하세요.", saved: "이전에 불러온 기록을 표시합니다." },
+      th: { refresh: "รีเฟรช", failed: "โหลดบันทึกไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วรีเฟรช", saved: "ยังแสดงบันทึกที่โหลดไว้ก่อนหน้า" },
+      vi: { refresh: "Tải lại", failed: "Không thể tải hồ sơ. Kiểm tra kết nối rồi tải lại.", saved: "Vẫn hiển thị hồ sơ đã tải trước đó." },
+      id: { refresh: "Muat ulang", failed: "Catatan gagal dimuat. Periksa koneksi lalu muat ulang.", saved: "Catatan yang dimuat sebelumnya tetap ditampilkan." },
+      de: { refresh: "Aktualisieren", failed: "Datensätze konnten nicht geladen werden. Verbindung prüfen und aktualisieren.", saved: "Zuvor geladene Datensätze bleiben sichtbar." },
+      fr: { refresh: "Actualiser", failed: "Impossible de charger les données. Vérifiez la connexion et actualisez.", saved: "Les données précédemment chargées restent affichées." }
     };
     const FEED_BROWSE_TEXT = {
-      "zh-Hant": { label:"篩選已載入紀錄", all:"全部", mine:"我的紀錄", unreviewed:"待我驗證", count:"已載入 {total} 筆，符合 {matched} 筆", more:"載入更多紀錄", empty:"已載入的紀錄中沒有符合項目。可更改篩選，或載入更多較早的紀錄。", profileLoading:"正在讀取會員資料…", profileFailed:"無法讀取會員資料，請稍後再開啟。" },
-      "zh-Hans": { label:"筛选已加载记录", all:"全部", mine:"我的记录", unreviewed:"待我验证", count:"已加载 {total} 条，符合 {matched} 条", more:"加载更多记录", empty:"已加载记录中没有符合项。可更改筛选或加载更早的记录。", profileLoading:"正在读取会员资料…", profileFailed:"无法读取会员资料，请稍后重试。" },
-      en: { label:"Filter loaded records", all:"All", mine:"My records", unreviewed:"Needs my review", count:"{total} loaded · {matched} matching", more:"Load more records", empty:"No matches among loaded records. Change the filter or load earlier records.", profileLoading:"Loading member profile…", profileFailed:"The profile could not load. Please open it again later." }
+      "zh-Hant": { label:"篩選已載入紀錄", all:"全部", mine:"我的紀錄", unreviewed:"待我驗證", count:"已載入 {total} 筆，符合 {matched} 筆", more:"載入更多紀錄", empty:"已載入的紀錄中沒有符合項目。可更改篩選，或載入更多較早的紀錄。", profileFailed:"無法讀取會員資料，請稍後再開啟。" },
+      "zh-Hans": { label:"筛选已加载记录", all:"全部", mine:"我的记录", unreviewed:"待我验证", count:"已加载 {total} 条，符合 {matched} 条", more:"加载更多记录", empty:"已加载记录中没有符合项。可更改筛选或加载更早的记录。", profileFailed:"无法读取会员资料，请稍后重试。" },
+      en: { label:"Filter loaded records", all:"All", mine:"My records", unreviewed:"Needs my review", count:"{total} loaded · {matched} matching", more:"Load more records", empty:"No matches among loaded records. Change the filter or load earlier records.", profileFailed:"The profile could not load. Please open it again later." }
     };
     function feedBrowseText(key) {
       const language = document.getElementById("languageSelect")?.value || "zh-Hant";
@@ -2117,7 +2164,7 @@
       document.getElementById("feedFilterLabel").textContent = feedBrowseText("label");
       const filter = document.getElementById("feedFilter");
       [...filter.options].forEach(option => { option.textContent = feedBrowseText(option.value); });
-      document.getElementById("feedResultCount").textContent = feedBrowseText("count").replace("{total}", state.posts.length).replace("{matched}", filteredFeedPosts().length);
+      document.getElementById("feedResultCount").textContent = !feedHasSnapshot && !state.posts.length ? "" : feedBrowseText("count").replace("{total}", state.posts.length).replace("{matched}", filteredFeedPosts().length);
       const more = document.getElementById("loadMoreFeedButton");
       more.textContent = feedBrowseText("more");
       more.classList.toggle("hidden", !feedHasMore);
@@ -2133,7 +2180,7 @@
       const status = document.getElementById("feedStatus");
       status.classList.toggle("hidden", !feedStatusKind);
       status.classList.toggle("feed-status-error", feedStatusKind === "failed");
-      status.textContent = feedStatusKind === "loading" ? text.loading : feedStatusKind === "failed" ? `${text.failed}${state.posts.length ? ` ${text.saved}` : ""}` : "";
+      status.textContent = feedStatusKind === "failed" ? `${text.failed}${state.posts.length ? ` ${text.saved}` : ""}` : "";
       renderFeedBrowser();
     }
     document.getElementById("languageSelect").addEventListener("change", () => { renderFeedStatus(); updateReportComposerLanguage(); if (state.member) renderFeed(); });
@@ -2146,7 +2193,7 @@
       const feed = document.getElementById("feed");
       const button = document.getElementById("refreshFeedButton");
       feedLoading = true;
-      feedStatusKind = feedHasSnapshot && !append ? "" : "loading";
+      feedStatusKind = "";
       feed.setAttribute("aria-busy", "true");
       button.disabled = true;
       renderFeedStatus();
@@ -2238,7 +2285,7 @@
       renderFeedBrowser();
       if (!posts.length) {
         if (state.posts.length) { feed.innerHTML = `<div class="panel"><p class="muted" data-no-translate>${escapeHtml(feedBrowseText("empty"))}</p></div>`; return; }
-        feed.innerHTML = '<div class="panel"><p class="muted">目前還沒有驗證紀錄。</p></div>';
+        feed.innerHTML = feedHasSnapshot ? '<div class="panel"><p class="muted">目前還沒有驗證紀錄。</p></div>' : '';
         return;
       }
       feed.innerHTML = posts.map(post => {
@@ -2280,11 +2327,14 @@
       const dialog = document.getElementById("memberProfileDialog");
       let member = state.members.get(memberId);
       if (!member) {
-        document.getElementById("memberProfileTitle").textContent = "會員資料";
-        document.getElementById("memberProfileContent").innerHTML = `<p class="muted" data-no-translate>${escapeHtml(feedBrowseText("profileLoading"))}</p>`;
+        const posts = state.posts.filter(post => post.ownerId === memberId);
+        document.getElementById("memberProfileTitle").textContent = posts[0]?.displayName || "會員資料";
+        const latestTask = posts[0]?.taskType;
+        document.getElementById("memberProfileContent").textContent = latestTask ? "最近的驗證：" + latestTask : "";
+        document.getElementById("memberProfileContent").setAttribute("aria-busy", "true");
         if (!dialog.open) dialog.showModal();
         try {
-          const snapshot = await withTimeout(getDoc(doc(db, "members", memberId)), 12000, "profile-load-timeout");
+          const snapshot = await withTimeout(readMemberProfile(app, memberId), 12000, "profile-load-timeout");
           if (revision !== profileLoadRevision || state.member?.uid !== viewer || !dialog.open) return;
           if (!snapshot.exists() || snapshot.data().deleted === true) throw new Error("profile-unavailable");
           member = { id:snapshot.id, ...snapshot.data() };
@@ -2292,6 +2342,8 @@
         } catch {
           if (revision === profileLoadRevision && dialog.open && state.member?.uid === viewer) document.getElementById("memberProfileContent").innerHTML = `<p class="error" data-no-translate>${escapeHtml(feedBrowseText("profileFailed"))}</p>`;
           return;
+        } finally {
+          if (revision === profileLoadRevision) document.getElementById("memberProfileContent").removeAttribute("aria-busy");
         }
       }
       const profile = member.profile || {};
@@ -2538,11 +2590,11 @@
           feedLoadedAt = 0;
           document.getElementById("memberHeroTitle").textContent = `${cached.member.profile.displayName || cached.member.account}，今天想挑戰什麼？`;
           document.getElementById("memberChip").textContent = "上次開啟的內容 · 背景更新中";
-          dashboardPage.inert = true;
+
           showOnly(dashboardPage);
           renderFeed();
         } else {
-          dashboardPage.inert = true;
+
           document.getElementById("memberHeroTitle").textContent = "今天的任務，從這裡開始";
           document.getElementById("memberChip").textContent = "";
           document.getElementById("feed").replaceChildren();
@@ -2552,11 +2604,12 @@
         document.getElementById("retryMemberButton").classList.add("hidden");
       }
       if (!user) {
+        homeNavigation.reset();
         try { localStorage.removeItem("lockspace-active-session"); } catch {}
         clearReturnCache();
         feedWrites.clear();
         onboarding.reset();
-        dashboardPage.inert = false;
+
         feedHasSnapshot = false;
         state.member = null;
         state.dailyTask = null;
@@ -2598,6 +2651,7 @@
         snapshot = await withTimeout(readMemberProfile(app, user.uid), 10000, "member-load-timeout");
       } catch {
         if (revision !== authRevision) return;
+        homeNavigation.reset();
         showOnly(bootPage);
         document.getElementById("memberLoadStatus").textContent = "連線比平常久。你的登入仍保留，請再試一次。";
         document.getElementById("retryMemberButton").classList.remove("hidden");
@@ -2605,12 +2659,14 @@
       }
       if (revision !== authRevision) return;
       if (snapshot.exists() && snapshot.data().deleted === true) {
+        homeNavigation.reset();
         clearReturnCache();
         state.authNotice = "此會員帳號已停用。";
         await signOut(auth);
         return;
       }
       if (!snapshot.exists()) {
+        homeNavigation.reset();
         clearReturnCache();
         state.member = null;
         state.posts = [];
@@ -2628,7 +2684,7 @@
         ...snapshot.data(),
         taskProps: []
       };
-      dashboardPage.inert = false;
+
       renderDashboard().catch(error => console.warn("Dashboard initialization failed.", error));
       const taskProps = await loadMemberTaskProps(user.uid);
       if (revision !== authRevision || state.member?.uid !== user.uid) return;
@@ -2636,6 +2692,7 @@
     }
     onAuthStateChanged(auth, handleAuthState);
     document.getElementById("retryMemberButton").addEventListener("click", () => void handleAuthState(auth.currentUser));
+    homeNavigation.bind();
     window.dispatchEvent(new Event("lockspace-ready"));
 
     function accountEmail(username) {

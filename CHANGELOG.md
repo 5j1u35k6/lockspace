@@ -1,3 +1,8 @@
+## 0.27.2 — 2026-11-29
+
+- Keep home navigation responsive during session restoration and show the publisher when a profile opens.
+- Refresh verification records silently and distinguish pending report decisions from closed results.
+
 ## 0.27.1 — 2026-11-29
 
 - Restore the member home on refresh, fetch the signed-in profile directly, and open daily verification immediately while the assignment loads.

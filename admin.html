@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.27.1">
+  <meta name="application-version" content="0.27.2">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=2">
   <title>lockspace. 後台管理</title>
@@ -29,11 +29,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v0.27.1</p>
+    <p class="version-stamp">Lockspace Admin v0.27.2</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.27.1</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.27.2</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -61,7 +61,7 @@
 
   <dialog id="reportReviewDialog" aria-labelledby="reportReviewTitle" data-no-translate>
     <div class="proof-head"><strong id="reportReviewTitle">檢舉審核</strong><button id="closeReportReview" class="button" type="button">關閉</button></div>
-    <div class="report-review-body"><p id="reportTaskDetails"></p><img id="reportTaskImage" alt="被檢舉任務的驗證照片"><p id="reportReviewMessage" class="action-status" role="status" aria-live="polite"></p><button id="reloadReportReview" class="button" type="button">重新讀取任務與原因</button><div id="reportReasons"></div><label class="report-read-confirm"><input id="confirmReportRead" type="checkbox" disabled>我已查看任務照片與檢舉原因</label><p class="muted">同意檢舉只會紀錄判定，不會自動刪除任務。</p></div>
+    <div class="report-review-body"><p id="reportTaskDetails"></p><img id="reportTaskImage" alt="被檢舉任務的驗證照片"><p id="reportReviewMessage" class="action-status" role="status" aria-live="polite"></p><button id="reloadReportReview" class="button" type="button">重新讀取任務與原因</button><div id="reportReasons"></div><label id="reportConfirmLabel" class="report-read-confirm hidden"><input id="confirmReportRead" type="checkbox" disabled>我已查看任務照片與檢舉原因</label><div id="pendingReportDecisions"></div><p class="muted">同意檢舉後會保留任務並記錄判定。</p></div>
   </dialog>
   <script src="admin-startup.js?v=2"></script>
   <script type="module">
@@ -71,7 +71,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="0.27.1";
+    const APP_VERSION="0.27.2";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -511,7 +511,7 @@
         const statusKey = { pending:"taskPending", accepted:"taskAccepted", rejected:"taskRejected", handled:"taskHandled", none:"taskNone" }[report.status];
         const statusClass = { pending:"pending", accepted:"approved", rejected:"rejected", handled:"unknown", none:"unknown" }[report.status];
         const type = task.missing ? "原任務已不存在" : task.taskType || "驗證任務", detail = task.taskInstruction || task.taskCode || "—";
-        return `<tr><td data-no-translate>${esc(task.displayName || "會員")}</td><td data-no-translate>${esc(task.submittedDate || "—")}</td><td><strong>${esc(type)}</strong><br><span class="muted" data-no-translate>${esc(detail)}</span></td><td data-no-translate>${esc(adminFormat("reportCounts", report))}</td><td><span class="status ${statusClass}" data-admin-copy="${statusKey}" data-no-translate>${esc(adminCopy(statusKey))}</span></td><td><div class="row-actions"><button class="button" type="button" data-report-view="${esc(task.id)}">查看任務與檢舉原因</button></div></td></tr>`;
+        return `<tr><td data-no-translate>${esc(task.displayName || "會員")}</td><td data-no-translate>${esc(task.submittedDate || "—")}</td><td><strong>${esc(type)}</strong><br><span class="muted" data-no-translate>${esc(detail)}</span></td><td data-no-translate>${esc(adminFormat("reportCounts", report))}</td><td><span class="status ${statusClass}" data-admin-copy="${statusKey}" data-no-translate>${esc(adminCopy(statusKey))}</span></td><td><div class="row-actions"><button class="button" type="button" data-report-view="${esc(task.id)}">${report.open ? "審核檢舉" : "查看判定結果"}</button></div></td></tr>`;
       }).join("");
       taskRows.querySelectorAll("[data-report-view]").forEach(button => button.addEventListener("click", () => openReportReview(button.dataset.reportView)));
       window.LockspaceI18n?.translateDocument(document);
@@ -535,6 +535,7 @@
       Object.assign(reportViewer, { revision:reportViewer.revision + 1, taskId:null, adminUid:null, task:null, reports:[], imageReady:false, reasonsReady:false, saving:false });
       const image = document.getElementById("reportTaskImage"); image.onload = null; image.onerror = null; image.removeAttribute("src");
       document.getElementById("reportReasons").innerHTML = "";
+      document.getElementById("pendingReportDecisions").replaceChildren();
       document.getElementById("reportTaskDetails").textContent = "";
       document.getElementById("confirmReportRead").checked = false;
       if (close && document.getElementById("reportReviewDialog").open) document.getElementById("reportReviewDialog").close();
@@ -543,7 +544,9 @@
     function updateReportDecisionButtons() {
       const ready = reportViewer.imageReady && reportViewer.reasonsReady && reportViewer.adminUid === auth.currentUser?.uid && document.getElementById("reportReviewDialog").open;
       const confirmation = document.getElementById("confirmReportRead");
-      confirmation.disabled = !ready || reportViewer.saving;
+      const pending = reportViewer.reports.some(report => report.status === "open");
+      document.getElementById("reportConfirmLabel").classList.toggle("hidden", !pending);
+      confirmation.disabled = !pending || !ready || reportViewer.saving;
       document.querySelectorAll("[data-report-decision]").forEach(button => {
         const report = reportViewer.reports.find(item => item.id === button.dataset.reportId);
         button.disabled = !ready || !confirmation.checked || reportViewer.saving || report?.status !== "open";
@@ -553,7 +556,10 @@
     }
     function renderReportReasons() {
       const statusLabels = { open:"待處理", accepted:"已同意檢舉", rejected:"已駁回檢舉", handled:"舊版已處理" };
-      document.getElementById("reportReasons").innerHTML = reportViewer.reports.map((report, index) => `<article class="report-reason-card"><strong>檢舉 ${index + 1}：${esc(reportReasonText(report))}</strong><p>${esc(report.details || "未補充說明")}</p><p class="muted">${esc(formatDate(report.createdAt))} · ${esc(statusLabels[report.status] || "舊版已處理")}</p>${report.status === "open" ? `<div class="row-actions"><button class="button primary" type="button" data-report-decision="accepted" data-report-id="${esc(report.id)}" disabled>同意檢舉</button><button class="button" type="button" data-report-decision="rejected" data-report-id="${esc(report.id)}" disabled>駁回檢舉</button></div>` : ""}</article>`).join("") || '<p class="muted">沒有可供檢視的檢舉紀錄。</p>';
+      document.getElementById("reportReasons").innerHTML = reportViewer.reports.map((report, index) => `<article class="report-reason-card"><strong>檢舉 ${index + 1}：${esc(reportReasonText(report))}</strong><p>${esc(report.details || "未補充說明")}</p><p class="muted">${esc(formatDate(report.createdAt))} · ${esc(statusLabels[report.status] || "舊版已處理")}</p>${report.status === "open" ? "" : `<div class="row-actions" aria-label="已結案"><button class="button" disabled>同意檢舉${report.status === "accepted" ? " ✓" : ""}</button><button class="button" disabled>駁回檢舉${report.status === "rejected" ? " ✓" : ""}</button></div>`}</article>`).join("") || '<p class="muted">沒有可供檢視的檢舉紀錄。</p>';
+      document.getElementById("pendingReportDecisions").innerHTML = reportViewer.reports.map((report, index) =>
+        report.status === "open" ? `<section class="report-reason-card"><strong>檢舉 ${index + 1} · ${esc(reportReasonText(report))}</strong><div class="row-actions"><button class="button primary" type="button" data-report-decision="accepted" data-report-id="${esc(report.id)}" disabled>同意檢舉</button><button class="button" type="button" data-report-decision="rejected" data-report-id="${esc(report.id)}" disabled>駁回檢舉</button></div></section>` : ""
+      ).join("");
       document.querySelectorAll("[data-report-decision]").forEach(button => button.addEventListener("click", () => decideReport(button.dataset.reportId, button.dataset.reportDecision)));
       updateReportDecisionButtons();
     }
@@ -577,7 +583,7 @@
         document.getElementById("reportTaskDetails").textContent = `${task.displayName || "會員"} · ${task.taskType || "驗證任務"}\n${task.taskInstruction || ""}${task.taskCode ? `\n驗證碼：${task.taskCode}` : ""}`;
         if (!usableProofImage(task.imageDataUrl)) { message.textContent = "任務照片無法讀取，請重新讀取後再判定。"; return; }
         const image = document.getElementById("reportTaskImage");
-        const ready = () => { if (!reportContextMatches(revision)) return; reportViewer.imageReady = true; message.textContent = "請查看照片與下方原因，勾選確認後再逐筆同意或駁回。"; updateReportDecisionButtons(); };
+        const ready = () => { if (!reportContextMatches(revision)) return; reportViewer.imageReady = true; message.textContent = reportViewer.reports.some(item => item.status === "open") ? "請查看照片與檢舉原因，勾選確認後即可同意或駁回。" : "此任務的檢舉已全部結案，判定結果如下。"; updateReportDecisionButtons(); };
         image.onload = ready;
         image.onerror = () => { if (!reportContextMatches(revision)) return; reportViewer.imageReady = false; message.textContent = "任務照片載入失敗，請重新讀取。"; updateReportDecisionButtons(); };
         image.src = task.imageDataUrl;

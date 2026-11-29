@@ -7,7 +7,7 @@ const fn=html.slice(html.indexOf('    async function handleAuthState('),html.ind
 test('member read failure preserves the session and offers a retry',async()=>{
   const nodes={memberHeroTitle:{},memberChip:{},feed:{replaceChildren(){}},memberLoadStatus:{textContent:''},retryMemberButton:{hidden:true,classList:{add(){nodes.retryMemberButton.hidden=true;},remove(){nodes.retryMemberButton.hidden=false;}}}};
   let signouts=0;
-  const ctx=vm.createContext({state:{member:{uid:'u'}},authRevision:0,readReturnCache:()=>null,bootPage:{},dashboardPage:{},app:{},showOnly(){},document:{getElementById:id=>nodes[id]},db:{},doc(){},readMemberProfile:async()=>{throw new Error('offline');},withTimeout:p=>p,auth:{},signOut:()=>{signouts++;}});
+  const ctx=vm.createContext({state:{member:{uid:'u'}},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>null,bootPage:{},dashboardPage:{},app:{},showOnly(){},document:{getElementById:id=>nodes[id]},db:{},doc(){},readMemberProfile:async()=>{throw new Error('offline');},withTimeout:p=>p,auth:{},signOut:()=>{signouts++;}});
   vm.runInContext(fn+'\nthis.handle=handleAuthState;',ctx);
   await ctx.handle({uid:'u'});
   assert.equal(signouts,0);assert.equal(nodes.retryMemberButton.hidden,false);assert.match(nodes.memberLoadStatus.textContent,/登入仍保留/);
@@ -23,16 +23,16 @@ for (const [page, bundle] of [['index.html','firebase-12.3.0.min.js'], ['admin.h
     for (const name of imports) assert.ok(name in sdk, name);
   });
 }
-test('restored page appears before member read, remains inert until validation',async()=>{
+test('restored page appears before member read, keeps navigation available during validation',async()=>{
  let resolveRead;const pending=new Promise(r=>resolveRead=r);const shown=[];
  const nodes=new Proxy({}, {get:(o,k)=>o[k] ||= {textContent:'',classList:{add(){},remove(){}}}});
  const dashboard={inert:false},boot={};let renders=0,cleared=false;
- const ctx=vm.createContext({state:{},authRevision:0,readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'}},posts:[{id:'p'}],reviewSummaries:[]}),
+ const ctx=vm.createContext({state:{},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'}},posts:[{id:'p'}],reviewSummaries:[]}),
  clearReturnCache:()=>cleared=true,reviewReady:new Set(),feedHasSnapshot:false,feedLoadedAt:0,dashboardPage:dashboard,bootPage:boot,
  showOnly:p=>shown.push(p),renderFeed:()=>renders++,document:{getElementById:id=>nodes[id]},db:{},doc(){},app:{},readMemberProfile:()=>pending,withTimeout:p=>p,
  auth:{},signOut:async()=>{},});
  vm.runInContext(fn+'\nthis.handle=handleAuthState;',ctx);
  const result=ctx.handle({uid:'u'});
- assert.equal(shown[0],dashboard);assert.equal(dashboard.inert,true);assert.equal(renders,1);
+ assert.equal(shown[0],dashboard);assert.equal(dashboard.inert,false);assert.equal(renders,1);
  resolveRead({exists:()=>true,data:()=>({deleted:true})});await result;assert.equal(cleared,true);
 });
