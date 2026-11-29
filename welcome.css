@@ -183,7 +183,19 @@ button, a, summary { touch-action: manipulation; }
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
 #ageGateDialog:focus { outline: none; }
 .welcome-story h1, .welcome-features h2 { text-wrap: balance; }
+.welcome-story h1 { letter-spacing: -.02em; }
 .welcome-trust span { font-size: 12px; color: #b9c4b2; }
+.welcome-entry-note, .welcome-features p, .welcome-faq > p { color: #a3b29d; }
+.welcome-feature-no, .welcome-journey b { color: #9db48b; }
+.welcome-journey { color: #b3c0ad; }
+.welcome-journey i { color: #7a8f6a; }
+.field-help { color: #b6b3c2; }
+body:has(#ageGateDialog[open]) { overflow: hidden; }
+.entry-brand { margin-bottom: 14px; }
+@media (max-width: 560px) {
+  #ageGateDialog .modal-actions { display: grid; grid-template-columns: auto 1fr; }
+  #ageGateDialog .modal-actions .button { width: 100%; }
+}
 input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px; }
 #authPage.auth-page { padding: 48px 16px 24px; gap: 28px; grid-template-columns: minmax(0, 1fr); max-width: 560px; background: none; }
 #authPage > .auth-card { grid-row: 1; margin: 0; padding: 24px 20px; border-radius: 10px; background: var(--panel); box-shadow: none; }
@@ -222,9 +234,11 @@ input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px
 .dialog, dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
 @media (min-width: 900px) {
-  #authPage.auth-page { max-width: 1180px; padding: 64px 32px; grid-template-columns: minmax(0,1.1fr) minmax(340px,.9fr); gap: 56px; }
+  #authPage.auth-page { max-width: 1180px; padding: 42px 32px; grid-template-columns: minmax(0,1.1fr) minmax(340px,.9fr); gap: 56px; }
   #authPage > .welcome-story { grid-row: 1; grid-column: 1; }
-  #authPage > .auth-card { grid-row: 1; grid-column: 2; }
+  #authPage > .auth-card { grid-row: 1; grid-column: 2; margin-top: 0; padding: 26px 28px; }
+  html[lang="zh-Hant"] #authPage > .auth-card > .brand { display: none; }
+  html[lang="zh-Hant"] #authPage > .auth-card .eyebrow { margin-top: 0; }
   .member-action-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   #dashboardPage.site-shell { padding: 24px 32px 40px; }
 }
@@ -241,9 +255,10 @@ input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px
 #authPage > .auth-card .eyebrow { margin-top: 18px; }
 #howItWorks { scroll-margin-top: 24px; }
 @media (max-width: 899px) {
+  .auth-language-button { position: absolute; top: 14px; right: 16px; }
   .welcome-story > .welcome-brand, .welcome-story > .welcome-eyebrow, .welcome-story > h1,
   .welcome-story > .welcome-intro, .welcome-story > .welcome-actions, .welcome-story > .welcome-trust { display: none; }
-  #authPage.auth-page { padding-top: 56px; gap: 20px; }
+  #authPage.auth-page { padding-top: 16px; gap: 20px; }
   .welcome-features { margin-top: 16px; }
 }
 @media (min-width: 900px) {
