@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "esbuild": "0.25.12",
-    "firebase": "12.3.0"
+    "esbuild": "0.28.2",
+    "firebase": "13.4.0"
   },
   "private": true,
   "scripts": {

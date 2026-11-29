@@ -14,5 +14,12 @@ const data = JSON.parse(source.slice(source.indexOf('const DATA = ') + 13, sourc
 const ui = sandbox.window.LOCKSPACE_UI_TRANSLATIONS;
 fs.mkdirSync(path.join(root, 'locales'), { recursive: true });
 for (const language of new Set([...Object.keys(ui), ...Object.keys(data.tasks)])) {
-  fs.writeFileSync(path.join(root, 'locales', `${language}.json`), JSON.stringify({ui: ui[language] || {}, tasks: data.tasks[language] || data.tasks.en || {}}));
+  fs.writeFileSync(path.join(root, 'locales', `${language}.json`), JSON.stringify({
+    ui: ui[language] || {},
+    tasks: data.tasks[language] || data.tasks.en || {},
+    policies: {
+      'privacy.html': data.policies?.['privacy.html']?.[language] || data.policies?.['privacy.html']?.en || {},
+      'terms.html': data.policies?.['terms.html']?.[language] || data.policies?.['terms.html']?.en || {}
+    }
+  }));
 }
