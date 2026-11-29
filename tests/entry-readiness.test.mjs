@@ -16,7 +16,7 @@ test('slow startup shows recovery and eventual readiness clears the timer',()=>{
   for(const id of ['startupStatus','retryStartup'])nodes.set(id,element());
   nodes.get('retryStartup').classes.add('hidden');
   const controls=[{disabled:true},{disabled:true}];
-  vm.runInNewContext(script,{document:{body:element(),getElementById:id=>nodes.get(id),querySelectorAll:()=>controls},localStorage:{getItem:()=>null},window:{addEventListener:(name,cb)=>{ready=cb;}},setTimeout:cb=>{timeout=cb;return 1;},clearTimeout:()=>{cleared=true;},location:{reload(){}}});
+  vm.runInNewContext(script,{document:{documentElement:element(),body:element(),getElementById:id=>nodes.get(id),querySelectorAll:()=>controls},localStorage:{getItem:()=>null},window:{addEventListener:(name,cb)=>{ready=cb;}},setTimeout:cb=>{timeout=cb;return 1;},clearTimeout:()=>{cleared=true;},location:{reload(){}}});
   timeout();assert.equal(nodes.get('retryStartup').classes.has('hidden'),false);
   ready();assert.equal(cleared,true);assert.equal(nodes.get('startupStatus').classes.has('hidden'),true);assert.ok(controls.every(x=>!x.disabled));
 });

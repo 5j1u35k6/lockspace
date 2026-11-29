@@ -1,3 +1,8 @@
+## 0.27.1 — 2026-11-29
+
+- Restore the member home on refresh, fetch the signed-in profile directly, and open daily verification immediately while the assignment loads.
+- Repair admin startup and cover both shipped Firebase bundles with import checks.
+
 ## 0.27.0 — 2026-11-29
 
 - Load submission cards and their review results together, avoiding an intermediate per-card “reading results” message.

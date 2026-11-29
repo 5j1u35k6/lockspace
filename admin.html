@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.27.0">
+  <meta name="application-version" content="0.27.1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
-  <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js">
+  <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=2">
   <title>lockspace. 後台管理</title>
   <style>
     :root{color-scheme:dark;--bg:#090a09;--panel:#121412;--line:#30352f;--text:#f5f6f3;--muted:#aeb4ab;--lime:#b6ff70;--red:#ff91a6;--amber:#efd59e}
@@ -24,16 +24,16 @@
       <label>管理員帳號<input name="account" autocomplete="username" required></label>
       <label>密碼<input name="password" type="password" autocomplete="current-password" required></label>
       <p id="loginError" class="error hidden" role="alert"></p>
-      <p id="adminLoginStatus" class="muted" role="status" aria-live="polite">正在準備登入…</p>
-      <button class="button primary" type="submit" disabled>準備登入…</button>
+      <p id="adminLoginStatus" class="muted" role="status" aria-live="polite"></p>
+      <button class="button primary" type="submit" disabled>登入</button>
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v0.27.0</p>
+    <p class="version-stamp">Lockspace Admin v0.27.1</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.27.0</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.27.1</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -63,15 +63,15 @@
     <div class="proof-head"><strong id="reportReviewTitle">檢舉審核</strong><button id="closeReportReview" class="button" type="button">關閉</button></div>
     <div class="report-review-body"><p id="reportTaskDetails"></p><img id="reportTaskImage" alt="被檢舉任務的驗證照片"><p id="reportReviewMessage" class="action-status" role="status" aria-live="polite"></p><button id="reloadReportReview" class="button" type="button">重新讀取任務與原因</button><div id="reportReasons"></div><label class="report-read-confirm"><input id="confirmReportRead" type="checkbox" disabled>我已查看任務照片與檢舉原因</label><p class="muted">同意檢舉只會紀錄判定，不會自動刪除任務。</p></div>
   </dialog>
-  <script src="admin-startup.js"></script>
+  <script src="admin-startup.js?v=2"></script>
   <script type="module">
     import { createAdminLogin, withDeadline } from "./admin-login.js";
-    import { initializeApp } from "./vendor/firebase-admin-12.3.0.min.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "./vendor/firebase-admin-12.3.0.min.js";
-    import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js";
+    import { initializeApp } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
+    import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="0.27.0";
+    const APP_VERSION="0.27.1";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);

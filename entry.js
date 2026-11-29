@@ -5,6 +5,7 @@
   const retry = document.getElementById('retryStartup');
   retry.addEventListener('click', () => location.reload());
   const timer = setTimeout(() => {
+    document.documentElement.classList.remove("restoring-session");
     status.textContent = '連線比平常久。你可以先了解玩法，或重新載入再試一次。';
     retry.classList.remove('hidden');
   }, 12000);
