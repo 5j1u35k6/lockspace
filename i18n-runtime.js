@@ -1,22 +1,11 @@
 (() => {
   const LANGUAGE_KEY = "lockspace-language-v1";
   const APP_OPTIONS = [
-    ["zh-Hant", "繁體中文"], ["zh-Hans", "简体中文"], ["en", "English"], ["ja", "日本語"],
-    ["ko", "한국어"], ["th", "ไทย"], ["vi", "Tiếng Việt"], ["ms", "Bahasa Malaysia"],
-    ["id", "Bahasa Indonesia"], ["de", "Deutsch"], ["nl", "Nederlands"], ["it", "Italiano"],
-    ["fr", "Français"], ["eo", "Esperanto"], ["hi", "हिन्दी"], ["bn", "বাংলা"],
-    ["ur", "اردو"], ["ar", "العربية"], ["pa", "ਪੰਜਾਬੀ"], ["fil", "Filipino"],
-    ["sw", "Kiswahili"], ["ha", "Hausa"], ["pt", "Português"], ["yo", "Yorùbá"],
-    ["ig", "Igbo"], ["ln", "Lingála"], ["am", "አማርኛ"], ["ru", "Русский"],
-    ["es", "Español"], ["pl", "Polski"], ["uk", "Українська"], ["ro", "Română"],
-    ["ht", "Kreyòl ayisyen"], ["jam", "Patois"], ["qu", "Runa Simi"], ["gn", "Avañe'ẽ"],
-    ["ay", "Aymar aru"], ["tpi", "Tok Pisin"], ["sm", "Gagana Samoa"], ["fj", "Vakaviti"],
-    ["hif", "Fiji Hindi"], ["mi", "Te Reo Māori"]
+    ["zh-Hant", "繁體中文"], ["en", "English"], ["ja", "日本語"], ["ko", "한국어"],
+    ["vi", "Tiếng Việt"], ["ms", "Bahasa Malaysia"], ["fil", "Filipino"]
   ];
   const APP_LANGUAGE_NAMES = {
-    "zh-Hant": "語言", "zh-Hans": "语言", en: "Language", ja: "言語", ko: "언어",
-    th: "ภาษา", vi: "Ngôn ngữ", ms: "Bahasa", id: "Bahasa", de: "Sprache",
-    nl: "Taal", it: "Lingua", fr: "Langue", eo: "Lingvo"
+    "zh-Hant": "語言", en: "Language", ja: "言語", ko: "언어", vi: "Ngôn ngữ", ms: "Bahasa", fil: "Wika"
   };
 
   window.LOCKSPACE_UI_TRANSLATIONS = window.LOCKSPACE_UI_TRANSLATIONS || {};
@@ -26,10 +15,16 @@
     let saved = null;
     try { saved = localStorage.getItem(LANGUAGE_KEY); } catch {}
     const supported = APP_OPTIONS.map(([value]) => value);
-    const browser = navigator.language === "zh-TW" || navigator.language === "zh-HK"
-      ? "zh-Hant"
-      : (navigator.language || "").split("-")[0];
-    return supported.includes(saved) ? saved : supported.includes(browser) ? browser : "zh-Hant";
+    if (supported.includes(saved)) return saved;
+    const list = (navigator.languages?.length ? navigator.languages : [navigator.language]).filter(Boolean).map(tag => String(tag).replace("_", "-"));
+    const first = value => value.split("-")[0].toLowerCase();
+    // Most members use Traditional Chinese: any Chinese or Taiwan/Hong Kong/Macau locale on the device wins.
+    if (list.some(tag => first(tag) === "zh" || /-(tw|hk|mo)$/i.test(tag) || /-hant/i.test(tag))) return "zh-Hant";
+    for (const tag of list) {
+      const code = first(tag) === "tl" ? "fil" : first(tag);
+      if (supported.includes(code)) return code;
+    }
+    return "zh-Hant";
   }
 
   function ensureLocale(language) {
