@@ -558,7 +558,7 @@
             <span class="custom-select" data-custom-select="fitStatus" data-placeholder="請選擇"><input name="fitStatus" type="hidden"><button class="select-trigger" type="button" aria-expanded="false"><span>請選擇</span></button><span class="option-menu hidden" role="listbox"><button type="button" data-value="">請選擇</button><button type="button" data-value="合身">合身</button><button type="button" data-value="偏緊">偏緊</button><button type="button" data-value="偏鬆">偏鬆</button><button type="button" data-value="尚在調整">尚在調整</button></span></span>
           </label>
           <label>包皮狀態
-            <span class="custom-select" data-custom-select="foreskinStatus" data-placeholder="請選擇"><input name="foreskinStatus" type="hidden"><button class="select-trigger" type="button" aria-expanded="false"><span>請選擇</span></button><span class="option-menu hidden" role="listbox"><button type="button" data-value="">請選擇</button><button type="button" data-value="不公開">不公開</button><button type="button" data-value="已割包皮">已割包皮</button><button type="button" data-value="未割包皮">未割包皮</button></span></span>
+            <span class="custom-select" data-custom-select="foreskinStatus" data-placeholder="請選擇"><input name="foreskinStatus" type="hidden"><button class="select-trigger" type="button" aria-expanded="false"><span>請選擇</span></button><span class="option-menu hidden" role="listbox"><button type="button" data-value="">請選擇</button><button type="button" data-value="已割包皮">已割包皮</button><button type="button" data-value="未割包皮">未割包皮</button></span></span>
           </label>
           <label>未配戴長度 <span class="input-with-unit"><input name="bodyLengthCm" required type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
           <label>未配戴周長 <span class="input-with-unit"><input name="bodyGirthCm" required type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
@@ -2228,7 +2228,7 @@
         ["尺寸與合身", [
           ["籠體尺寸", pair(profile.cageLengthCm, profile.cageWidthCm, "cm")], ["環內徑", format(profile.ringDiameterMm, "mm")],
           ["環籠間距", format(profile.cageGapMm, "mm")], ["合身狀態", profile.fitStatus],
-          ["包皮狀態", profile.foreskinStatus === "不公開" ? "" : profile.foreskinStatus], ["未配戴長度", format(profile.bodyLengthCm, "cm")],
+          ["包皮狀態", profile.foreskinStatus], ["未配戴長度", format(profile.bodyLengthCm, "cm")],
           ["未配戴周長", format(profile.bodyGirthCm, "cm")], ["公開備註", profile.lockProfileNote]
         ]]
       ].map(([title, fields]) => [title, fields.filter(([, value]) => value)]).filter(([, fields]) => fields.length);
