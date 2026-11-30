@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="application-version" content="0.28.1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
-  <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=3">
+  <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v2"))
@@ -723,9 +723,9 @@
     import { createWriteTracker } from "./confirmed-actions.js";
     import { createOnboarding } from "./onboarding.js?v=0.28.1";
     import { readReturnCache, writeReturnCache, clearReturnCache } from "./return-cache.js";
-    import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=3";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=3";
-    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=3";
+    import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
 
     const LANGUAGE_KEY = "lockspace-language-v1";
     function detectInterfaceLanguage(saved, tags, supported) {
