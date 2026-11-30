@@ -42,11 +42,11 @@ The static Firebase SDK bundle uses the existing Firebase 12.3.0 APIs. Rebuild w
 
 ### 連續紀錄提醒 (streaks, time zones and push reminders)
 
-- Each member's time zone and streak live in `memberStreaks/{uid}` (helpers in `streak.js`). Daily tasks roll over at midnight in that zone; every member starts on Taipei (UTC+8), and the home card offers to switch to the device's zone (and back to Taipei). Until the new `firestore.rules` are deployed the site keeps Taipei time and hides the card.
+- Lockspace runs on Taipei time (UTC+8) for every member. Streaks live in `memberStreaks/{uid}` (helpers in `streak.js`); the `timeZone` field is fixed to `Asia/Taipei` by the rules. Until the new `firestore.rules` are deployed the streak card stays hidden.
 - Deploy rules after merging: `firebase deploy --only firestore:rules`.
 - Push reminders are off until configured:
   1. `npx web-push generate-vapid-keys`.
   2. Put the public key in `PUSH_PUBLIC_KEY` in `index.html`.
   3. In GitHub → Settings → Secrets and variables → Actions add secrets `FIREBASE_SERVICE_ACCOUNT` (service-account JSON) and `VAPID_PRIVATE_KEY`, and variables `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` (e.g. `mailto:you@example.com`) and `REMINDERS_ENABLED=true`.
-  4. `.github/workflows/streak-reminders.yml` then runs hourly and notifies members at 21:00 local time when today's task is not submitted. Test with "Run workflow".
+  4. `.github/workflows/streak-reminders.yml` then runs hourly and notifies members at 21:00 Taipei time when today's task is not submitted. Test with "Run workflow".
 - On iPhone/iPad, Web Push only works after "Add to Home Screen" (iOS 16.4+).

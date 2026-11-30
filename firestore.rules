@@ -38,12 +38,11 @@ service cloud.firestore {
       return string(moment.year()) + "-" + pad2(moment.month()) + "-" + pad2(moment.day());
     }
 
-    // Members pick their own time zone, so "today" is any date that is current
-    // somewhere between UTC-12 and UTC+14. This blocks back- and future-dating.
-    function isCurrentLocalDate(date) {
-      return date == ymd(request.time)
-        || date == ymd(request.time - duration.value(12, "h"))
-        || date == ymd(request.time + duration.value(14, "h"));
+    // Lockspace runs on Taipei time (UTC+8). A date is valid only if it is
+    // today in Taipei; a 10-minute grace covers uploads that cross midnight.
+    function isTaipeiToday(date) {
+      return date == ymd(request.time + duration.value(8, "h"))
+        || date == ymd(request.time + duration.value(8, "h") - duration.value(10, "m"));
     }
 
     function dateOfDay(day) {
@@ -160,7 +159,7 @@ service cloud.firestore {
       allow create: if isRegistered()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.submittedDate is string
-        && isCurrentLocalDate(request.resource.data.submittedDate)
+        && isTaipeiToday(request.resource.data.submittedDate)
         && submissionId == request.auth.uid + "_" + request.resource.data.submittedDate
         && request.resource.data.keys().hasAll([
           "ownerId",
@@ -333,7 +332,7 @@ service cloud.firestore {
         && request.resource.data.taskCode is string
         && request.resource.data.taskCode.size() == 6
         && taskId == request.auth.uid + "_" + request.resource.data.taskDate
-        && isCurrentLocalDate(request.resource.data.taskDate)
+        && isTaipeiToday(request.resource.data.taskDate)
         && request.resource.data.type in [
           "驗證任務碼", "鎖具外觀", "指定動作", "用戶提供"
         ]
@@ -346,7 +345,7 @@ service cloud.firestore {
         || (isRegistered() && resource.data.ownerId == request.auth.uid);
     }
 
-    // Time zone and daily streak. A streak can only grow by one day at a time,
+    // Daily streak (time zone fixed to Taipei). A streak can only grow by one day at a time,
     // and only for a day that has a submission and is "today" somewhere.
     match /memberStreaks/{memberId} {
       allow read: if signedIn() && (request.auth.uid == memberId || isAdmin());
@@ -359,9 +358,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll([
           "timeZone", "current", "best", "lastDate", "lastDay"
         ])
-        && request.resource.data.timeZone is string
-        && request.resource.data.timeZone.size() > 0
-        && request.resource.data.timeZone.size() <= 64
+        && request.resource.data.timeZone == "Asia/Taipei"
         && request.resource.data.current is int
         && request.resource.data.best is int
         && request.resource.data.lastDay is int
@@ -387,7 +384,7 @@ service cloud.firestore {
           )
           // A new submitted day: restart at 1, or continue from the day before.
           || (
-            isCurrentLocalDate(request.resource.data.lastDate)
+            isTaipeiToday(request.resource.data.lastDate)
             && dateOfDay(request.resource.data.lastDay) == request.resource.data.lastDate
             && existsAfter(/databases/$(database)/documents/submissions/$(memberId + "_" + request.resource.data.lastDate))
             && (
@@ -439,8 +436,7 @@ service cloud.firestore {
         && request.resource.data.p256dh.size() <= 200
         && request.resource.data.auth is string
         && request.resource.data.auth.size() <= 100
-        && request.resource.data.timeZone is string
-        && request.resource.data.timeZone.size() <= 64
+        && request.resource.data.timeZone == "Asia/Taipei"
         && request.resource.data.reminderHour is int
         && request.resource.data.reminderHour >= 0
         && request.resource.data.reminderHour <= 23;
