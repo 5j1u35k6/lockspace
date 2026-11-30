@@ -583,6 +583,7 @@
         <span id="memberChip" class="member-chip">已登入</span>
         <a id="adminLink" class="button secondary hidden" href="admin.html">後台管理</a>
         <button id="notificationsButton" class="button secondary notification-button" type="button">通知<span id="notificationsBadge" class="notification-badge hidden">1</span></button>
+        <a class="button secondary" href="keyholder.html">持鑰者</a>
         <a class="button secondary" href="feedback.html">問題回饋</a>
         <button id="editProfileButton" class="button secondary" type="button">編輯公開檔案</button>
         <button id="onboardingButton" class="button secondary" type="button">新手引導</button>
@@ -1754,12 +1755,16 @@
           getDocs(query(collection(db, "reports"), where("reporterId", "==", user.uid))),
           getDocs(query(collection(db, "feedback"), where("userId", "==", user.uid))),
           getDocs(query(collection(db, "dailyMemberTasks"), where("ownerId", "==", user.uid))),
-          getDocs(query(collection(db, "taskIdeas"), where("ownerId", "==", user.uid)))
+          getDocs(query(collection(db, "taskIdeas"), where("ownerId", "==", user.uid))),
+          getDocs(query(collection(db, "keyholderInvites"), where("wearerId", "==", user.uid))),
+          getDocs(query(collection(db, "keyholderTasks"), where("wearerId", "==", user.uid))),
+          getDocs(query(collection(db, "keyholderLinks"), where("keyholderId", "==", user.uid)))
         ]);
         const ownedDocuments = ownedQueries
           .filter(result => result.status === "fulfilled")
           .flatMap(result => result.value.docs);
         await Promise.allSettled(ownedDocuments.map(item => deleteDoc(item.ref)));
+        await deleteDoc(doc(db, "keyholderLinks", user.uid));
         await deleteDoc(doc(db, "birthProofs", user.uid));
         await deleteDoc(doc(db, "memberPreferences", user.uid));
         await deleteDoc(doc(db, "members", user.uid));
@@ -2435,6 +2440,10 @@
         return;
       }
       if (!snapshot.exists()) {
+        // Keyholder-only accounts have no member profile; send them to their page.
+        const keyholder = await getDoc(doc(db, "keyholders", user.uid)).catch(() => null);
+        if (revision !== authRevision) return;
+        if (keyholder?.exists()) { location.replace("keyholder.html"); return; }
         homeNavigation.reset();
         clearReturnCache();
         state.member = null;
