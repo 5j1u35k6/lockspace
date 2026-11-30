@@ -21,6 +21,27 @@ service cloud.firestore {
       return signedIn() && memberIsActive(request.auth.uid);
     }
 
+    function isKeyholderAccount() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/keyholders/$(request.auth.uid));
+    }
+
+    // A keyholder is either a registered member or a keyholder-only account.
+    function canHoldKeys() {
+      return isRegistered() || isKeyholderAccount();
+    }
+
+    function keyholderLinkPath(wearerId) {
+      return /databases/$(database)/documents/keyholderLinks/$(wearerId);
+    }
+
+    // True when the signed-in user currently holds the key for wearerId.
+    function holdsKeyFor(wearerId) {
+      return signedIn()
+        && exists(keyholderLinkPath(wearerId))
+        && get(keyholderLinkPath(wearerId)).data.keyholderId == request.auth.uid;
+    }
+
     function canWriteOwnProof(memberId) {
       return signedIn()
         && request.auth.uid == memberId
@@ -155,6 +176,11 @@ service cloud.firestore {
 
     match /submissions/{submissionId} {
       allow read: if isRegistered() || isAdmin();
+
+      // Keyholders read their wearer's history one day at a time by document
+      // id (ownerId + "_" + date), so no index or resource read is needed and
+      // a day without a submission returns "not found" instead of denied.
+      allow get: if holdsKeyFor(submissionId.split("_")[0]);
 
       allow create: if isRegistered()
         && request.resource.data.ownerId == request.auth.uid
@@ -477,6 +503,185 @@ service cloud.firestore {
       allow update: if isAdmin();
       allow delete: if isAdmin()
         || (isRegistered() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // Keyholder-only accounts: people who hold a wearer's key but do not
+    // submit verifications themselves.
+    match /keyholders/{keyholderId} {
+      allow read: if (signedIn() && request.auth.uid == keyholderId) || isAdmin();
+
+      allow create: if signedIn()
+        && request.auth.uid == keyholderId
+        && !exists(/databases/$(database)/documents/members/$(keyholderId))
+        && request.resource.data.keys().hasAll([
+          "username", "displayName", "adultConfirmed", "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "username", "displayName", "adultConfirmed", "createdAt"
+        ])
+        && request.resource.data.username is string
+        && request.resource.data.username.matches("[a-z0-9._-]{3,24}")
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.adultConfirmed == true
+        && request.resource.data.createdAt is string;
+
+      allow update: if signedIn()
+        && request.auth.uid == keyholderId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["displayName"])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 40;
+
+      allow delete: if (signedIn() && request.auth.uid == keyholderId) || isAdmin();
+    }
+
+    // One-time invite created by a wearer. The document id is the invite
+    // code, so only someone given the link can read it.
+    match /keyholderInvites/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin()
+        || (isRegistered() && resource.data.wearerId == request.auth.uid);
+
+      allow create: if isRegistered()
+        && code.matches("[A-Z2-9]{12}")
+        && request.resource.data.keys().hasAll([
+          "wearerId", "wearerName", "status", "createdAt", "expiresAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "wearerId", "wearerName", "status", "createdAt", "expiresAt"
+        ])
+        && request.resource.data.wearerId == request.auth.uid
+        && request.resource.data.wearerName is string
+        && request.resource.data.wearerName.size() <= 40
+        && request.resource.data.status == "open"
+        && request.resource.data.createdAt is string
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt < request.time + duration.value(8, "d");
+
+      // The wearer can withdraw an open invite.
+      allow update: if (
+          isRegistered()
+          && resource.data.wearerId == request.auth.uid
+          && resource.data.status == "open"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+          && request.resource.data.status == "revoked"
+        )
+        // A keyholder accepts an open invite in the same batch that creates
+        // the keyholder link, which makes every invite single-use.
+        || (
+          canHoldKeys()
+          && resource.data.status == "open"
+          && resource.data.expiresAt > request.time
+          && resource.data.wearerId != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "status", "keyholderId", "acceptedAt"
+          ])
+          && request.resource.data.status == "accepted"
+          && request.resource.data.keyholderId == request.auth.uid
+          && request.resource.data.acceptedAt is string
+          && getAfter(keyholderLinkPath(resource.data.wearerId)).data.keyholderId == request.auth.uid
+          && getAfter(keyholderLinkPath(resource.data.wearerId)).data.inviteCode == code
+        );
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.wearerId == request.auth.uid);
+    }
+
+    // The active keyholder of a wearer; at most one per wearer.
+    match /keyholderLinks/{wearerId} {
+      allow read: if isAdmin()
+        || (signedIn()
+          && (request.auth.uid == wearerId || resource.data.keyholderId == request.auth.uid));
+
+      allow create: if canHoldKeys()
+        && request.resource.data.keys().hasAll([
+          "wearerId", "keyholderId", "wearerName", "keyholderName",
+          "inviteCode", "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "wearerId", "keyholderId", "wearerName", "keyholderName",
+          "inviteCode", "createdAt"
+        ])
+        && request.resource.data.wearerId == wearerId
+        && request.resource.data.keyholderId == request.auth.uid
+        && wearerId != request.auth.uid
+        && memberIsActive(wearerId)
+        && request.resource.data.wearerName is string
+        && request.resource.data.wearerName.size() <= 40
+        && request.resource.data.keyholderName is string
+        && request.resource.data.keyholderName.size() <= 40
+        && request.resource.data.inviteCode is string
+        && request.resource.data.createdAt is string
+        && exists(/databases/$(database)/documents/keyholderInvites/$(request.resource.data.inviteCode))
+        && get(/databases/$(database)/documents/keyholderInvites/$(request.resource.data.inviteCode)).data.wearerId == wearerId
+        && get(/databases/$(database)/documents/keyholderInvites/$(request.resource.data.inviteCode)).data.status == "open"
+        && getAfter(/databases/$(database)/documents/keyholderInvites/$(request.resource.data.inviteCode)).data.status == "accepted";
+
+      allow update: if false;
+
+      // Either side can end the relationship at any time.
+      allow delete: if isAdmin()
+        || (signedIn()
+          && (request.auth.uid == wearerId || resource.data.keyholderId == request.auth.uid));
+    }
+
+    // Tasks a keyholder assigns to their wearer.
+    match /keyholderTasks/{taskId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.wearerId == request.auth.uid)
+        || (resource.data.keyholderId == request.auth.uid
+          && holdsKeyFor(resource.data.wearerId));
+
+      allow create: if canHoldKeys()
+        && request.resource.data.keys().hasAll([
+          "wearerId", "keyholderId", "instruction", "dueDate", "status", "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "wearerId", "keyholderId", "instruction", "dueDate", "status", "createdAt"
+        ])
+        && request.resource.data.keyholderId == request.auth.uid
+        && holdsKeyFor(request.resource.data.wearerId)
+        && request.resource.data.instruction is string
+        && request.resource.data.instruction.size() >= 2
+        && request.resource.data.instruction.size() <= 300
+        && request.resource.data.dueDate is string
+        && request.resource.data.dueDate.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+        && request.resource.data.status == "assigned"
+        && request.resource.data.createdAt is string;
+
+      // The wearer reports a task as done.
+      allow update: if (
+          isRegistered()
+          && resource.data.wearerId == request.auth.uid
+          && resource.data.status == "assigned"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "status", "completedAt"
+          ])
+          && request.resource.data.status == "done"
+          && request.resource.data.completedAt is string
+        )
+        // The keyholder confirms a done task, or cancels an open one.
+        || (
+          resource.data.keyholderId == request.auth.uid
+          && holdsKeyFor(resource.data.wearerId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "status", "reviewedAt"
+          ])
+          && request.resource.data.reviewedAt is string
+          && (
+            (resource.data.status == "assigned" && request.resource.data.status == "cancelled")
+            || (resource.data.status == "done"
+              && request.resource.data.status in ["approved", "rejected"])
+          )
+        );
+
+      allow delete: if isAdmin()
+        || (signedIn()
+          && (resource.data.wearerId == request.auth.uid
+            || resource.data.keyholderId == request.auth.uid));
     }
 
     match /{document=**} {

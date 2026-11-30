@@ -1,12 +1,13 @@
-// Firestore rules checks for streaks, push subscriptions and date windows.
-// Run: npx firebase emulators:exec --only firestore --project demo-lockspace "node tests/emulator/streak-rules.mjs firestore.rules"
-// (needs firebase-tools, @firebase/rules-unit-testing and firebase installed).
-import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
+// Firestore rules: streaks, push subscriptions and Taipei-only task dates.
+// Run with the keyholder tests: npm test --prefix tools/rules-test
+import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 
-const env = await initializeTestEnvironment({ projectId: 'demo-lockspace', firestore: { rules: fs.readFileSync(process.argv[2], 'utf8'), host: '127.0.0.1', port: 8080 } });
+// Separate project id keeps this file's data apart from the keyholder tests running in parallel.
+const env = await initializeTestEnvironment({ projectId: 'demo-lockspace-streak', firestore: { rules: fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
 const fmt = (d) => d.toISOString().slice(0, 10);
 const now = new Date(Date.now() + 8 * 3600000); // Taipei wall clock
 const today = fmt(now);
@@ -61,5 +62,9 @@ await check('push delete', assertSucceeds(deleteDoc(doc(alice, 'pushSubscription
 await check('daily task with past date refused', assertFails(setDoc(doc(alice, 'dailyMemberTasks/alice_2026-01-01'), { ownerId: 'alice', taskDate: '2026-01-01', taskCode: 'ABCDEF', type: '驗證任務碼', instruction: 'i', sourceIdeaId: '', createdAt: 'x' })));
 await check('daily task today allowed', assertSucceeds(setDoc(doc(alice, `dailyMemberTasks/alice_${tomorrow3}`.replace(tomorrow3, today)), { ownerId: 'alice', taskDate: today, taskCode: 'ABCDEF', type: '驗證任務碼', instruction: 'i', sourceIdeaId: '', createdAt: 'x' })));
 await env.cleanup();
-for (const r of results) console.log(r.join(' | '));
-process.exit(results.some(r => r[0] === 'FAIL') ? 1 : 0);
+
+test('streak, push subscription and Taipei date rules', () => {
+  const failures = results.filter(r => r[0] === 'FAIL');
+  assert.deepEqual(failures, [], failures.map(r => r.join(' | ')).join('\n'));
+  assert.equal(results.length, 28);
+});

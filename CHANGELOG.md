@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add keyholder accounts: a wearer creates a single-use, 7-day invite link; the keyholder (a member or a keyholder-only account) can view the wearer's recent verification history and assign tasks that the wearer reports done and the keyholder approves or rejects. Either side can end the relationship.
+
 ## 0.29.0 — 2026-11-30
 
 - Track daily streaks (current and best) per member and show them on the home page, with an at-risk warning when today is not submitted yet.
