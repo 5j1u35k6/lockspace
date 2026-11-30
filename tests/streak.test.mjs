@@ -46,12 +46,14 @@ test('status tells done, at-risk and broken apart', () => {
   assert.equal(streakStatus(null, '2026-12-02').state, 'none');
 });
 
-test('reminders fire once, at the local hour, only when today is not submitted', () => {
+test('reminders fire once, from the local hour until midnight, only when today is not submitted', () => {
   const subscription = { timeZone: 'America/New_York', reminderHour: 21, lastSentDate: '' };
   const streak = recordSubmission(emptyStreak('America/New_York'), '2026-11-30');
   const ninePmNewYork = at('2026-12-02T02:07:00Z'); // 21:07 on 1 Dec in New York
   assert.deepEqual(reminderDue(subscription, streak, ninePmNewYork), { today: '2026-12-01', status: { state: 'at-risk', current: 1, best: 1 } });
-  assert.equal(reminderDue(subscription, streak, at('2026-12-02T01:07:00Z')), null, 'wrong hour');
+  assert.equal(reminderDue(subscription, streak, at('2026-12-02T01:07:00Z')), null, 'before the reminder hour');
+  assert.equal(reminderDue(subscription, streak, at('2026-12-02T04:52:00Z')).today, '2026-12-01', 'a late run before midnight still sends');
+  assert.equal(reminderDue(subscription, streak, at('2026-12-02T05:07:00Z')), null, 'after midnight it is a new day, before its reminder hour');
   assert.equal(reminderDue({ ...subscription, lastSentDate: '2026-12-01' }, streak, ninePmNewYork), null, 'already sent');
   assert.equal(reminderDue(subscription, recordSubmission(streak, '2026-12-01'), ninePmNewYork), null, 'already submitted');
   assert.equal(reminderDue(subscription, null, ninePmNewYork).status.state, 'none');
