@@ -389,11 +389,14 @@ service cloud.firestore {
       // Public, signed-out readable verification badge: streak counts and dates only.
       // The random document id is the share link; list is limited to the owner,
       // so badges cannot be enumerated. Approved, active members only.
+      // Registered members may also list badges, to show streaks on feed cards and profiles.
       allow get: if isAdmin()
+        || isRegistered()
         || (signedIn() && resource.data.ownerId == request.auth.uid)
         || memberApproved(resource.data.ownerId);
 
       allow list: if isAdmin()
+        || isRegistered()
         || (signedIn() && resource.data.ownerId == request.auth.uid);
 
       allow create: if signedIn()

@@ -20,7 +20,7 @@ await env.withSecurityRulesDisabled(async ctx => {
 const anon = env.unauthenticatedContext().firestore();
 const ok = env.authenticatedContext('ok').firestore();
 const pend = env.authenticatedContext('pend').firestore();
-const other = env.authenticatedContext('pend').firestore();
+const stranger = env.authenticatedContext('nobody').firestore();
 const ts = { createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
 let pass = 0, fail = 0;
 async function check(name, p) { try { await p; pass++; console.log('ok  ', name); } catch (e) { fail++; console.log('FAIL', name, e.message.split('\n')[0]); } }
@@ -30,7 +30,8 @@ await check('anon cannot get deleted member badge', assertFails(getDoc(doc(anon,
 await check('anon cannot get pending member badge', assertFails(getDoc(doc(anon, `publicBadges/${ID('pend')}`))));
 await check('anon still cannot read submissions', assertFails(getDoc(doc(anon, `submissions/ok_${today}`))));
 await check('owner can list own badges', assertSucceeds(getDocs(query(collection(ok, 'publicBadges'), where('ownerId', '==', 'ok')))));
-await check('other member cannot list someone else badges', assertFails(getDocs(query(collection(other, 'publicBadges'), where('ownerId', '==', 'ok')))));
+await check('registered member can look up other members badges', assertSucceeds(getDocs(query(collection(pend, 'publicBadges'), where('ownerId', 'in', ['ok', 'gone'])))));
+await check('signed-in non-member cannot list badges', assertFails(getDocs(query(collection(stranger, 'publicBadges'), where('ownerId', '==', 'ok')))));
 await check('pending member cannot create', assertFails(setDoc(doc(pend, `publicBadges/${ID('p2')}`), { ownerId: 'pend', streak: 0, startDate: '', lastDate: '', ...ts })));
 await check('approved create empty', assertSucceeds(setDoc(doc(ok, `publicBadges/${ID('new0')}`), { ownerId: 'ok', streak: 0, startDate: '', lastDate: '', ...ts })));
 await check('approved create today with submission', assertSucceeds(setDoc(doc(ok, `publicBadges/${ID('new1')}`), { ownerId: 'ok', streak: 1, startDate: today, lastDate: today, ...ts })));

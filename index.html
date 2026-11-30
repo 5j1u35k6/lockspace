@@ -327,6 +327,11 @@
     #badgeLink { width: 100%; margin-top: 6px; }
     .badge-actions { flex-wrap: wrap; }
     #badgeMessage.error { color: #ffb0bf; }
+    .badge-chip { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 5px 9px; border: 1px solid #b6ff7055; border-radius: 8px; background: #b6ff7012; color: var(--lime); font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .badge-chip::before { content: "🔒"; font-size: 11px; }
+    .badge-chip.pending { border-color: #ffd27a55; background: #ffd27a10; color: #ffd27a; }
+    .hero-badge-chip { margin: 8px 0 4px; font-size: 13px; }
+    .profile-badge { margin: 0 0 14px; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid #ffffff16; }
     .modal-body { padding: 18px; }
     .modal-body h2 { color: var(--red); font-size: 24px; }
@@ -600,6 +605,7 @@
       <section class="member-hero" aria-labelledby="memberHeroTitle">
         <div class="member-hero-copy">
           <span class="member-hero-kicker">今天的 Lockspace</span>
+          <a id="myBadgeChip" class="badge-chip hero-badge-chip hidden" target="_blank" rel="noopener" data-no-translate></a>
           <h1 id="memberHeroTitle">今天的任務，從這裡開始</h1>
           <p>先看看今日任務，或分享你的新點子。</p>
         </div>
@@ -1313,6 +1319,8 @@
       setGreeting("memberHeroTitle", profile.displayName || state.member.account, "，今天想挑戰什麼？");
       setGreeting("memberChip", profile.displayName || state.member.account, " · 已註冊");
       showOnly(dashboardPage);
+      renderOwnBadgeChip();
+      void loadOwnerBadges([state.member.uid]);
       homeNavigation.ready();
       onboarding.resume();
       const results = await Promise.allSettled([checkAdmin(), feedLoadedAt && Date.now() - feedLoadedAt < 60000 ? Promise.resolve(renderFeed()) : loadSubmissions(), loadFeedbackNotifications()]);
@@ -1382,6 +1390,7 @@
           if (!next) return;
           await setDoc(badge.ref, { ...next, updatedAt: serverTimestamp() }, { merge: true });
           Object.assign(badge, next);
+          rememberOwnerBadge(uid, badge);
         }));
         return true;
       } catch (error) {
@@ -1437,6 +1446,7 @@
         const badges = await loadBadges(uid);
         if (request !== badgeState.request || badgeState.uid !== uid) return;
         badgeState.badges = badges; badgeState.loaded = true;
+        rememberOwnerBadge(uid, badges[0] || null);
         renderBadge();
         // Catch up if today's submission exists but the badge write after it did not go through.
         const date = taipeiDate();
@@ -1464,6 +1474,7 @@
         await setDoc(reference, { ownerId: uid, ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
         if (badgeState.uid !== uid) return;
         badgeState.badges = [{ id: reference.id, ref: reference, ownerId: uid, ...fields }];
+        rememberOwnerBadge(uid, badgeState.badges[0]);
       } catch (error) {
         console.warn("Badge could not be created.", error);
         if (badgeState.uid === uid) { badgeState.message = badgeText("writeFailed"); badgeState.error = true; }
@@ -1480,6 +1491,7 @@
         await Promise.all(badgeState.badges.map(badge => deleteDoc(badge.ref)));
         if (badgeState.uid !== uid) return;
         badgeState.badges = []; badgeState.message = badgeText("revoked");
+        rememberOwnerBadge(uid, null);
       } catch (error) {
         console.warn("Badge could not be removed.", error);
         if (badgeState.uid === uid) { badgeState.message = badgeText("writeFailed"); badgeState.error = true; }
@@ -1497,8 +1509,61 @@
       const url = document.getElementById("badgeLink").value;
       try { await navigator.share({ title: badgeText("pageTitle"), url }); } catch {}
     }
+    // Streak chips on feed cards, member profiles and the member's own dashboard.
+    // Only members who turned the public badge on have one; ended streaks are not shown.
+    const ownerBadges = new Map(); // uid -> { badge|null, at }
+    const OWNER_BADGE_TTL = 60000;
+    function rememberOwnerBadge(uid, badge) {
+      ownerBadges.set(uid, { badge: badge ? { id: badge.id, streak: badge.streak, startDate: badge.startDate, lastDate: badge.lastDate } : null, at: Date.now() });
+      if (uid === state.member?.uid) renderOwnBadgeChip();
+      if (state.member && state.posts.some(post => post.ownerId === uid)) renderFeed();
+    }
+    async function loadOwnerBadges(uids, { force = false } = {}) {
+      const viewer = state.member?.uid;
+      const wanted = [...new Set(uids.filter(Boolean))].filter(uid => force || !ownerBadges.has(uid) || Date.now() - ownerBadges.get(uid).at > OWNER_BADGE_TTL);
+      if (!viewer || !wanted.length) return;
+      try {
+        const found = new Map();
+        for (let index = 0; index < wanted.length; index += 30) {
+          const snapshot = await withTimeout(getDocs(query(collection(db, "publicBadges"), where("ownerId", "in", wanted.slice(index, index + 30)))), 12000, "badge-load-timeout");
+          for (const item of snapshot.docs) {
+            const data = item.data();
+            const current = found.get(data.ownerId);
+            if (!current || (data.lastDate || "") > (current.lastDate || "")) found.set(data.ownerId, { id: item.id, ...data });
+          }
+        }
+        if (state.member?.uid !== viewer) return;
+        const at = Date.now();
+        for (const uid of wanted) ownerBadges.set(uid, { badge: found.get(uid) || null, at });
+        if (wanted.includes(viewer)) renderOwnBadgeChip();
+        if (state.posts.some(post => wanted.includes(post.ownerId))) renderFeed();
+      } catch (error) {
+        console.warn("Member badges could not be loaded.", error);
+      }
+    }
+    function liveBadge(uid) {
+      const badge = ownerBadges.get(uid)?.badge;
+      if (!badge) return null;
+      const view = badgeStatus(badge, taipeiDate());
+      return view.state === "active" || view.state === "pending" ? { ...view, id: badge.id } : null;
+    }
+    function badgeChipHtml(uid) {
+      const view = liveBadge(uid);
+      if (!view) return "";
+      return `<a class="badge-chip ${view.state}" href="${escapeHtml(badgeUrl(view.id))}" target="_blank" rel="noopener" title="${escapeHtml(badgeText("chipTitle"))}" data-no-translate>${escapeHtml(badgeText("chip").replace("{n}", String(view.streak)))}</a>`;
+    }
+    function renderOwnBadgeChip() {
+      const chip = document.getElementById("myBadgeChip");
+      const view = state.member ? liveBadge(state.member.uid) : null;
+      chip.classList.toggle("hidden", !view);
+      if (!view) { chip.removeAttribute("href"); chip.textContent = ""; return; }
+      chip.className = `badge-chip hero-badge-chip ${view.state}`;
+      chip.href = badgeUrl(view.id);
+      chip.title = badgeText("chipTitle");
+      chip.textContent = badgeText("chip").replace("{n}", String(view.streak));
+    }
     document.getElementById("badgeButton").textContent = badgeText("menu");
-    document.getElementById("languageSelect")?.addEventListener("change", () => { if (document.getElementById("badgeDialog").open) renderBadge(); else document.getElementById("badgeButton").textContent = badgeText("menu"); });
+    document.getElementById("languageSelect")?.addEventListener("change", () => { renderOwnBadgeChip(); if (document.getElementById("badgeDialog").open) renderBadge(); else document.getElementById("badgeButton").textContent = badgeText("menu"); });
 
     function taipeiDate() {
       return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
@@ -2146,6 +2211,7 @@
         state.posts = [...new Map([...(append ? state.posts : []), ...posts].map(post => [post.id, post])).values()];
         // Photos stay available at once; result controls remain quiet until verified counts arrive.
         renderFeed();
+        void loadOwnerBadges(posts.map(post => post.ownerId), { force: !append });
         const reviewSnapshot = ids.length ? await withTimeout(getDocs(query(collection(db, "reviews"), where("submissionId", "in", ids))), 12000, "review-load-timeout") : null;
         if (revision !== feedLoadRevision || state.member?.uid !== uid) return false;
         const reviews = reviewSnapshot ? reviewSnapshot.docs.map(item => ({ id:item.id, ...item.data() })) : [];
@@ -2250,7 +2316,7 @@
             <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="查看 ${escapeHtml(post.displayName || "會員")} 的資料"><span class="member-avatar" data-no-translate>${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong data-no-translate>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
             <span class="muted">${new Date(post.createdAt).toLocaleString(memberLocale(), { timeZone: "Asia/Taipei" })}</span>
           </div>
-          <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span></div>
+          <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span>${badgeChipHtml(post.ownerId)}</div>
           ${taskInstruction ? `<p class="task-summary">${escapeHtml(taskInstruction)}</p>` : ""}
           <figure class="preview-frame"><img src="${escapeHtml(post.imageDataUrl || "")}" alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" loading="lazy" decoding="async"></figure>
           <div class="review-actions">${reviewControls}${post.ownerId !== state.member.uid ? `<button class="button quiet" type="button" data-report="${escapeHtml(post.id)}">檢舉此任務</button>` : ""}</div>
@@ -2311,10 +2377,13 @@
       ].map(([title, fields]) => [title, fields.filter(([, value]) => value)]).filter(([, fields]) => fields.length);
       document.getElementById("memberProfileTitle").textContent = displayName;
       document.getElementById("memberProfileTitle").dataset.noTranslate = "";
-      document.getElementById("memberProfileContent").innerHTML = groups.length
+      document.getElementById("memberProfileContent").innerHTML = (badgeChipHtml(memberId) ? `<p class="profile-badge">${badgeChipHtml(memberId)}</p>` : "") + (groups.length
         ? `<div class="profile-groups">${groups.map(([title, fields]) => `<section class="profile-group"><h3>${escapeHtml(title)}</h3><dl class="profile-list">${fields.map(([label, value]) => `<div class="profile-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl></section>`).join("")}</div>`
-        : '<p class="muted">這位會員尚未填寫公開資料。</p>';
+        : '<p class="muted">這位會員尚未填寫公開資料。</p>');
       translatePage();
+      if (!ownerBadges.has(memberId)) void loadOwnerBadges([memberId]).then(() => {
+        if (revision === profileLoadRevision && dialog.open && badgeChipHtml(memberId) && !document.querySelector("#memberProfileContent .profile-badge")) document.getElementById("memberProfileContent").insertAdjacentHTML("afterbegin", `<p class="profile-badge">${badgeChipHtml(memberId)}</p>`);
+      });
       if (!dialog.open) dialog.showModal();
     }
 
@@ -2527,6 +2596,8 @@
         for (const id of ["memberProfileDialog", "notificationsDialog", "taskIdeaDialog", "reportDialog", "badgeDialog"]) { const dialog = document.getElementById(id); if (dialog.open) dialog.close(); }
         reportComposer.submissionId = null; reportComposer.reporterUid = null; reportComposer.pendingKey = null;
         resetBadgeState(null);
+        ownerBadges.clear();
+        renderOwnBadgeChip();
         document.getElementById("memberProfileTitle").textContent = "";
         document.getElementById("memberProfileContent").innerHTML = "";
         document.getElementById("notificationsList").innerHTML = "";

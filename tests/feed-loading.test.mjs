@@ -14,7 +14,7 @@ function setup() {
     feedLoadRevision:0,reviewWriteEpoch:0,acknowledgedReviews:new Map(),reviewReady:new Set(),FEED_PAGE_SIZE:5,feedStatusKind:'',
     document:{getElementById:()=>({setAttribute(){},disabled:false})},db:{},
     collection:()=>({}),query:()=>({}),orderBy:()=>({}),limit:()=>({}),startAfter:()=>({}),where:()=>({}),
-    withTimeout:p=>p,renderFeedStatus(){},renderFeed:()=>renders.push({posts:ctx.state.posts.length,ready:ctx.reviewReady.has('post')}),
+    withTimeout:p=>p,renderFeedStatus(){},loadOwnerBadges(){return Promise.resolve();},renderFeed:()=>renders.push({posts:ctx.state.posts.length,ready:ctx.reviewReady.has('post')}),
     getDocs:()=>++calls===1?Promise.resolve({docs:[{id:'post',data:()=>({ownerId:'author'})}]}):reviews,
     console:{warn(){}},Date,Map,Set,
   });

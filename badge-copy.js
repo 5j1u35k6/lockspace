@@ -38,6 +38,8 @@ export const BADGE_TEXT = {
     writeFailed: "操作未完成，請確認連線後再試。",
     syncFailed: "今天的驗證已送出，但徽章天數暫時未能更新；下次開啟此視窗時會再試一次。",
     linkLabel: "分享連結",
+    chip: "連續驗證 {n} 天",
+    chipTitle: "開啟公開驗證徽章",
     current: "目前狀態"
   },
   en: {
@@ -77,6 +79,8 @@ export const BADGE_TEXT = {
     writeFailed: "That did not go through. Check your connection and try again.",
     syncFailed: "Today's verification was submitted, but the badge count could not be updated yet. It will retry next time you open this window.",
     linkLabel: "Share link",
+    chip: "{n}-day verified streak",
+    chipTitle: "Open public verification badge",
     current: "Current status"
   }
 };
