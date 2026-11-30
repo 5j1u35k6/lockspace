@@ -1,0 +1,39 @@
+name: Build Firebase bundles
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/firebase-bundle/entry.js'
+      - 'tools/firebase-bundle/admin-entry.js'
+      - 'tools/firebase-bundle/package.json'
+      - 'tools/firebase-bundle/package-lock.json'
+      - '.github/workflows/build-firebase-bundle.yml'
+permissions:
+  contents: write
+concurrency:
+  group: firebase-bundle-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: tools/firebase-bundle
+        run: npm ci
+      - name: Build
+        working-directory: tools/firebase-bundle
+        run: npm run build && npm run build:admin
+      - name: Report sizes
+        run: for f in vendor/firebase-12.3.0.min.js vendor/firebase-admin-12.3.0.min.js; do echo "$f $(wc -c <$f) bytes, $(gzip -9c $f | wc -c) gzip"; done
+      - name: Commit rebuilt bundles to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/
+          if git diff --cached --quiet; then echo "Bundles unchanged"; exit 0; fi
+          git commit -m "Rebuild Firebase bundles"
+          git push origin HEAD:${{ github.ref_name }}
