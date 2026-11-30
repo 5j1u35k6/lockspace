@@ -23,7 +23,8 @@ jobs:
           node-version: 22
       - name: Install
         working-directory: tools/firebase-bundle
-        run: npm ci
+        # package.json pins exact versions; the committed lockfile is stale, so it is not used.
+        run: npm install --no-audit --no-fund --no-package-lock
       - name: Build
         working-directory: tools/firebase-bundle
         run: npm run build && npm run build:admin
