@@ -22,12 +22,5 @@
     form.removeEventListener('submit', queueLogin, true);
     button.disabled = false; button.textContent = '登入';
     if (queued) form.requestSubmit();
-    // Translation is optional and must not block login event handlers.
-    (async () => {
-      for (const src of ['i18n-ui-1.js', 'i18n-ui-2.js', 'i18n-ui-3.js', 'i18n-ui-4.js', 'i18n-content.js']) {
-        await new Promise((resolve, reject) => { const script = document.createElement('script'); script.src = src; script.onload = resolve; script.onerror = reject; document.head.append(script); });
-      }
-      window.LockspaceI18n?.init();
-    })().catch(() => console.warn('Optional language resources could not load.'));
   }, { once: true });
 })();
