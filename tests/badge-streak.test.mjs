@@ -1,19 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nextBadgeState, badgeStatus, addDays, taipeiDate, newBadgeId } from '../badge-streak.js';
+import { badgeFromStreak, badgeMatches, badgeStatus, addDays, taipeiDate, newBadgeId } from '../badge-streak.js';
 
-test('streak extends only from yesterday and restarts after a gap', () => {
-  assert.deepEqual(nextBadgeState({ streak: 0, startDate: '', lastDate: '' }, '2026-11-30'), { streak: 1, startDate: '2026-11-30', lastDate: '2026-11-30' });
-  assert.deepEqual(nextBadgeState({ streak: 4, startDate: '2026-11-26', lastDate: '2026-11-29' }, '2026-11-30'), { streak: 5, startDate: '2026-11-26', lastDate: '2026-11-30' });
-  assert.deepEqual(nextBadgeState({ streak: 4, startDate: '2026-11-25', lastDate: '2026-11-28' }, '2026-11-30'), { streak: 1, startDate: '2026-11-30', lastDate: '2026-11-30' });
-  assert.equal(nextBadgeState({ streak: 2, startDate: '2026-11-29', lastDate: '2026-11-30' }, '2026-11-30'), null);
+test('badge mirrors the home-page streak record', () => {
+  assert.deepEqual(badgeFromStreak({ current: 5, best: 9, lastDate: '2026-11-30', lastDay: 20787 }), { streak: 5, startDate: '2026-11-26', lastDate: '2026-11-30' });
+  assert.deepEqual(badgeFromStreak({ current: 1, lastDate: '2026-12-01' }), { streak: 1, startDate: '2026-12-01', lastDate: '2026-12-01' });
+  assert.deepEqual(badgeFromStreak({ current: 0, lastDate: '' }), { streak: 0, startDate: '', lastDate: '' });
+  assert.deepEqual(badgeFromStreak(null), { streak: 0, startDate: '', lastDate: '' });
+  assert.equal(badgeMatches({ streak: 5, startDate: '2026-11-26', lastDate: '2026-11-30' }, badgeFromStreak({ current: 5, lastDate: '2026-11-30' })), true);
+  assert.equal(badgeMatches({ streak: 2, startDate: '2026-11-29', lastDate: '2026-11-30' }, badgeFromStreak({ current: 5, lastDate: '2026-11-30' })), false);
 });
 
 test('month, year and leap-day boundaries', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
   assert.equal(addDays('2028-02-28', 1), '2028-02-29');
-  assert.equal(nextBadgeState({ streak: 9, startDate: '2026-11-22', lastDate: '2026-11-30' }, '2026-12-01').streak, 10);
+  assert.equal(badgeFromStreak({ current: 3, lastDate: '2027-01-01' }).startDate, '2026-12-30');
 });
 
 test('status seen by a visitor', () => {
