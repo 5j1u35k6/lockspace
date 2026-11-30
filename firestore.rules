@@ -663,6 +663,61 @@ service cloud.firestore {
         || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 
+    // Invite-a-friend links: one random code per member. The code document
+    // and the member's pointer to it are created together.
+    match /referralCodes/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create: if isRegistered()
+        && code.matches("^[A-Z2-9]{8}$")
+        && request.resource.data.keys().hasAll(["ownerId", "createdAt"])
+        && request.resource.data.keys().hasOnly(["ownerId", "createdAt"])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && !exists(/databases/$(database)/documents/memberReferrals/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/memberReferrals/$(request.auth.uid)).data.code == code;
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
+    match /memberReferrals/{memberId} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == memberId);
+      allow create: if isRegistered()
+        && request.auth.uid == memberId
+        && request.resource.data.keys().hasAll(["code", "createdAt"])
+        && request.resource.data.keys().hasOnly(["code", "createdAt"])
+        && request.resource.data.code is string
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/referralCodes/$(request.resource.data.code)).data.ownerId == memberId;
+      allow update: if false;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == memberId);
+    }
+
+    // Who invited a member (document id = the new member). Written only in
+    // the same batch that first creates the member's profile.
+    match /referrals/{inviteeId} {
+      allow get: if isAdmin()
+        || (signedIn() && (request.auth.uid == inviteeId || resource.data.inviterId == request.auth.uid));
+      allow list: if isAdmin()
+        || (signedIn() && resource.data.inviterId == request.auth.uid);
+      allow create: if signedIn()
+        && request.auth.uid == inviteeId
+        && request.resource.data.keys().hasAll(["inviterId", "code", "createdAt"])
+        && request.resource.data.keys().hasOnly(["inviterId", "code", "createdAt"])
+        && request.resource.data.code is string
+        && request.resource.data.code.matches("^[A-Z2-9]{8}$")
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.inviterId != inviteeId
+        && exists(/databases/$(database)/documents/referralCodes/$(request.resource.data.code))
+        && get(/databases/$(database)/documents/referralCodes/$(request.resource.data.code)).data.ownerId == request.resource.data.inviterId
+        && !exists(/databases/$(database)/documents/members/$(inviteeId))
+        && existsAfter(/databases/$(database)/documents/members/$(inviteeId));
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (signedIn() && (request.auth.uid == inviteeId || resource.data.inviterId == request.auth.uid));
+    }
+
     // Keyholder-only accounts: people who hold a wearer's key but do not
     // submit verifications themselves.
     match /keyholders/{keyholderId} {

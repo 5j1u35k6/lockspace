@@ -1,3 +1,8 @@
+## 0.36.0 — 2026-11-30
+
+- Invite friends: members get a personal link (`?ref=CODE`) from 我的帳號 → 邀請好友, with copy and share buttons. A visitor who opens it sees a short invite note; if they register within 30 days, the referral is recorded with their registration. The dialog shows how many friends joined and passed the 18+ review, with milestones at 1, 3 and 10 verified friends. Copy in all seven languages.
+- Firestore rules: new `referralCodes`, `memberReferrals` and `referrals` collections. A referral can only be written in the same batch that first creates the new member, with a code that belongs to the named inviter; only the inviter and invitee can read it. Account deletion (self and admin) removes these records.
+
 ## 0.35.0 — 2026-11-30
 
 - The keyholder page and the public badge page (and the badge dialog) are now fully translated into all seven site languages: Traditional Chinese, English, Japanese, Korean, Vietnamese, Malay and Filipino. Keyholder copy moved to `keyholder-copy.js`; the badge page's language menu lists all seven and picks the device language like the rest of the site.

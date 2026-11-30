@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.35.0">
+  <meta name="application-version" content="0.36.0">
   <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -18,6 +18,7 @@
   <link rel="modulepreload" href="badge-streak.js">
   <link rel="modulepreload" href="badge-copy.js">
   <link rel="modulepreload" href="photo-encode.js?v=0.32.0">
+  <link rel="modulepreload" href="referral.js?v=0.36.0">
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v2"))
@@ -453,6 +454,7 @@
       <p class="eyebrow">你的參與，從這裡開始</p>
       <h2 id="memberAccessTitle">加入 Lockspace</h2>
       <p class="muted">建立帳號 → 完成會員資料與成年查驗 → 查看任務</p>
+      <p id="referralNotice" class="callout hidden" data-no-translate></p>
       <p id="startupStatus" class="startup-status" role="status" aria-live="polite">正在準備安全登入…</p><button id="retryStartup" class="button secondary hidden" type="button">重新載入</button>
       <noscript><p class="error">請開啟瀏覽器的 JavaScript，再重新載入以登入。</p></noscript>
       <div class="callout warning"><strong>僅限年滿 18 歲使用</strong></div>
@@ -488,7 +490,7 @@
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v0.35.0</p>
+      <p class="version-stamp">Lockspace v0.36.0</p>
     </section>
   </main>
 
@@ -650,7 +652,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.35.0</p>
+      <p class="version-stamp">Lockspace v0.36.0</p>
     </form>
   </main>
 
@@ -666,6 +668,7 @@
         <a class="button secondary" href="feedback.html">問題回饋</a>
         <button id="editProfileButton" class="button secondary" type="button">編輯公開檔案</button>
         <button id="badgeButton" class="button secondary" type="button" data-no-translate>分享驗證徽章</button>
+        <button id="inviteButton" class="button secondary" type="button" data-no-translate>邀請好友</button>
         <button id="onboardingButton" class="button secondary" type="button">新手引導</button>
         <button id="logoutButton" class="button quiet" type="button">登出</button>
       </div></details>
@@ -710,7 +713,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.35.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.36.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -736,7 +739,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.35.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.36.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -818,6 +821,21 @@
     </div>
   </dialog>
 
+  <dialog id="inviteDialog" class="modal-dialog" aria-labelledby="inviteDialogTitle" data-no-translate>
+    <div class="modal-head"><strong id="inviteDialogTitle">邀請好友加入</strong><button id="closeInvite" class="button quiet" type="button">關閉</button></div>
+    <div class="modal-body">
+      <p id="inviteIntro" class="muted"></p>
+      <p id="inviteStats" class="badge-summary hidden"></p>
+      <label id="inviteLinkField" class="field-label hidden"><span id="inviteLinkLabel"></span><input id="inviteLink" type="url" readonly></label>
+      <p id="inviteMessage" class="muted" role="status" aria-live="polite"></p>
+    </div>
+    <div class="modal-actions badge-actions">
+      <button id="inviteShare" class="button hidden" type="button"></button>
+      <button id="inviteCopy" class="button primary hidden" type="button"></button>
+      <button id="inviteCreate" class="button primary hidden" type="button"></button>
+    </div>
+  </dialog>
+
   <dialog id="birthDateDialog" class="calendar-dialog">
     <div class="calendar-head"><button id="calendarPrev" class="button" type="button" aria-label="上個月">‹</button><input id="calendarMonth" aria-label="年份與月份"><button id="calendarNext" class="button" type="button" aria-label="下個月">›</button></div>
     <div class="calendar-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -839,6 +857,7 @@
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
     import { badgeCopy, formatBadgeDate } from "./badge-copy.js";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
+    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.0";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -989,8 +1008,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.35.0";
+    const APP_VERSION = "0.36.0";
     const RELEASE_NOTES = [
+      { version:"0.36.0", date:"2026-11-30", changes:["新增「邀請好友」：在「我的帳號」取得專屬邀請連結，朋友透過連結註冊並通過查驗後會計入你的邀請紀錄。"] },
       { version:"0.35.0", date:"2026-11-30", changes:["持鑰者頁與驗證徽章頁補齊 7 種語言（日、韓、越、馬來、菲律賓文）。"] },
       { version:"0.34.0", date:"2026-11-30", changes:["整理程式碼：移除沒有在使用的舊版程式（不影響任何功能）。"] },
       { version:"0.33.0", date:"2026-11-30", changes:["連續天數統一：公開徽章直接顯示首頁的連續紀錄，兩邊不會再出現不同的數字。"] },
@@ -1306,17 +1326,29 @@
         if (!state.member) state.registrationDraftUid = user.uid;
         const proofReady = Boolean(proofFile || state.member?.verification?.proofReady);
         setProgress("正在儲存資料…");
-        const batch = writeBatch(db);
-        if (proofFile) batch.set(doc(db, "birthProofs", user.uid), { dataUrl:proofDataUrl, updatedAt:serverTimestamp() });
         delete profile.birthProof;
         delete profile.proofRedacted;
-        batch.set(doc(db, "members", user.uid), {
-          username: account,
-          profile,
-          ...(proofFile && { verification: { status: "pending", proofReady, submittedAt: new Date().toISOString() } }),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        await batch.commit();
+        // A friend's invite link is recorded with the first registration only.
+        const referral = !state.member && proofFile ? await inviterFor(user.uid) : null;
+        const saveRegistration = withReferral => {
+          const batch = writeBatch(db);
+          if (proofFile) batch.set(doc(db, "birthProofs", user.uid), { dataUrl:proofDataUrl, updatedAt:serverTimestamp() });
+          batch.set(doc(db, "members", user.uid), {
+            username: account,
+            profile,
+            ...(proofFile && { verification: { status: "pending", proofReady, submittedAt: new Date().toISOString() } }),
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          if (withReferral) batch.set(doc(db, "referrals", user.uid), { ...withReferral, createdAt: serverTimestamp() });
+          return batch.commit();
+        };
+        try { await saveRegistration(referral); }
+        catch (error) {
+          // Never let an invite record block the registration itself.
+          if (!referral || error?.code !== "permission-denied") throw error;
+          await saveRegistration(null);
+        }
+        if (referral) forgetReferral();
         if (!stillEditing()) return;
         state.member = { uid:user.uid, account, profile,
           verification:proofFile ? { status:"pending", proofReady } : state.member?.verification };
@@ -2414,13 +2446,20 @@
           getDocs(query(collection(db, "publicBadges"), where("ownerId", "==", user.uid))),
           getDocs(query(collection(db, "keyholderInvites"), where("wearerId", "==", user.uid))),
           getDocs(query(collection(db, "keyholderTasks"), where("wearerId", "==", user.uid))),
-          getDocs(query(collection(db, "keyholderLinks"), where("keyholderId", "==", user.uid)))
+          getDocs(query(collection(db, "keyholderLinks"), where("keyholderId", "==", user.uid))),
+          getDocs(query(collection(db, "referrals"), where("inviterId", "==", user.uid)))
         ]);
         const ownedDocuments = ownedQueries
           .filter(result => result.status === "fulfilled")
           .flatMap(result => result.value.docs);
         await Promise.allSettled(ownedDocuments.map(item => deleteDoc(item.ref)));
         await deleteDoc(doc(db, "keyholderLinks", user.uid));
+        // Invite link and referral records.
+        const myReferral = await getDoc(doc(db, "memberReferrals", user.uid)).catch(() => null);
+        await Promise.allSettled([
+          ...(myReferral?.exists() ? [deleteDoc(doc(db, "referralCodes", myReferral.data().code))] : []),
+          deleteDoc(doc(db, "memberReferrals", user.uid)), deleteDoc(doc(db, "referrals", user.uid))
+        ]);
         await deleteDoc(doc(db, "birthProofs", user.uid));
         await deleteDoc(doc(db, "memberPreferences", user.uid));
         await removeDeviceReminders(user.uid).catch(() => {});
@@ -3226,6 +3265,124 @@
     function accountEmail(username) {
       return `${String(username).trim().toLowerCase()}@members.lockspace.app`;
     }
+
+    // Invite-a-friend: ?ref=CODE is remembered until the visitor registers.
+    function referralLanguage() { return document.getElementById("languageSelect")?.value || "zh-Hant"; }
+    function refText(key, values) { return referralCopy(referralLanguage(), key, values); }
+    (() => {
+      const code = readReferralParam(location.search);
+      if (!code) return;
+      rememberReferral(code);
+      const url = new URL(location.href);
+      url.searchParams.delete("ref");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    })();
+    function renderReferralNotice() {
+      const notice = document.getElementById("referralNotice");
+      const show = Boolean(storedReferral()) && !state.member;
+      notice.classList.toggle("hidden", !show);
+      if (show) notice.textContent = refText("landing");
+    }
+    renderReferralNotice();
+    async function inviterFor(uid) {
+      const code = storedReferral();
+      if (!code) return null;
+      try {
+        const snapshot = await withTimeout(getDoc(doc(db, "referralCodes", code)), 8000, "referral-timeout");
+        const inviterId = snapshot.exists() ? snapshot.data().ownerId : "";
+        if (!inviterId || inviterId === uid) { forgetReferral(); return null; }
+        return { inviterId, code };
+      } catch { return null; }
+    }
+    const inviteState = { uid: null, code: "", invitees: null, busy: false, message: "", error: false };
+    function renderInvite() {
+      document.getElementById("inviteButton").textContent = refText("menu");
+      const dialog = document.getElementById("inviteDialog");
+      if (!dialog.open) return;
+      document.getElementById("inviteDialogTitle").textContent = refText("title");
+      document.getElementById("closeInvite").textContent = refText("close");
+      document.getElementById("inviteIntro").textContent = refText("intro");
+      const hasCode = Boolean(inviteState.code);
+      const url = hasCode ? referralUrl(location, inviteState.code) : "";
+      document.getElementById("inviteLinkField").classList.toggle("hidden", !hasCode);
+      document.getElementById("inviteLinkLabel").textContent = refText("linkLabel");
+      document.getElementById("inviteLink").value = url;
+      for (const [id, key, visible] of [["inviteCopy", "copy", hasCode], ["inviteShare", "share", hasCode && typeof navigator.share === "function"], ["inviteCreate", "create", !hasCode && inviteState.invitees !== null]]) {
+        const button = document.getElementById(id);
+        button.textContent = refText(inviteState.busy && id === "inviteCreate" ? "creating" : key);
+        button.classList.toggle("hidden", !visible);
+        button.disabled = inviteState.busy;
+      }
+      const stats = document.getElementById("inviteStats");
+      const summary = inviteState.invitees ? referralSummary(inviteState.invitees) : null;
+      stats.classList.toggle("hidden", !summary || !hasCode);
+      if (summary) stats.textContent = refText("stats", summary) + " — " + (summary.next ? refText("next", { n: summary.next - summary.verified, goal: summary.next }) : refText("allDone"));
+      const message = document.getElementById("inviteMessage");
+      message.textContent = inviteState.message || (inviteState.invitees === null ? refText("loading") : "");
+      message.classList.toggle("error", inviteState.error);
+    }
+    async function openInvite() {
+      const uid = state.member?.uid;
+      if (!uid) return;
+      if (inviteState.uid !== uid) Object.assign(inviteState, { uid, code: "", invitees: null });
+      Object.assign(inviteState, { message: "", error: false });
+      const dialog = document.getElementById("inviteDialog");
+      if (!dialog.open) dialog.showModal();
+      renderInvite();
+      try {
+        const [mine, sent] = await Promise.all([
+          withTimeout(getDoc(doc(db, "memberReferrals", uid)), 12000, "referral-timeout"),
+          withTimeout(getDocs(query(collection(db, "referrals"), where("inviterId", "==", uid))), 12000, "referral-timeout")
+        ]);
+        if (inviteState.uid !== uid) return;
+        inviteState.code = mine.exists() ? mine.data().code : "";
+        // Verified = the friend passed the 18+ review; read up to 30 of them.
+        const ids = sent.docs.map(item => item.id).slice(0, 30);
+        const members = await Promise.all(ids.map(id => getDoc(doc(db, "members", id)).then(snap => snap.exists() ? snap.data() : null, () => null)));
+        if (inviteState.uid !== uid) return;
+        inviteState.invitees = sent.docs.map((item, index) => ({ id: item.id, status: members[index]?.verification?.status || "" }));
+      } catch (error) {
+        console.warn("Invites could not be loaded.", error);
+        if (inviteState.uid !== uid) return;
+        inviteState.invitees = inviteState.invitees || [];
+        Object.assign(inviteState, { message: refText("failed"), error: true });
+      }
+      renderInvite();
+    }
+    async function createInviteLink() {
+      const uid = state.member?.uid;
+      if (!uid || inviteState.busy || inviteState.code) return;
+      Object.assign(inviteState, { busy: true, message: "", error: false });
+      renderInvite();
+      try {
+        const code = createReferralCode(crypto);
+        const batch = writeBatch(db);
+        batch.set(doc(db, "referralCodes", code), { ownerId: uid, createdAt: serverTimestamp() });
+        batch.set(doc(db, "memberReferrals", uid), { code, createdAt: serverTimestamp() });
+        await batch.commit();
+        if (inviteState.uid === uid) inviteState.code = code;
+      } catch (error) {
+        console.warn("Invite link could not be created.", error);
+        Object.assign(inviteState, { message: refText("writeFailed"), error: true });
+      } finally {
+        inviteState.busy = false;
+        renderInvite();
+      }
+    }
+    document.getElementById("inviteButton").addEventListener("click", () => void openInvite());
+    document.getElementById("closeInvite").addEventListener("click", () => document.getElementById("inviteDialog").close());
+    document.getElementById("inviteCreate").addEventListener("click", () => void createInviteLink());
+    document.getElementById("inviteCopy").addEventListener("click", async () => {
+      const input = document.getElementById("inviteLink");
+      try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand?.("copy"); }
+      Object.assign(inviteState, { message: refText("copied"), error: false });
+      renderInvite();
+    });
+    document.getElementById("inviteShare").addEventListener("click", async () => {
+      try { await navigator.share({ title: "Lockspace", text: refText("shareText"), url: document.getElementById("inviteLink").value }); } catch {}
+    });
+    document.getElementById("languageSelect")?.addEventListener("change", () => { renderInvite(); renderReferralNotice(); });
+    renderInvite();
 
     async function compressProof(file) {
       const image = new Image();
