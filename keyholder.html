@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.30.1">
+  <meta name="application-version" content="0.31.0">
   <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
@@ -67,10 +67,11 @@
         <div class="actions"><button class="button primary" type="submit" data-kh="登入">登入</button></div>
       </form>
       <form id="signupForm" class="hidden">
-        <p class="muted" data-kh="持鑰者帳號不需要提交驗證照片，也不會出現在驗證動態。若你也要配戴並提交驗證，請到首頁註冊會員。">持鑰者帳號不需要提交驗證照片，也不會出現在驗證動態。若你也要配戴並提交驗證，請到首頁註冊會員。</p>
+        <p class="muted" data-kh="持鑰者帳號不會出現在驗證動態，也不用每天提交任務照片；但和會員一樣，要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。若你也要配戴並提交驗證，請到首頁註冊會員。">持鑰者帳號不會出現在驗證動態，也不用每天提交任務照片；但和會員一樣，要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。若你也要配戴並提交驗證，請到首頁註冊會員。</p>
         <label><span data-kh="帳號（3–24 個英數字）">帳號（3–24 個英數字）</span><input name="account" autocomplete="username" pattern="[A-Za-z0-9._\-]{3,24}" minlength="3" maxlength="24" required></label>
         <label><span data-kh="密碼（至少 6 個字元）">密碼（至少 6 個字元）</span><input name="password" type="password" autocomplete="new-password" minlength="6" required></label>
         <label><span data-kh="顯示名稱">顯示名稱</span><input name="displayName" maxlength="40" required></label>
+        <div data-proof-fields></div>
         <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span data-kh="我已年滿 18 歲，並同意隱私權政策與平台使用須知。">我已年滿 18 歲，並同意隱私權政策與平台使用須知。</span></label>
         <p id="signupError" class="status error hidden" role="alert" data-no-translate></p>
         <div class="actions"><button class="button primary" type="submit" data-kh="建立帳號">建立帳號</button></div>
@@ -83,12 +84,31 @@
       <p class="muted" data-kh="這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。">這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。</p>
       <form id="setupForm">
         <label><span data-kh="顯示名稱">顯示名稱</span><input name="displayName" maxlength="40" required></label>
+        <div data-proof-fields></div>
         <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span data-kh="我已年滿 18 歲，並同意隱私權政策與平台使用須知。">我已年滿 18 歲，並同意隱私權政策與平台使用須知。</span></label>
         <p id="setupError" class="status error hidden" role="alert" data-no-translate></p>
         <div class="actions"><a class="button" href="index.html" data-kh="回首頁註冊會員">回首頁註冊會員</a><button class="button primary" type="submit" data-kh="建立持鑰者資料">建立持鑰者資料</button></div>
       </form>
     </section>
 
+    <!-- Keyholder-only account waiting for (or needing) birth-date review. -->
+    <section id="reviewSection" class="panel hidden" aria-labelledby="reviewTitle">
+      <h2 id="reviewTitle" data-kh="生日查驗">生日查驗</h2>
+      <p id="reviewStatus" class="status" role="status" aria-live="polite" data-no-translate></p>
+      <form id="reviewForm" class="hidden">
+        <div data-proof-fields></div>
+        <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span data-kh="我已年滿 18 歲，並同意隱私權政策與平台使用須知。">我已年滿 18 歲，並同意隱私權政策與平台使用須知。</span></label>
+        <p id="reviewError" class="status error hidden" role="alert" data-no-translate></p>
+        <div class="actions"><button class="button primary" type="submit" data-kh="送出查驗">送出查驗</button></div>
+      </form>
+    </section>
+    <template id="proofFieldsTemplate">
+      <label><span data-kh="出生日期">出生日期</span><input name="birthDate" type="date" required></label>
+      <p class="muted" data-kh="上傳只露出生日的證件照片。請遮住姓名、證號、地址、照片與其他資料。">上傳只露出生日的證件照片。請遮住姓名、證號、地址、照片與其他資料。</p>
+      <p class="muted" data-kh="🔒 這張照片只有管理員能查看，其他會員看不到。管理員完成查驗（通過或退回）後，照片會立即刪除，只保留查驗結果。">🔒 這張照片只有管理員能查看，其他會員看不到。管理員完成查驗（通過或退回）後，照片會立即刪除，只保留查驗結果。</p>
+      <label><span data-kh="證件生日照片">證件生日照片</span><input name="birthProof" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+      <label class="check-row"><input type="checkbox" name="proofRedacted" required><span data-kh="我已遮住生日以外的所有個人資料。">我已遮住生日以外的所有個人資料。</span></label>
+    </template>
     <!-- Wearer view: registered members manage their keyholder here. -->
     <section id="wearerSection" class="panel hidden" aria-labelledby="wearerTitle">
       <h2 id="wearerTitle" data-kh="我的持鑰者">我的持鑰者</h2>
@@ -122,7 +142,7 @@
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
     document.addEventListener("touchstart", () => {}, { passive: true });
-    import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where } from "./vendor/firebase-12.3.0.min.js?v=2";
+    import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
     import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=0.28.1";
 
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
@@ -159,6 +179,17 @@
       "指派任務":"Assign task","任務內容":"Task","期限":"Due date","送出任務":"Send task","任務已送出。":"Task sent.","請輸入至少 2 個字。":"Enter at least 2 characters.",
       "解除":"End","任務碼":"Task code","持鑰者 · {name}":"Keyholder · {name}",
       "確定永久刪除持鑰者帳號？所有持鑰關係與你指派的任務都會刪除。":"Delete this keyholder account permanently? All keyholder relationships and the tasks you assigned will be deleted.","請輸入目前密碼以確認刪除：":"Enter your current password to confirm:","密碼不正確，帳號未刪除。":"Wrong password; the account was not deleted.","帳號刪除未完成，請檢查網路後再試。":"Account deletion did not finish. Check your connection and try again.",
+      "持鑰者帳號不會出現在驗證動態，也不用每天提交任務照片；但和會員一樣，要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。若你也要配戴並提交驗證，請到首頁註冊會員。":"A keyholder account does not appear in the feed or submit daily photos. Like members, it must pass an 18+ birth-date check before it can see a wearer's history. To wear and submit verifications yourself, register as a member on the home page.",
+      "生日查驗":"Birth-date check","送出查驗":"Submit for review","出生日期":"Date of birth","證件生日照片":"ID photo showing date of birth",
+      "上傳只露出生日的證件照片。請遮住姓名、證號、地址、照片與其他資料。":"Upload an ID photo that shows only the date of birth. Cover the name, ID number, address, photo and everything else.",
+      "🔒 這張照片只有管理員能查看，其他會員看不到。管理員完成查驗（通過或退回）後，照片會立即刪除，只保留查驗結果。":"🔒 Only admins can see this photo. It is deleted as soon as the review is done (approved or rejected); only the result is kept.",
+      "我已遮住生日以外的所有個人資料。":"I have covered everything except the date of birth.",
+      "查驗審核中。管理員通過後，你就能接受邀請並查看配戴者的紀錄。":"Under review. Once an admin approves it, you can accept invites and see wearers' history.",
+      "查驗未通過。請重新上傳清楚、只露出生日的證件照片。":"The check was not approved. Upload a clear ID photo that shows only the date of birth.",
+      "持鑰者需要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。請上傳證件生日照片。":"Keyholders must pass an 18+ birth-date check before they can see a wearer's history. Upload an ID photo showing your date of birth.",
+      "通過生日查驗後才能接受邀請。":"You can accept once your birth-date check is approved.",
+      "請選擇出生日期（必須年滿 18 歲）。":"Choose a date of birth (you must be 18 or older).","請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。":"Upload a JPG, PNG or WebP image up to 8 MB.",
+      "正在處理圖片…":"Processing the image…","已送出，等待管理員查驗。":"Sent. Waiting for an admin to review.",
       "帳號或密碼不正確。":"Wrong account or password.","這個帳號名稱已被使用。":"That account name is taken.","建立帳號失敗，請稍後再試。":"Could not create the account. Try again later.","登入失敗，請稍後再試。":"Sign-in failed. Try again later."
     };
     function copy(source,vars={}){
@@ -188,6 +219,39 @@
     const state={uid:null,member:null,keyholder:null,invite:null,inviteError:"",link:null,invites:[],wearerTasks:[],held:[],creatingAccount:false};
     let revision=0;
 
+    // The same birth-proof fields appear in sign-up, setup and resubmission.
+    document.querySelectorAll("[data-proof-fields]").forEach(slot=>slot.replaceWith($("proofFieldsTemplate").content.cloneNode(true)));
+    const adultCutoff=(()=>{const d=new Date(taipeiDate(new Date())+"T00:00:00Z");d.setUTCFullYear(d.getUTCFullYear()-18);return d.toISOString().slice(0,10)})();
+    document.querySelectorAll('input[name="birthDate"]').forEach(input=>input.max=adultCutoff);
+    function proofError(data){
+      const birthDate=String(data.birthDate||""),file=data.birthProof;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||birthDate>adultCutoff)return "請選擇出生日期（必須年滿 18 歲）。";
+      if(!(file instanceof File)||!file.size||file.size>8*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))return "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。";
+      return "";
+    }
+    async function compressProof(file){
+      const image=new Image(),source=URL.createObjectURL(file);
+      try{
+        image.src=source;await image.decode();
+        const scale=Math.min(1,1280/Math.max(image.naturalWidth,image.naturalHeight));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.round(image.naturalWidth*scale);canvas.height=Math.round(image.naturalHeight*scale);
+        canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+        const dataUrl=canvas.toDataURL("image/jpeg",0.72);
+        if(dataUrl.length>900000)throw new Error("invalid-proof");
+        return dataUrl;
+      }finally{URL.revokeObjectURL(source)}
+    }
+    function verificationOf(birthDate){return {birthDate,adultConfirmed:true,verification:{status:"pending",proofReady:true,submittedAt:new Date().toISOString()}}}
+    // The proof photo and the review request are written together, so the
+    // rules can check the photo exists.
+    async function submitProof(uid,birthDate,proofDataUrl,profile){
+      const batch=writeBatch(db);
+      batch.set(doc(db,"birthProofs",uid),{dataUrl:proofDataUrl,updatedAt:serverTimestamp()});
+      batch.set(doc(db,"keyholders",uid),{...profile,...verificationOf(birthDate)},{merge:!profile.username});
+      await batch.commit();
+    }
+
     $("loginTab").addEventListener("click",()=>switchTab("login"));
     $("signupTab").addEventListener("click",()=>switchTab("signup"));
     function switchTab(tab){$("loginTab").classList.toggle("active",tab==="login");$("signupTab").classList.toggle("active",tab==="signup");show($("loginForm"),tab==="login");show($("signupForm"),tab==="signup")}
@@ -205,23 +269,52 @@
       event.preventDefault();
       const data=Object.fromEntries(new FormData(event.target));
       show($("signupError"),false);
+      const invalid=proofError(data);if(invalid)return notice($("signupError"),invalid,{},true);
+      const button=event.target.querySelector('[type="submit"]');button.disabled=true;
       state.creatingAccount=true;
       try{
+        // Process the photo before creating the Auth account.
+        notice($("signupError"),"正在處理圖片…");$("signupError").classList.remove("error");
+        let proof;try{proof=await compressProof(data.birthProof)}catch{throw Object.assign(new Error("invalid-proof"),{code:"invalid-proof"})}
         const credential=await createUserWithEmailAndPassword(auth,accountEmail(data.account),data.password);
-        await createKeyholderProfile(credential.user.uid,String(data.account).trim().toLowerCase(),data.displayName);
+        await createKeyholderProfile(credential.user.uid,String(data.account).trim().toLowerCase(),data.displayName,data.birthDate,proof);
+        show($("signupError"),false);
       }catch(error){
-        notice($("signupError"),error?.code==="auth/email-already-in-use"?"這個帳號名稱已被使用。":"建立帳號失敗，請稍後再試。",{},true);
-      }finally{state.creatingAccount=false;void loadAccount(auth.currentUser)}
+        notice($("signupError"),error?.code==="invalid-proof"?"請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。":error?.code==="auth/email-already-in-use"?"這個帳號名稱已被使用。":"建立帳號失敗，請稍後再試。",{},true);
+      }finally{button.disabled=false;state.creatingAccount=false;void loadAccount(auth.currentUser)}
     });
     $("setupForm").addEventListener("submit",async event=>{
       event.preventDefault();
       const user=auth.currentUser;if(!user)return;
       const data=Object.fromEntries(new FormData(event.target));
-      try{await createKeyholderProfile(user.uid,user.email.split("@")[0],data.displayName);await loadAccount(user)}
+      const invalid=proofError(data);if(invalid)return notice($("setupError"),invalid,{},true);
+      const button=event.target.querySelector('[type="submit"]');button.disabled=true;
+      try{const proof=await compressProof(data.birthProof);await createKeyholderProfile(user.uid,user.email.split("@")[0],data.displayName,data.birthDate,proof);await loadAccount(user)}
       catch{notice($("setupError"),"建立帳號失敗，請稍後再試。",{},true)}
+      finally{button.disabled=false}
     });
-    function createKeyholderProfile(uid,username,displayName){
-      return setDoc(doc(db,"keyholders",uid),{username,displayName:String(displayName||username).trim().slice(0,40)||username,adultConfirmed:true,createdAt:new Date().toISOString()});
+    $("reviewForm").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const user=auth.currentUser;if(!user||!state.keyholder)return;
+      const data=Object.fromEntries(new FormData(event.target));
+      const invalid=proofError(data);if(invalid)return notice($("reviewError"),invalid,{},true);
+      const button=event.target.querySelector('[type="submit"]');button.disabled=true;show($("reviewError"),false);
+      try{
+        const proof=await compressProof(data.birthProof);
+        await submitProof(user.uid,data.birthDate,proof,{displayName:state.keyholder.displayName});
+        event.target.reset();
+        Object.assign(state.keyholder,verificationOf(data.birthDate));render();
+      }catch(error){console.warn(error);notice($("reviewError"),"操作失敗，請稍後再試。",{},true)}
+      finally{button.disabled=false}
+    });
+    function createKeyholderProfile(uid,username,displayName,birthDate,proofDataUrl){
+      return submitProof(uid,birthDate,proofDataUrl,{username,displayName:String(displayName||username).trim().slice(0,40)||username,createdAt:new Date().toISOString()});
+    }
+    // Members passed their own review at sign-up; keyholder-only accounts need theirs approved.
+    function keyholderReviewState(){
+      if(state.member||!state.keyholder)return "approved";
+      const status=state.keyholder.verification?.status;
+      return ["pending","approved","rejected"].includes(status)?status:"missing";
     }
 
     onAuthStateChanged(auth,user=>{if(!state.creatingAccount)void loadAccount(user)});
@@ -229,7 +322,7 @@
     async function loadAccount(user){
       const current=++revision;
       Object.assign(state,{uid:user?.uid||null,member:null,keyholder:null,invite:null,inviteError:"",link:null,invites:[],wearerTasks:[],held:[]});
-      for(const id of ["inviteSection","signedOutSection","setupSection","wearerSection","keyholderSection","accountSection","logoutButton"])show($(id),false);
+      for(const id of ["inviteSection","signedOutSection","setupSection","reviewSection","wearerSection","keyholderSection","accountSection","logoutButton"])show($(id),false);
       notice($("pageStatus"),"正在確認登入狀態…");
       try{
         if(inviteCode)await loadInvite();
@@ -240,7 +333,7 @@
         if(keyholderSnap.exists())state.keyholder={uid:user.uid,...keyholderSnap.data()};
         show($("logoutButton"));
         if(!state.member&&!state.keyholder){show($("pageStatus"),false);show($("setupSection"));render();return}
-        await Promise.all([state.member?loadWearer():null,loadHeld()]);
+        await Promise.all([state.member?loadWearer():null,keyholderReviewState()==="approved"?loadHeld():null]);
         if(current!==revision)return;
         show($("pageStatus"),false);render();
       }catch(error){
@@ -282,7 +375,13 @@
     function render(){
       renderInvite();
       if(state.member){show($("wearerSection"));renderWearer()}
-      if(state.member||state.keyholder){show($("keyholderSection"));renderHeld()}
+      const review=keyholderReviewState();
+      show($("reviewSection"),review!=="approved");
+      if(review!=="approved"){
+        show($("keyholderSection"),false);
+        show($("reviewForm"),review!=="pending");
+        notice($("reviewStatus"),{pending:"查驗審核中。管理員通過後，你就能接受邀請並查看配戴者的紀錄。",rejected:"查驗未通過。請重新上傳清楚、只露出生日的證件照片。",missing:"持鑰者需要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。請上傳證件生日照片。"}[review],{},review==="rejected");
+      }else if(state.member||state.keyholder){show($("keyholderSection"));renderHeld()}
       if(state.keyholder&&!state.member){show($("accountSection"));$("accountLabel").textContent=copy("持鑰者 · {name}",{name:state.keyholder.displayName})}
     }
 
@@ -301,6 +400,7 @@
       if(messages[stateName])return notice(status,messages[stateName],{},true);
       if(!state.uid)return notice(status,"請先登入或建立持鑰者帳號，再接受邀請。");
       if(invite.wearerId===state.uid)return notice(status,"這是你自己建立的邀請。請把連結傳給你的持鑰者。");
+      if(state.keyholder&&keyholderReviewState()!=="approved")return notice(status,"通過生日查驗後才能接受邀請。");
       if(state.member||state.keyholder)show(accept);
     }
     $("acceptInviteButton").addEventListener("click",async()=>{
@@ -435,10 +535,12 @@
         // A keyholder can read tasks only while the link exists, so remove
         // each wearer's tasks before ending that link.
         for(const link of links.docs){
-          const tasks=await getDocs(query(collection(db,"keyholderTasks"),where("wearerId","==",link.id),where("keyholderId","==",user.uid)));
+          // Unapproved accounts cannot read tasks; the wearer can still delete them.
+          const tasks=await getDocs(query(collection(db,"keyholderTasks"),where("wearerId","==",link.id),where("keyholderId","==",user.uid))).catch(()=>({docs:[]}));
           await Promise.allSettled(tasks.docs.map(item=>deleteDoc(item.ref)));
           await deleteDoc(link.ref);
         }
+        await deleteDoc(doc(db,"birthProofs",user.uid)).catch(()=>{});
         await deleteDoc(doc(db,"keyholders",user.uid));
         await deleteUser(user);
       }catch(error){alert(copy(error?.code==="auth/invalid-credential"?"密碼不正確，帳號未刪除。":"帳號刪除未完成，請檢查網路後再試。"))}

@@ -7,6 +7,14 @@ const env = await initializeTestEnvironment({ projectId: 'demo-lockspace', fires
 const db = uid => env.authenticatedContext(uid).firestore();
 const member = name => ({ username: name, profile: { displayName: name }, verification: { status: 'pending', proofReady: true }, updatedAt: 'x' });
 const day = Date.now() + 86400000;
+const PROOF = { dataUrl: 'data:image/jpeg;base64,AA', updatedAt: 'x' };
+const khProfile = name => ({ username: name, displayName: 'N', adultConfirmed: true, birthDate: '1990-01-01', verification: { status: 'pending', proofReady: true, submittedAt: 'x' }, createdAt: 'x' });
+function signUpKeyholder(uid, profile = khProfile(uid), { proof = true } = {}) {
+  const d = db(uid), b = writeBatch(d);
+  if (proof) b.set(doc(d, 'birthProofs', uid), PROOF);
+  b.set(doc(d, 'keyholders', uid), profile);
+  return b.commit();
+}
 const CODE = 'ABCDEFGHJKLM', CODE2 = 'ZZZZZZZZZZZ2', EXPIRED = 'EXPEXPEXPEXP';
 
 async function seed() {
@@ -14,7 +22,9 @@ async function seed() {
   await env.withSecurityRulesDisabled(async ctx => {
     const d = ctx.firestore();
     for (const id of ['wearer', 'other', 'memberkh']) await setDoc(doc(d, 'members', id), member(id));
-    await setDoc(doc(d, 'keyholders', 'kh'), { username: 'kh', displayName: 'KH', adultConfirmed: true, createdAt: 'x' });
+    await setDoc(doc(d, 'keyholders', 'kh'), { ...khProfile('kh'), verification: { status: 'approved', proofReady: true, submittedAt: 'x' } });
+    await setDoc(doc(d, 'keyholders', 'pendingkh'), khProfile('pendingkh'));
+    await setDoc(doc(d, 'keyholders', 'legacykh'), { username: 'legacykh', displayName: 'L', adultConfirmed: true, createdAt: 'x' });
     await setDoc(doc(d, 'submissions', 'wearer_2026-11-29'), { ownerId: 'wearer', imageDataUrl: 'data:image/jpeg;base64,AA' });
     await setDoc(doc(d, 'submissions', 'other_2026-11-29'), { ownerId: 'other' });
     await setDoc(doc(d, 'keyholderInvites', EXPIRED), { wearerId: 'other', wearerName: 'other', status: 'open', createdAt: 'x', expiresAt: Timestamp.fromMillis(Date.now() - 1000) });
@@ -32,12 +42,52 @@ async function linked(uid = 'kh') {
   await assertSucceeds(accept(db(uid), uid, CODE));
 }
 
-test('keyholder-only account creation', async () => {
+test('keyholder-only account creation needs a birth proof and starts pending', async () => {
   await seed();
-  await assertSucceeds(setDoc(doc(db('newkh'), 'keyholders', 'newkh'), { username: 'newkh', displayName: 'N', adultConfirmed: true, createdAt: 'x' }));
-  await assertFails(setDoc(doc(db('wearer'), 'keyholders', 'wearer'), { username: 'wearer', displayName: 'N', adultConfirmed: true, createdAt: 'x' }));
-  await assertFails(setDoc(doc(db('x2'), 'keyholders', 'x2'), { username: 'x2x', displayName: 'N', adultConfirmed: false, createdAt: 'x' }));
+  await assertSucceeds(signUpKeyholder('newkh'));
+  // No proof photo, self-approval, under 18, or the old checkbox-only shape are refused.
+  await assertFails(signUpKeyholder('a1', khProfile('a1'), { proof: false }));
+  await assertFails(signUpKeyholder('a2', { ...khProfile('a2'), verification: { status: 'approved', proofReady: true, submittedAt: 'x' } }));
+  await assertFails(signUpKeyholder('a3', { ...khProfile('a3'), birthDate: `${new Date().getUTCFullYear() - 10}-01-01` }));
+  await assertFails(signUpKeyholder('a4', { username: 'a4a', displayName: 'N', adultConfirmed: true, createdAt: 'x' }));
+  await assertFails(signUpKeyholder('wearer', khProfile('wearer')));
   await assertFails(getDoc(doc(db('wearer'), 'keyholders', 'kh')));
+  await assertFails(getDoc(doc(db('wearer'), 'birthProofs', 'newkh')));
+});
+
+test('keyholder review: no self-approval, resubmit after rejection, proof deletable', async () => {
+  await seed();
+  const verification = { status: 'approved', proofReady: true, submittedAt: 'y' };
+  await assertFails(setDoc(doc(db('pendingkh'), 'keyholders', 'pendingkh'), { verification }, { merge: true }));
+  await assertSucceeds(setDoc(doc(db('pendingkh'), 'keyholders', 'pendingkh'), { displayName: 'Renamed' }, { merge: true }));
+  // Older checkbox-only account adds a proof and goes to review.
+  const d = db('legacykh'), b = writeBatch(d);
+  b.set(doc(d, 'birthProofs', 'legacykh'), PROOF);
+  b.set(doc(d, 'keyholders', 'legacykh'), { birthDate: '1990-01-01', verification: { status: 'pending', proofReady: true, submittedAt: 'y' } }, { merge: true });
+  await assertSucceeds(b.commit());
+  // An approved account cannot reset itself to pending.
+  const k = db('kh'), b2 = writeBatch(k);
+  b2.set(doc(k, 'birthProofs', 'kh'), PROOF);
+  b2.set(doc(k, 'keyholders', 'kh'), { birthDate: '1991-01-01', verification: { status: 'pending', proofReady: true, submittedAt: 'z' } }, { merge: true });
+  await assertFails(b2.commit());
+  await assertSucceeds(deleteDoc(doc(db('legacykh'), 'birthProofs', 'legacykh')));
+});
+
+test('unapproved keyholders cannot accept invites or see a wearer', async () => {
+  await seed();
+  await assertSucceeds(setDoc(doc(db('wearer'), 'keyholderInvites', CODE), { ...invite, expiresAt: new Date(day) }));
+  await assertFails(accept(db('pendingkh'), 'pendingkh', CODE));
+  await assertFails(accept(db('legacykh'), 'legacykh', CODE));
+  // A link made before review existed stops working until approval.
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), 'keyholderLinks', 'wearer'), { wearerId: 'wearer', keyholderId: 'legacykh', wearerName: 'W', keyholderName: 'L', inviteCode: CODE, createdAt: 'x' });
+  });
+  await assertFails(getDoc(doc(db('legacykh'), 'submissions', 'wearer_2026-11-29')));
+  await assertFails(setDoc(doc(db('legacykh'), 'keyholderTasks', 'tx'), { wearerId: 'wearer', keyholderId: 'legacykh', instruction: 'xx', dueDate: '2026-12-01', status: 'assigned', createdAt: 'x' }));
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), 'keyholders', 'legacykh'), { verification: { status: 'approved', proofReady: true, submittedAt: 'x' } }, { merge: true });
+  });
+  await assertSucceeds(getDoc(doc(db('legacykh'), 'submissions', 'wearer_2026-11-29')));
 });
 
 test('invites: create, limits, list', async () => {

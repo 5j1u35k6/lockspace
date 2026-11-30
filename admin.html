@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.30.1">
+  <meta name="application-version" content="0.31.0">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=3">
   <title>lockspace. 後台管理</title>
@@ -31,11 +31,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v0.30.1</p>
+    <p class="version-stamp">Lockspace Admin v0.31.0</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.30.1</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.31.0</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -75,7 +75,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="0.30.1";
+    const APP_VERSION="0.31.0";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -338,7 +338,7 @@
     document.getElementById("approveMemberVerification").addEventListener("click", () => setMemberVerification("approved"));
     document.getElementById("rejectMemberVerification").addEventListener("click", () => setMemberVerification("rejected"));
     document.getElementById("resetMemberVerification").addEventListener("click", () => setMemberVerification("pending"));
-    document.getElementById("reloadMemberProof").addEventListener("click", () => { if (proofViewer.kind === "member") viewProof({id:proofViewer.memberId}); });
+    document.getElementById("reloadMemberProof").addEventListener("click", () => { if (proofViewer.kind === "member") viewProof({id:proofViewer.memberId, kind:proofViewer.accountKind}); });
     document.getElementById("closeReply").addEventListener("click", closeReplyDraft);
     document.getElementById("replyDialog").addEventListener("cancel", closeReplyDraft);
     document.getElementById("replyForm").elements.reply.addEventListener("input", () => { adminMessage("replyError", ""); updateReplyState(); });
@@ -351,9 +351,16 @@
       const status = member.verification?.status;
       return ["pending", "approved", "rejected"].includes(status) ? status : "unknown";
     }
+    // Keyholder-only accounts go through the same birth-date review as members.
+    function keyholderRow(id, data) {
+      return { id, kind:"keyholder", username:data.username, profile:{ displayName:data.displayName, birthDate:data.birthDate || "" }, verification:data.verification };
+    }
+    function accountCollection(kind) { return kind === "keyholder" ? "keyholders" : "members"; }
+    function accountRow(id, data, kind) { return kind === "keyholder" ? keyholderRow(id, data) : { id, ...data }; }
     async function loadMembers() {
-      const snapshot = await getDocs(collection(db, "members"));
-      allMembers = snapshot.docs.map(item => ({ id:item.id, ...item.data() })).filter(member => member.deleted !== true);
+      const [snapshot, keyholders] = await Promise.all([getDocs(collection(db, "members")), getDocs(collection(db, "keyholders"))]);
+      allMembers = snapshot.docs.map(item => ({ id:item.id, ...item.data() })).filter(member => member.deleted !== true)
+        .concat(keyholders.docs.map(item => keyholderRow(item.id, item.data())));
       membersLoaded = true;
       updateMemberSummary();
       renderMembers();
@@ -374,9 +381,10 @@
       empty.textContent = adminCopy(allMembers.length ? "noResults" : "noMembers");
       rows.innerHTML = members.map(member => {
         const profile = member.profile || {}, state = verificationState(member);
-        return `<tr><td data-no-translate>${esc(member.username || "—")}</td><td data-no-translate>${esc(profile.displayName || "—")}</td><td><span class="status ${state}" data-admin-copy="${state}" data-no-translate>${esc(adminCopy(state))}</span></td><td data-no-translate>${esc(profile.birthDate || "—")}</td><td>${esc(profile.skinTone || "—")}</td><td>${esc(profile.bodyType || "—")}</td><td><div class="row-actions"><button class="button" type="button" data-view="${esc(member.id)}" data-operation-key="proof:${esc(member.id)}" data-admin-copy="verificationView" data-no-translate>${esc(adminCopy("verificationView"))}</button><button class="button danger" type="button" data-delete-member="${esc(member.id)}">刪除</button></div></td></tr>`;
+        return `<tr><td data-no-translate>${esc(member.username || "—")}${member.kind === "keyholder" ? ' <span class="status">持鑰者</span>' : ""}</td><td data-no-translate>${esc(profile.displayName || "—")}</td><td><span class="status ${state}" data-admin-copy="${state}" data-no-translate>${esc(adminCopy(state))}</span></td><td data-no-translate>${esc(profile.birthDate || "—")}</td><td>${esc(profile.skinTone || "—")}</td><td>${esc(profile.bodyType || "—")}</td><td><div class="row-actions"><button class="button" type="button" data-view="${esc(member.id)}" data-kind="${member.kind === "keyholder" ? "keyholder" : "member"}" data-operation-key="proof:${esc(member.id)}" data-admin-copy="verificationView" data-no-translate>${esc(adminCopy("verificationView"))}</button>${member.kind === "keyholder" ? `<button class="button danger" type="button" data-delete-keyholder="${esc(member.id)}">刪除</button>` : `<button class="button danger" type="button" data-delete-member="${esc(member.id)}">刪除</button>`}</div></td></tr>`;
       }).join("");
-      rows.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => viewProof(allMembers.find(member => member.id === button.dataset.view))));
+      rows.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => viewProof(allMembers.find(member => member.id === button.dataset.view && (member.kind || "member") === button.dataset.kind))));
+      rows.querySelectorAll("[data-delete-keyholder]").forEach(button => button.addEventListener("click", () => deleteKeyholder(button.dataset.deleteKeyholder, button)));
       rows.querySelectorAll("[data-delete-member]").forEach(button => button.addEventListener("click", () => deleteMember(button.dataset.deleteMember, button)));
       enhanceTable(rows);
       updateOperationButtons();
@@ -443,12 +451,30 @@
         updateOperationButtons();
       }
     }
+    async function deleteKeyholder(id, button) {
+      const key = `delete-keyholder:${id}`;
+      if (operationLocks.has(key) || !confirm("確定刪除這個持鑰者帳號的資料與持鑰關係？此操作無法復原。")) return;
+      operationLocks.add(key);
+      button.disabled = true;
+      try {
+        const [links, tasks] = await Promise.all([
+          getDocs(query(collection(db, "keyholderLinks"), where("keyholderId", "==", id))),
+          getDocs(query(collection(db, "keyholderTasks"), where("keyholderId", "==", id)))
+        ]);
+        const results = await Promise.allSettled([...links.docs, ...tasks.docs].map(item => deleteDoc(item.ref)).concat(deleteDoc(doc(db, "birthProofs", id))));
+        if (results.some(result => result.status === "rejected")) throw new Error("cleanup-incomplete");
+        await deleteDoc(doc(db, "keyholders", id));
+        allMembers = allMembers.filter(member => !(member.id === id && member.kind === "keyholder"));
+        updateMemberSummary(); renderMembers();
+      } catch { alert("刪除未完成，請檢查連線後重試。"); }
+      finally { operationLocks.delete(key); button.disabled = false; updateOperationButtons(); }
+    }
     function proofContextMatches(revision, memberId, adminUid) {
       return proofViewer.kind === "member" && proofViewer.revision === revision && proofViewer.memberId === memberId && proofViewer.adminUid === adminUid && auth.currentUser?.uid === adminUid;
     }
     function resetProofViewer(close = true) {
       if (proofViewer.memberId) operationLocks.delete(`proof:${proofViewer.memberId}`);
-      Object.assign(proofViewer, {kind:null, memberId:null, adminUid:null, revision:proofViewer.revision + 1, status:"unknown", member:null, proofFingerprint:"", submittedAt:"", birthDate:"", imageReady:false, ready:false, saving:false});
+      Object.assign(proofViewer, {kind:null, accountKind:"member", memberId:null, adminUid:null, revision:proofViewer.revision + 1, status:"unknown", member:null, proofFingerprint:"", submittedAt:"", birthDate:"", imageReady:false, ready:false, saving:false});
       document.getElementById("proofImage").removeAttribute("src");
       document.getElementById("proofMemberIdentity").textContent = "";
       document.getElementById("proofMemberBirthday").textContent = "";
@@ -501,7 +527,8 @@
       if (!member?.id || !auth.currentUser || proofViewer.saving) return;
       resetProofViewer(false);
       const memberId = member.id, adminUid = auth.currentUser.uid, revision = proofViewer.revision;
-      Object.assign(proofViewer, {kind:"member", memberId, adminUid});
+      const accountKind = member.kind === "keyholder" ? "keyholder" : "member";
+      Object.assign(proofViewer, {kind:"member", accountKind, memberId, adminUid});
       document.getElementById("proofTitle").textContent = adminCopy("verificationTitle");
       document.getElementById("proofMemberIdentity").textContent = member.username || memberId;
       document.getElementById("proofImage").alt = "證件生日照片";
@@ -512,12 +539,12 @@
       if (!dialog.open) dialog.showModal();
       updateOperationButtons();
       try {
-        const [memberSnapshot, proof] = await Promise.all([getDoc(doc(db, "members", memberId)), getDoc(doc(db, "birthProofs", memberId))]);
+        const [memberSnapshot, proof] = await Promise.all([getDoc(doc(db, accountCollection(accountKind), memberId)), getDoc(doc(db, "birthProofs", memberId))]);
         if (!proofContextMatches(revision, memberId, adminUid)) return;
         if (!memberSnapshot.exists() || memberSnapshot.data().deleted === true) { adminMessage("proofReviewMessage", "verificationUnavailable"); return; }
-        const freshMember = {id:memberId, ...memberSnapshot.data()}, dataUrl = proof.exists() ? proof.data().dataUrl : "";
+        const freshMember = accountRow(memberId, memberSnapshot.data(), accountKind), dataUrl = proof.exists() ? proof.data().dataUrl : "";
         Object.assign(proofViewer, {member:freshMember, status:verificationState(freshMember), birthDate:freshMember.profile?.birthDate || "", submittedAt:freshMember.verification?.submittedAt || "", proofFingerprint:proofFingerprint(proof)});
-        document.getElementById("proofMemberIdentity").textContent = `${freshMember.profile?.displayName || freshMember.username || memberId} (@${freshMember.username || memberId})`;
+        document.getElementById("proofMemberIdentity").textContent = `${freshMember.profile?.displayName || freshMember.username || memberId} (@${freshMember.username || memberId})${accountKind === "keyholder" ? " · 持鑰者" : ""}`;
         updateProofReviewState();
         if (!usableProofImage(dataUrl) || freshMember.verification?.proofReady !== true) { proofViewer.ready = true; adminMessage("proofReviewMessage", "verificationMissing"); return; }
         const image = document.getElementById("proofImage");
@@ -537,7 +564,7 @@
     async function setMemberVerification(status) {
       if (!["pending", "approved", "rejected"].includes(status) || proofViewer.kind !== "member" || !proofViewer.ready || proofViewer.saving || status === proofViewer.status || auth.currentUser?.uid !== proofViewer.adminUid) return;
       if (status === "approved" && (!proofViewer.imageReady || proofViewer.member?.verification?.proofReady !== true)) return;
-      const {memberId, adminUid, revision, submittedAt, birthDate, proofFingerprint:seenProof, status:seenStatus} = proofViewer;
+      const {memberId, accountKind, adminUid, revision, submittedAt, birthDate, proofFingerprint:seenProof, status:seenStatus} = proofViewer;
       const lock = `verification:${memberId}:${revision}`;
       proofViewer.saving = true;
       operationLocks.add(lock);
@@ -549,19 +576,19 @@
         if (sectionPromises.has("members")) await sectionPromises.get("members");
         if (!proofContextMatches(revision, memberId, adminUid)) return;
         await runTransaction(db, async transaction => {
-          const ref = doc(db, "members", memberId);
+          const ref = doc(db, accountCollection(accountKind), memberId);
           const current = await transaction.get(ref), proof = await transaction.get(doc(db, "birthProofs", memberId));
           if (!proofContextMatches(revision, memberId, adminUid)) throw new Error("verificationStale");
           if (!current.exists() || current.data().deleted === true) throw new Error("verificationUnavailable");
-          const data = current.data();
+          const data = accountRow(memberId, current.data(), accountKind);
           if (verificationState(data) !== seenStatus || (data.verification?.submittedAt || "") !== submittedAt || (data.profile?.birthDate || "") !== birthDate || proofFingerprint(proof) !== seenProof) throw new Error("verificationStale");
           if (status === "approved" && (data.verification?.proofReady !== true || !proof.exists() || !usableProofImage(proof.data().dataUrl))) throw new Error("verificationStale");
           // Keep proofReady/submittedAt intact so a later member upload can reset to pending.
-          transaction.update(ref, {"verification.status":status, updatedAt:serverTimestamp()});
+          transaction.update(ref, accountKind === "keyholder" ? {"verification.status":status} : {"verification.status":status, updatedAt:serverTimestamp()});
         });
         acknowledged = true;
         if (!proofContextMatches(revision, memberId, adminUid)) return;
-        allMembers = allMembers.map(member => member.id === memberId ? {...member, verification:{...member.verification, status}} : member);
+        allMembers = allMembers.map(member => member.id === memberId && (member.kind || "member") === accountKind ? {...member, verification:{...member.verification, status}} : member);
         proofViewer.status = status;
         proofViewer.member = {...proofViewer.member, verification:{...proofViewer.member.verification, status}};
         updateMemberSummary(); renderMembers(); updateProofReviewState();

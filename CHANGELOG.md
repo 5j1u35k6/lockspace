@@ -1,3 +1,9 @@
+## 0.31.0 — 2026-11-30
+
+- Keyholder-only accounts now pass the same 18+ check as members: a date of birth plus an ID photo showing it, reviewed by an admin (the photo is deleted right after the decision). Until approved, a keyholder cannot accept invites, see a wearer's history or assign tasks; older checkbox-only keyholder accounts are asked to submit a proof.
+- Admin console lists keyholder accounts alongside members for the same review, and can delete them.
+- Firestore rules: keyholder access requires an approved review; keyholders cannot approve themselves.
+
 ## 0.30.1 — 2026-11-30
 
 - Make taps feel instant on phones: every button shows a pressed state on touch, and votes, today's task, the badge dialog, keyholder task updates and admin task-idea decisions update on screen first, then save in the background (undone with a retry prompt if the save fails).
