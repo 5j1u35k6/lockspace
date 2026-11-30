@@ -514,7 +514,7 @@
 
       <div class="form-section">
         <h2>貞操鎖資料 <span class="public-tag">公開</span></h2>
-        <p class="section-intro">以實際配戴與合身資訊為主；除了標示「選填」的欄位，其他都需要填寫。公開資料不包含持鑰者姓名或聯絡方式。</p>
+        <p class="section-intro">以實際配戴與合身資訊為主；所有欄位都需要填寫。公開資料不包含持鑰者姓名或聯絡方式。</p>
         <h3 class="subsection-title">鎖具識別</h3>
         <div class="field-row cols-4">
           <label>鎖具類型
@@ -557,11 +557,11 @@
           <label>合身狀態
             <span class="custom-select" data-custom-select="fitStatus" data-placeholder="請選擇"><input name="fitStatus" type="hidden"><button class="select-trigger" type="button" aria-expanded="false"><span>請選擇</span></button><span class="option-menu hidden" role="listbox"><button type="button" data-value="">請選擇</button><button type="button" data-value="合身">合身</button><button type="button" data-value="偏緊">偏緊</button><button type="button" data-value="偏鬆">偏鬆</button><button type="button" data-value="尚在調整">尚在調整</button></span></span>
           </label>
-          <label>包皮狀態（選填）
-            <span class="custom-select" data-custom-select="foreskinStatus" data-placeholder="不公開"><input name="foreskinStatus" type="hidden"><button class="select-trigger" type="button" aria-expanded="false"><span>不公開</span></button><span class="option-menu hidden" role="listbox"><button type="button" data-value="">不公開</button><button type="button" data-value="已割包皮">已割包皮</button><button type="button" data-value="未割包皮">未割包皮</button></span></span>
+          <label>包皮狀態
+            <span class="custom-select" data-custom-select="foreskinStatus" data-placeholder="請選擇"><input name="foreskinStatus" type="hidden"><button class="select-trigger" type="button" aria-expanded="false"><span>請選擇</span></button><span class="option-menu hidden" role="listbox"><button type="button" data-value="">請選擇</button><button type="button" data-value="不公開">不公開</button><button type="button" data-value="已割包皮">已割包皮</button><button type="button" data-value="未割包皮">未割包皮</button></span></span>
           </label>
-          <label>未配戴長度（選填） <span class="input-with-unit"><input name="bodyLengthCm" type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
-          <label>未配戴周長（選填） <span class="input-with-unit"><input name="bodyGirthCm" type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
+          <label>未配戴長度 <span class="input-with-unit"><input name="bodyLengthCm" required type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
+          <label>未配戴周長 <span class="input-with-unit"><input name="bodyGirthCm" required type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
         </div>
         <h3 class="subsection-title">配戴狀態</h3>
         <div class="field-row cols-4">
@@ -587,8 +587,8 @@
             <input name="expectedUnlockDate" type="hidden"><button id="expectedUnlockDateButton" class="date-trigger" type="button" aria-expanded="false"><span>選擇預計開鎖日期</span><b>日曆</b></button>
             <button id="unlockIndefiniteButton" class="button secondary" type="button" style="margin-top:8px">無期限</button>
           </label>
-          <label>公開備註（選填）
-            <textarea name="lockProfileNote" rows="3" maxlength="240" placeholder="例如：正在調整環徑，歡迎交流同型號配戴經驗。"></textarea>
+          <label>公開備註
+            <textarea name="lockProfileNote" required rows="3" maxlength="240" placeholder="例如：正在調整環徑，歡迎交流同型號配戴經驗。"></textarea>
           </label>
         </div>
       </div>
@@ -1573,7 +1573,7 @@
     const REQUIRED_PICKERS = [
       ["skinTone", "膚色", "skinToneOther"], ["bodyType", "身材", "bodyTypeOther"],
       ["deviceType", "鎖具類型"], ["lockBrand", "品牌", "lockBrandOther"], ["lockMaterial", "材質", "lockMaterialOther"],
-      ["cageStyle", "籠體形式"], ["ringShape", "環型"], ["fixationMethod", "固定方式"], ["fitStatus", "合身狀態"],
+      ["cageStyle", "籠體形式"], ["ringShape", "環型"], ["fixationMethod", "固定方式"], ["fitStatus", "合身狀態"], ["foreskinStatus", "包皮狀態"],
       ["lockingMethod", "鎖定方式", "lockingMethodOther"], ["wearSchedule", "配戴頻率"], ["experienceLevel", "經驗程度"],
       ["keyholderStatus", "持鑰狀態"], ["lockDate", "上鎖日期"], ["expectedUnlockDate", "預計開鎖日期"]
     ];
@@ -2223,7 +2223,7 @@
         ["尺寸與合身", [
           ["籠體尺寸", pair(profile.cageLengthCm, profile.cageWidthCm, "cm")], ["環內徑", format(profile.ringDiameterMm, "mm")],
           ["環籠間距", format(profile.cageGapMm, "mm")], ["合身狀態", profile.fitStatus],
-          ["包皮狀態", profile.foreskinStatus], ["未配戴長度", format(profile.bodyLengthCm, "cm")],
+          ["包皮狀態", profile.foreskinStatus === "不公開" ? "" : profile.foreskinStatus], ["未配戴長度", format(profile.bodyLengthCm, "cm")],
           ["未配戴周長", format(profile.bodyGirthCm, "cm")], ["公開備註", profile.lockProfileNote]
         ]]
       ].map(([title, fields]) => [title, fields.filter(([, value]) => value)]).filter(([, fields]) => fields.length);
