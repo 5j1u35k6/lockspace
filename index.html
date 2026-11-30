@@ -1277,8 +1277,8 @@
 
     async function renderDashboard() {
       const profile = state.member.profile;
-      document.getElementById("memberHeroTitle").textContent = `${profile.displayName || state.member.account}，今天想挑戰什麼？`;
-      document.getElementById("memberChip").textContent = `${profile.displayName || state.member.account} · 已註冊`;
+      setGreeting("memberHeroTitle", profile.displayName || state.member.account, "，今天想挑戰什麼？");
+      setGreeting("memberChip", profile.displayName || state.member.account, " · 已註冊");
       showOnly(dashboardPage);
       homeNavigation.ready();
       onboarding.resume();
@@ -1383,6 +1383,17 @@
       return normalizeTask(task);
     }
 
+    // Member names are user content: keep them out of the page translator.
+    function setGreeting(id, name, suffix) {
+      const label = document.createElement("span");
+      label.dataset.noTranslate = "";
+      label.textContent = name;
+      document.getElementById(id).replaceChildren(label, document.createTextNode(suffix));
+    }
+    const DATE_LOCALES = { "zh-Hant":"zh-TW", en:"en", ja:"ja-JP", ko:"ko-KR", vi:"vi-VN", ms:"ms-MY", fil:"fil-PH" };
+    function memberLocale() {
+      return DATE_LOCALES[document.getElementById("languageSelect")?.value] || "zh-TW";
+    }
     function displayTaskType(type) {
       return type === "用戶提供" ? "使用者提供" : type;
     }
@@ -2060,8 +2071,8 @@
             : `<button class="button primary" type="button" data-review="approved" data-submission="${escapeHtml(post.id)}">符合條件</button><button class="button danger" type="button" data-review="rejected" data-submission="${escapeHtml(post.id)}">不符合條件</button>`;
         return `<article class="submission-card">
           <div class="submission-meta">
-            <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="查看 ${escapeHtml(post.displayName || "會員")} 的資料"><span class="member-avatar">${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
-            <span class="muted">${new Date(post.createdAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}</span>
+            <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="查看 ${escapeHtml(post.displayName || "會員")} 的資料"><span class="member-avatar" data-no-translate>${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong data-no-translate>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
+            <span class="muted">${new Date(post.createdAt).toLocaleString(memberLocale(), { timeZone: "Asia/Taipei" })}</span>
           </div>
           <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span></div>
           ${taskInstruction ? `<p class="task-summary">${escapeHtml(taskInstruction)}</p>` : ""}
@@ -2123,6 +2134,7 @@
         ]]
       ].map(([title, fields]) => [title, fields.filter(([, value]) => value)]).filter(([, fields]) => fields.length);
       document.getElementById("memberProfileTitle").textContent = displayName;
+      document.getElementById("memberProfileTitle").dataset.noTranslate = "";
       document.getElementById("memberProfileContent").innerHTML = groups.length
         ? `<div class="profile-groups">${groups.map(([title, fields]) => `<section class="profile-group"><h3>${escapeHtml(title)}</h3><dl class="profile-list">${fields.map(([label, value]) => `<div class="profile-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl></section>`).join("")}</div>`
         : '<p class="muted">這位會員尚未填寫公開資料。</p>';
@@ -2289,7 +2301,7 @@
     function formatDate(value) {
       if (!value) return "";
       const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("zh-TW", { timeZone: "Asia/Taipei" });
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString(memberLocale(), { timeZone: "Asia/Taipei" });
     }
 
     function escapeHtml(value) {
@@ -2388,7 +2400,7 @@
         reviewReady.clear();
         feedHasSnapshot = true;
         feedLoadedAt = 0;
-        document.getElementById("memberHeroTitle").textContent = `${cached.member.profile.displayName || cached.member.account}，今天想挑戰什麼？`;
+        setGreeting("memberHeroTitle", cached.member.profile.displayName || cached.member.account, "，今天想挑戰什麼？");
         document.getElementById("memberChip").textContent = "上次開啟的內容 · 背景更新中";
 
         showOnly(dashboardPage);
