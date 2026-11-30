@@ -104,6 +104,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     // Whole-sentence translations for the member home, login panel and a few attributes.
     const ADDITIONS = {
   "en": {
+    "任務碼": "Task code",
     "已嵌入浮水印的照片預覽": "Photo preview with watermark embedded",
     "選擇語言": "Select language",
     "正在讀取你的會員資料…": "Loading your member profile…",
@@ -133,6 +134,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "簡短描述拍攝地點或驗證方式": "Briefly describe the location or verification method"
   },
   "ja": {
+    "任務碼": "タスクコード",
     "已嵌入浮水印的照片預覽": "透かしを埋め込んだ写真のプレビュー",
     "選擇語言": "言語を選択",
     "正在讀取你的會員資料…": "会員情報を読み込み中…",
@@ -170,6 +172,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "撮影場所や認証方法の提案を歓迎します。管理者が確認して評価します。毎日の抽選は認証コードかデバイスの外観の2種類です。"
   },
   "ko": {
+    "任務碼": "과제 코드",
     "已嵌入浮水印的照片預覽": "워터마크가 삽입된 사진 미리보기",
     "選擇語言": "언어 선택",
     "正在讀取你的會員資料…": "회원 정보를 불러오는 중…",
@@ -207,6 +210,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "촬영 장소나 인증 방법 제안을 환영합니다. 관리자가 확인하고 평가합니다. 매일 추첨은 인증 코드 또는 장치 외관 두 가지입니다."
   },
   "vi": {
+    "任務碼": "Mã nhiệm vụ",
     "已嵌入浮水印的照片預覽": "Xem trước ảnh đã chèn watermark",
     "選擇語言": "Chọn ngôn ngữ",
     "正在讀取你的會員資料…": "Đang tải hồ sơ thành viên của bạn…",
@@ -244,6 +248,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "Hoan nghênh đề xuất địa điểm chụp hoặc cách xác minh. Quản trị viên sẽ xem xét và đánh giá. Mỗi ngày rút một trong hai loại: mã xác minh hoặc hình dạng thiết bị."
   },
   "ms": {
+    "任務碼": "Kod tugasan",
     "已嵌入浮水印的照片預覽": "Pratonton foto dengan tera air tertanam",
     "選擇語言": "Pilih bahasa",
     "正在讀取你的會員資料…": "Memuatkan profil ahli anda…",
@@ -281,6 +286,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "Cadangan lokasi rakaman atau kaedah pengesahan dialu-alukan. Pentadbir akan menyemak dan menilai. Cabutan harian ialah kod pengesahan atau rupa peranti."
   },
   "fil": {
+    "任務碼": "Task code",
     "已嵌入浮水印的照片預覽": "Preview ng larawan na may naka-embed na watermark",
     "選擇語言": "Piliin ang wika",
     "正在讀取你的會員資料…": "Nilo-load ang profile mo bilang miyembro…",
