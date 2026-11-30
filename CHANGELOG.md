@@ -1,3 +1,8 @@
+## 0.34.0 — 2026-11-30
+
+- Remove the unused Next.js / Cloudflare (D1, R2, ChatGPT sign-in) app under `app/` and its config (`db/`, `drizzle/`, `lib/`, `build/`, Next/Vite/TypeScript/ESLint config, `.openai/hosting.json`, Sites install scripts) and its security review. `package.json` now only holds test scripts; there is nothing to install for the site itself.
+- README now describes the live static site (GitHub Pages + Firebase).
+
 ## 0.33.0 — 2026-11-30
 
 - One streak: the public badge now copies the home-page streak record (`memberStreaks`) instead of keeping its own count from when the badge was turned on. Both are written in one batch, so they can no longer disagree; existing badges resync on the member's next visit.
