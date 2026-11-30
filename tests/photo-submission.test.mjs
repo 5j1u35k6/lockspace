@@ -18,7 +18,7 @@ function harness() {
   const dbWrites=[];let error='',dashboardCalls=0,taskCalls=0,changeAccount;
   const ctx={auth:{currentUser:user},state,taskViewRevision:0,feedLoadedAt:10,readCount:0,
     document:{getElementById:id=>nodes[id]},onAuthStateChanged:(a,cb)=>{changeAccount=cb;},
-    db:{},doc:(_,c,id)=>id,taipeiDate:()=>date,formatTaskCode:x=>x,serverTimestamp:()=>date,
+    db:{},doc:(_,c,id)=>id,memberDate:()=>date,recordStreak:async()=>{},formatTaskCode:x=>x,serverTimestamp:()=>date,
     watermark:async file=>'image:'+file.name,setDoc:async(id,data)=>{dbWrites.push({id,data});},
     hideError(){error='';},showError(_,message){error=message;},renderDashboard(){dashboardCalls++;},openTask(){taskCalls++;}};
   vm.runInNewContext(photoCode+'\nthis.choose=choosePhoto;this.submit=submitPreview;photoTaskId="member_2026-11-29";',ctx);
@@ -48,6 +48,6 @@ test('a failed write retains the chosen photo for retry and a double submit only
   const one=h.submit(),two=h.submit();save.resolve();await Promise.all([one,two]);assert.equal(calls,1);assert.equal(h.dashboardCalls,1);
 });
 test('a photo for yesterday cannot be saved under today’s submission',async()=>{
-  const h=harness();await h.pick();h.consent.checked=true;h.ctx.taipeiDate=()=> '2026-11-30';
+  const h=harness();await h.pick();h.consent.checked=true;h.ctx.memberDate=()=> '2026-11-30';
   await h.submit();assert.equal(h.dbWrites.length,0);assert.equal(h.taskCalls,1);assert.match(h.error,/日期已更新/);
 });

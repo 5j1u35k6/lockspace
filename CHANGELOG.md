@@ -1,3 +1,10 @@
+## 0.29.0 — 2026-11-30
+
+- Track daily streaks (current and best) per member and show them on the home page, with an at-risk warning when today is not submitted yet.
+- Roll daily tasks over at midnight in each member's own time zone instead of Taipei time; members can switch to their device's time zone.
+- Add an installable web app manifest, a reminder-only service worker, and opt-in Web Push reminders sent hourly by a GitHub Actions job (off until configured).
+- Firestore rules: daily tasks and submissions must be dated "today" somewhere in UTC−12…UTC+14; streaks can only grow one submitted day at a time.
+
 ## 0.28.1 — 2026-11-30
 
 - Show immediate registration progress and atomically save proof and member data in one request.

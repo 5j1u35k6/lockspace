@@ -39,3 +39,14 @@ Filled profile measurements are visible to signed-in registered members as reque
 The currently deployed GitHub Pages frontend is `index.html` plus `welcome.css` (Firebase); the React/Sites application is a separate deployment. For this static frontend, translations live in `locales/<language>.json` (member pages, policies and feedback) and `inline-translations.js` (whole-sentence overrides); edit them directly, run `node scripts/stamp-translations.mjs` (updates the cache-busting version in every page), then run `node --test tests/*.test.mjs`. Supported languages are Traditional Chinese (default, no download), English, Japanese, Korean, Vietnamese, Malay and Filipino; the admin console is Traditional Chinese only. Serve the repository with a static HTTP server to preview. Member photos remain subject to the existing authorization rules and are not stored in a new browser cache.
 
 The static Firebase SDK bundle uses the existing Firebase 12.3.0 APIs. Rebuild with `npm ci --prefix tools/firebase-bundle` then `npm run build --prefix tools/firebase-bundle`; the versioned bundle retains license notices and avoids a second asset origin. Run all static tests with `node --test tests/*.test.mjs`. Public entry content renders before SDK readiness; forms become active only after initialization. Feed photos render before review reads, with voting withheld until the corresponding reviews are available. Recent feed state is memory-only (60 seconds) and clears on logout.
+
+### 連續紀錄提醒 (streaks, time zones and push reminders)
+
+- Each member's time zone and streak live in `memberStreaks/{uid}` (helpers in `streak.js`). Daily tasks roll over at local midnight; on first visit the device time zone is stored, and the home card offers to switch when the device moves. Until the new `firestore.rules` are deployed the site keeps Taipei time and hides the card.
+- Deploy rules after merging: `firebase deploy --only firestore:rules`.
+- Push reminders are off until configured:
+  1. `npx web-push generate-vapid-keys`.
+  2. Put the public key in `PUSH_PUBLIC_KEY` in `index.html`.
+  3. In GitHub → Settings → Secrets and variables → Actions add secrets `FIREBASE_SERVICE_ACCOUNT` (service-account JSON) and `VAPID_PRIVATE_KEY`, and variables `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` (e.g. `mailto:you@example.com`) and `REMINDERS_ENABLED=true`.
+  4. `.github/workflows/streak-reminders.yml` then runs hourly and notifies members at 21:00 local time when today's task is not submitted. Test with "Run workflow".
+- On iPhone/iPad, Web Push only works after "Add to Home Screen" (iOS 16.4+).
