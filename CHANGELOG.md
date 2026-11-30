@@ -1,3 +1,8 @@
+## 0.33.0 — 2026-11-30
+
+- One streak: the public badge now copies the home-page streak record (`memberStreaks`) instead of keeping its own count from when the badge was turned on. Both are written in one batch, so they can no longer disagree; existing badges resync on the member's next visit.
+- Firestore rules: a badge's streak, start date and last date must equal the member's streak record after the write.
+
 ## 0.32.0 — 2026-11-30
 
 - Store each verification photo twice: a small preview (max 720 px, about 50–110 KB) inside the submission, which is all the feed and keyholder history load, and the full photo (max 1280 px, at most about 380 KB, WebP where the browser supports it) in a new `submissionPhotos` document read only when someone taps the photo.

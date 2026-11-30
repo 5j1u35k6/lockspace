@@ -47,10 +47,6 @@ service cloud.firestore {
         );
     }
 
-    function submittedOn(memberId, date) {
-      return exists(/databases/$(database)/documents/submissions/$(memberId + "_" + date));
-    }
-
     function isKeyholderAccount() {
       return signedIn()
         && exists(/databases/$(database)/documents/keyholders/$(request.auth.uid));
@@ -610,6 +606,16 @@ service cloud.firestore {
         || (isRegistered() && resource.data.ownerId == request.auth.uid);
     }
 
+    // Public badge numbers copied from the member's streak record.
+    function mirrorsMemberStreak(memberId) {
+      let streak = getAfter(/databases/$(database)/documents/memberStreaks/$(memberId)).data;
+      return request.resource.data.streak == streak.current
+        && request.resource.data.lastDate == streak.lastDate
+        && request.resource.data.startDate == (
+          streak.current > 0 ? dateOfDay(streak.lastDay - streak.current + 1) : ""
+        );
+    }
+
     match /publicBadges/{badgeId} {
       // Public, signed-out readable verification badge: streak counts and dates only.
       // The random document id is the share link; list is limited to the owner,
@@ -624,6 +630,9 @@ service cloud.firestore {
         || isRegistered()
         || (signedIn() && resource.data.ownerId == request.auth.uid);
 
+      // The badge is a public mirror of memberStreaks/{ownerId}, the single
+      // source of truth for streaks: its numbers must equal the member's
+      // streak record as it stands after the write (both go in one batch).
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
         && memberApproved(request.auth.uid)
@@ -636,18 +645,8 @@ service cloud.firestore {
         ])
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && (
-          (request.resource.data.streak == 0
-            && request.resource.data.startDate == ""
-            && request.resource.data.lastDate == "")
-          || (request.resource.data.streak == 1
-            && request.resource.data.startDate == request.resource.data.lastDate
-            && isTaipeiToday(request.resource.data.lastDate)
-            && submittedOn(request.auth.uid, request.resource.data.lastDate))
-        );
+        && mirrorsMemberStreak(request.auth.uid);
 
-      // A member can only record today's (Taipei) submission: either extend a chain
-      // that ended yesterday by exactly one day, or restart it at 1.
       allow update: if isAdmin()
         || (
           signedIn()
@@ -657,20 +656,7 @@ service cloud.firestore {
             "streak", "startDate", "lastDate", "updatedAt"
           ])
           && request.resource.data.updatedAt == request.time
-          && request.resource.data.lastDate != resource.data.lastDate
-          && isTaipeiToday(request.resource.data.lastDate)
-          && submittedOn(request.auth.uid, request.resource.data.lastDate)
-          && (
-            (request.resource.data.streak == 1
-              && request.resource.data.startDate == request.resource.data.lastDate)
-            || (isIsoDate(resource.data.lastDate)
-              && resource.data.streak is int
-              && resource.data.streak > 0
-              && isoDay(resource.data.lastDate) + duration.value(1, "d")
-                == isoDay(request.resource.data.lastDate)
-              && request.resource.data.streak == resource.data.streak + 1
-              && request.resource.data.startDate == resource.data.startDate)
-          )
+          && mirrorsMemberStreak(request.auth.uid)
         );
 
       allow delete: if isAdmin()

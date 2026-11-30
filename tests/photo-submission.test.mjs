@@ -18,11 +18,11 @@ function harness() {
   const dbWrites=[],badgeSyncs=[];let error='',dashboardCalls=0,taskCalls=0,changeAccount;
   const ctx={auth:{currentUser:user},state,taskViewRevision:0,feedLoadedAt:10,readCount:0,
     document:{getElementById:id=>nodes[id]},onAuthStateChanged:(a,cb)=>{changeAccount=cb;},
-    db:{},doc:(_,c,id)=>id,memberDate:()=>date,recordStreak:async()=>{},formatTaskCode:x=>x,serverTimestamp:()=>date,
+    db:{},doc:(_,c,id)=>id,memberDate:()=>date,recordStreak:async(...args)=>{badgeSyncs.push(args);},formatTaskCode:x=>x,serverTimestamp:()=>date,
     watermark:async file=>({full:'image:'+file.name,preview:'small:'+file.name}),setDoc:async(id,data)=>{dbWrites.push({id,data});},
     // One batch = submission + full photo; commit goes through setDoc so tests can fail or delay it.
     writeBatch:()=>{const ops=[];return {set:(id,data)=>ops.push({id,data}),commit:()=>ctx.setDoc(ops[0].id,ops[0].data,ops)};},
-    hideError(){error='';},showError(_,message){error=message;},rememberOwnSubmission(){},renderDashboard(){dashboardCalls++;},openTask(){taskCalls++;},syncBadge(...args){badgeSyncs.push(args);}};
+    hideError(){error='';},showError(_,message){error=message;},rememberOwnSubmission(){},renderDashboard(){dashboardCalls++;},openTask(){taskCalls++;}};
   vm.runInNewContext(photoCode+'\nthis.choose=choosePhoto;this.submit=submitPreview;photoTaskId="member_2026-11-29";',ctx);
   const pick=(name='first')=>ctx.choose({name,type:'image/png',size:100});
   const submit=()=>ctx.submit({preventDefault(){}});

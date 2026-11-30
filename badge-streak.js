@@ -1,6 +1,6 @@
-// Shared streak logic for the public verification badge (index.html writes it, badge.html reads it).
+// Shared logic for the public verification badge (index.html writes it, badge.html reads it).
 // A "verified day" is a Taipei calendar day on which the member submitted that day's task photo.
-// firestore.rules enforces the same transitions, so the numbers on a badge cannot be typed in by hand.
+// The badge copies the home-page streak (memberStreaks), so both always show the same number.
 
 const DAY_MS = 86400000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,14 +22,16 @@ export function addDays(iso, days) {
   return new Date((dayNumber(iso) + days) * DAY_MS).toISOString().slice(0, 10);
 }
 
-// The badge fields to write once the member has a submission for `today`, or null when nothing changes.
-export function nextBadgeState(badge, today) {
-  const last = badge?.lastDate || "";
-  if (last === today) return null;
-  if (isIsoDate(last) && addDays(last, 1) === today && Number.isInteger(badge.streak) && badge.streak > 0) {
-    return { streak: badge.streak + 1, startDate: badge.startDate, lastDate: today };
-  }
-  return { streak: 1, startDate: today, lastDate: today };
+// The public badge mirrors the member's streak record (memberStreaks), the
+// single source of truth; firestore.rules require the badge to equal it.
+export function badgeFromStreak(streak) {
+  const current = Number.isInteger(streak?.current) ? streak.current : 0;
+  if (current <= 0 || !isIsoDate(streak.lastDate)) return { streak: 0, startDate: "", lastDate: "" };
+  return { streak: current, startDate: addDays(streak.lastDate, 1 - current), lastDate: streak.lastDate };
+}
+
+export function badgeMatches(badge, fields) {
+  return Boolean(badge) && badge.streak === fields.streak && (badge.startDate || "") === fields.startDate && (badge.lastDate || "") === fields.lastDate;
 }
 
 // What a viewer of the badge should see on `today`.
