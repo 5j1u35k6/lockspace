@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.31.0">
+  <meta name="application-version" content="0.32.0">
   <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
@@ -454,7 +454,7 @@
       cards.innerHTML=state.held.map((link,index)=>{
         const history=link.history
           ?`<div class="history">${link.history.map(day=>day.submission
-              ?`<figure>${safeImage(day.submission.imageDataUrl)?`<img src="${esc(day.submission.imageDataUrl)}" alt="${esc(day.date)}" loading="lazy">`:""}<figcaption>${esc(day.date)}${day.submission.taskCode?` · ${esc(copy("任務碼"))} ${esc(day.submission.taskCode)}`:""}<br>${esc(day.submission.taskInstruction||"")}</figcaption></figure>`
+              ?`<figure>${safeImage(day.submission.previewDataUrl||day.submission.imageDataUrl)?`<img src="${esc(day.submission.previewDataUrl||day.submission.imageDataUrl)}" alt="${esc(day.date)}" loading="lazy"${day.submission.previewDataUrl?` data-full-photo="${esc(link.wearerId)}_${esc(day.date)}" style="cursor:zoom-in"`:""}>`:""}<figcaption>${esc(day.date)}${day.submission.taskCode?` · ${esc(copy("任務碼"))} ${esc(day.submission.taskCode)}`:""}<br>${esc(day.submission.taskInstruction||"")}</figcaption></figure>`
               :`<figure><div class="missing">${esc(day.date)}<br>${esc(copy("沒有提交"))}</div></figure>`).join("")}</div>
              <div class="actions"><button class="button" type="button" data-action="load-more-history" data-index="${index}">${esc(copy("載入更早的紀錄"))}</button></div>`
           :`<div class="actions" style="justify-content:flex-start"><button class="button" type="button" data-action="load-history" data-index="${index}">${esc(copy("載入驗證紀錄"))}</button></div>`;
@@ -496,6 +496,13 @@
       }catch(error){console.warn(error);notice(status,"操作失敗，請稍後再試。",{},true);button.disabled=false}
     });
 
+    // History shows previews; tapping one loads that day's full photo.
+    document.addEventListener("click",async event=>{
+      const img=event.target.closest("img[data-full-photo]");if(!img)return;
+      const id=img.dataset.fullPhoto;img.removeAttribute("data-full-photo");img.style.cursor="";
+      try{const snap=await getDoc(doc(db,"submissionPhotos",id));const full=snap.exists()?snap.data().dataUrl:"";if(safeImage(full))img.src=full}
+      catch(error){console.warn(error);img.dataset.fullPhoto=id}
+    });
     document.addEventListener("click",async event=>{
       const button=event.target.closest("[data-action]");if(!button)return;
       const action=button.dataset.action,link=state.held[Number(button.dataset.index)];

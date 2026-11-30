@@ -26,7 +26,7 @@ test('member deletion signals pending immediately, deduplicates clicks, and quer
   assert.equal(button.disabled,true);
   await context.remove('member',button);
   assert.equal(reads,1);
-  assert.equal(queries.length,6);
+  assert.equal(queries.length,7); // incl. full-size submission photos
   assert.ok(queries.every(query => query.op==='==' && query.value==='member'));
   resolveRead({exists:()=>true,data:()=>({username:'fixture'})});
   await removal;

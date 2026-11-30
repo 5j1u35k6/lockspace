@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.31.0">
+  <meta name="application-version" content="0.32.0">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=3">
   <title>lockspace. 後台管理</title>
@@ -31,11 +31,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v0.31.0</p>
+    <p class="version-stamp">Lockspace Admin v0.32.0</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.31.0</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.32.0</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -75,7 +75,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="0.31.0";
+    const APP_VERSION="0.32.0";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -401,8 +401,8 @@
       const slowTimer = setTimeout(() => { if (button.isConnected) button.textContent = "仍在清理資料…"; }, 8000);
       try {
         const owned = (name, field) => getDocs(query(collection(db, name), where(field, "==", id)));
-        const [member, submissions, reviews, reports, feedback, tasks, ideas] = await Promise.all([
-          getDoc(doc(db, "members", id)), owned("submissions", "ownerId"),
+        const [member, submissions, photos, reviews, reports, feedback, tasks, ideas] = await Promise.all([
+          getDoc(doc(db, "members", id)), owned("submissions", "ownerId"), owned("submissionPhotos", "ownerId"),
           owned("reviews", "reviewerId"), owned("reports", "reporterId"),
           owned("feedback", "userId"), owned("dailyMemberTasks", "ownerId"), owned("taskIdeas", "ownerId")
         ]);
@@ -414,7 +414,7 @@
             getDocs(query(collection(db, "reports"), where("submissionId", "in", group))));
         }
         const associated = await Promise.all(related);
-        const documents = new Map([submissions, reviews, reports, feedback, tasks, ideas, ...associated]
+        const documents = new Map([submissions, photos, reviews, reports, feedback, tasks, ideas, ...associated]
           .flatMap(snapshot => snapshot.docs).map(item => [item.ref.path, item.ref]));
         await setDoc(doc(db, "members", id), {
           username:member.exists() ? member.data().username || "已刪除會員" : "已刪除會員",
@@ -660,7 +660,7 @@
       return JSON.stringify([report.submissionId || "", report.reporterId || "", report.createdAt || "", report.status || "", report.reason || "", report.reasonLabel || "", report.details || ""]);
     }
     function reportTaskFingerprint(task) {
-      return JSON.stringify([task.imageDataUrl || "", task.taskType || "", task.taskInstruction || "", task.taskCode || "", task.ownerId || ""]);
+      return JSON.stringify([task.previewDataUrl || task.imageDataUrl || "", task.taskType || "", task.taskInstruction || "", task.taskCode || "", task.ownerId || ""]);
     }
     function reportContextMatches(revision) {
       return reportViewer.revision === revision && reportViewer.adminUid === auth.currentUser?.uid && document.getElementById("reportReviewDialog").open;
@@ -715,12 +715,19 @@
         reportViewer.task = taskSnapshot.data();
         const task = reportViewer.task;
         document.getElementById("reportTaskDetails").textContent = `${task.displayName || "會員"} · ${task.taskType || "驗證任務"}\n${task.taskInstruction || ""}${task.taskCode ? `\n驗證碼：${task.taskCode}` : ""}`;
-        if (!usableProofImage(task.imageDataUrl)) { message.textContent = "任務照片無法讀取，請重新讀取後再判定。"; return; }
+        // Newer submissions keep the full photo in submissionPhotos; older ones inline.
+        let fullImage = task.imageDataUrl || "";
+        if (task.previewDataUrl) {
+          const full = await getDoc(doc(db, "submissionPhotos", taskId)).catch(() => null);
+          if (!reportContextMatches(revision)) return;
+          fullImage = full?.exists() ? full.data().dataUrl : task.previewDataUrl;
+        }
+        if (!usableProofImage(fullImage)) { message.textContent = "任務照片無法讀取，請重新讀取後再判定。"; return; }
         const image = document.getElementById("reportTaskImage");
         const ready = () => { if (!reportContextMatches(revision)) return; reportViewer.imageReady = true; message.textContent = reportViewer.reports.some(item => item.status === "open") ? "請查看照片與檢舉原因，勾選確認後即可同意或駁回。" : "此任務的檢舉已全部結案，判定結果如下。"; updateReportDecisionButtons(); };
         image.onload = ready;
         image.onerror = () => { if (!reportContextMatches(revision)) return; reportViewer.imageReady = false; message.textContent = "任務照片載入失敗，請重新讀取。"; updateReportDecisionButtons(); };
-        image.src = task.imageDataUrl;
+        image.src = fullImage;
         if (image.complete && image.naturalWidth > 0) ready();
       } catch { if (reportContextMatches(revision)) message.textContent = "無法讀取任務或檢舉原因，請重新讀取。"; }
       finally { if (reportContextMatches(revision)) updateReportDecisionButtons(); }

@@ -1,3 +1,9 @@
+## 0.32.0 — 2026-11-30
+
+- Store each verification photo twice: a small preview (max 720 px, about 50–110 KB) inside the submission, which is all the feed and keyholder history load, and the full photo (max 1280 px, at most about 380 KB, WebP where the browser supports it) in a new `submissionPhotos` document read only when someone taps the photo.
+- Feed pages now download roughly 85% less, and each new photo uses about half the Firestore storage it did.
+- Firestore rules: new `submissionPhotos` collection; submissions accept the preview + full-photo pair (the old single-image shape is still accepted for open tabs from before this release).
+
 ## 0.31.0 — 2026-11-30
 
 - Keyholder-only accounts now pass the same 18+ check as members: a date of birth plus an ID photo showing it, reviewed by an admin (the photo is deleted right after the decision). Until approved, a keyholder cannot accept invites, see a wearer's history or assign tasks; older checkbox-only keyholder accounts are asked to submit a proof.
