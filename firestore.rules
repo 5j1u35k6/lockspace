@@ -56,9 +56,38 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/keyholders/$(request.auth.uid));
     }
 
-    // A keyholder is either a registered member or a keyholder-only account.
+    // Keyholder-only accounts pass the same birth-proof photo + admin review as
+    // members before they can hold a key or see anything of a wearer's.
+    function keyholderApproved() {
+      return isKeyholderAccount()
+        && get(/databases/$(database)/documents/keyholders/$(request.auth.uid)).data
+          .get("verification", {}).get("status", "") == "approved";
+    }
+
+    // A keyholder is either a registered member or an approved keyholder-only account.
     function canHoldKeys() {
-      return isRegistered() || isKeyholderAccount();
+      return isRegistered() || keyholderApproved();
+    }
+
+    // At least 18 on the given ISO birth date (UTC day boundary).
+    function isAdultBirthDate(value) {
+      return isIsoDate(value)
+        && timestamp.date(
+          int(value.split("-")[0]) + 18, int(value.split("-")[1]), int(value.split("-")[2])
+        ) <= request.time;
+    }
+
+    // A keyholder-only account submits (or resubmits) its birth proof for review.
+    function keyholderProofSubmission(keyholderId) {
+      return request.resource.data.birthDate is string
+        && isAdultBirthDate(request.resource.data.birthDate)
+        && request.resource.data.verification is map
+        && request.resource.data.verification.keys().hasAll(["status", "proofReady", "submittedAt"])
+        && request.resource.data.verification.keys().hasOnly(["status", "proofReady", "submittedAt"])
+        && request.resource.data.verification.status == "pending"
+        && request.resource.data.verification.proofReady == true
+        && request.resource.data.verification.submittedAt is string
+        && existsAfter(/databases/$(database)/documents/birthProofs/$(keyholderId));
     }
 
     function keyholderLinkPath(wearerId) {
@@ -66,10 +95,12 @@ service cloud.firestore {
     }
 
     // True when the signed-in user currently holds the key for wearerId.
+    // An unapproved keyholder-only account is treated as holding no key.
     function holdsKeyFor(wearerId) {
       return signedIn()
         && exists(keyholderLinkPath(wearerId))
-        && get(keyholderLinkPath(wearerId)).data.keyholderId == request.auth.uid;
+        && get(keyholderLinkPath(wearerId)).data.keyholderId == request.auth.uid
+        && canHoldKeys();
     }
 
     function canWriteOwnProof(memberId) {
@@ -193,7 +224,7 @@ service cloud.firestore {
         || (
           signedIn()
           && request.auth.uid == memberId
-          && memberIsActive(memberId)
+          && (memberIsActive(memberId) || isKeyholderAccount())
         );
     }
 
@@ -600,14 +631,16 @@ service cloud.firestore {
     match /keyholders/{keyholderId} {
       allow read: if (signedIn() && request.auth.uid == keyholderId) || isAdmin();
 
+      // A new keyholder-only account always starts pending review, with its
+      // birth-proof photo written in the same batch.
       allow create: if signedIn()
         && request.auth.uid == keyholderId
         && !exists(/databases/$(database)/documents/members/$(keyholderId))
         && request.resource.data.keys().hasAll([
-          "username", "displayName", "adultConfirmed", "createdAt"
+          "username", "displayName", "adultConfirmed", "birthDate", "verification", "createdAt"
         ])
         && request.resource.data.keys().hasOnly([
-          "username", "displayName", "adultConfirmed", "createdAt"
+          "username", "displayName", "adultConfirmed", "birthDate", "verification", "createdAt"
         ])
         && request.resource.data.username is string
         && request.resource.data.username.matches("[a-z0-9._-]{3,24}")
@@ -615,14 +648,34 @@ service cloud.firestore {
         && request.resource.data.displayName.size() > 0
         && request.resource.data.displayName.size() <= 40
         && request.resource.data.adultConfirmed == true
-        && request.resource.data.createdAt is string;
+        && request.resource.data.createdAt is string
+        && keyholderProofSubmission(keyholderId);
 
-      allow update: if signedIn()
-        && request.auth.uid == keyholderId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["displayName"])
-        && request.resource.data.displayName is string
-        && request.resource.data.displayName.size() > 0
-        && request.resource.data.displayName.size() <= 40;
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && request.auth.uid == keyholderId
+          && request.resource.data.username == resource.data.username
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "displayName", "birthDate", "verification", "adultConfirmed"
+          ])
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0
+          && request.resource.data.displayName.size() <= 40
+          && (
+            // Rename only.
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+              "birthDate", "verification", "adultConfirmed"
+            ])
+            // Submit a proof (older accounts without one) or resubmit after a
+            // rejection; an approved account cannot reset itself.
+            || (
+              resource.data.get("verification", {}).get("status", "") != "approved"
+              && request.resource.data.adultConfirmed == true
+              && keyholderProofSubmission(keyholderId)
+            )
+          )
+        );
 
       allow delete: if (signedIn() && request.auth.uid == keyholderId) || isAdmin();
     }
