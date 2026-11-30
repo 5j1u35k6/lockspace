@@ -67,9 +67,9 @@ test('push copy stays discreet and localised', () => {
   assert.doesNotMatch(reminderMessage('en', { state: 'broken', current: 0 }).body, /streak/);
 });
 
-test('member page uses the member clock for task dates and ships streak copy in every language', () => {
+test('member page rolls over on Taipei time for task dates and ships streak copy in every language', () => {
   const source = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(source, /taipeiDate|"Asia\/Taipei"/);
+  assert.match(source, /function memberTimeZone\(\) \{\n      return DEFAULT_TIME_ZONE;/);
   const block = source.slice(source.indexOf('    const STREAK_TEXT'), source.indexOf('    function streakCopy'));
   const copy = new Function(`${block.replace('const STREAK_TEXT =', 'return')}`)();
   const keys = Object.keys(copy['zh-Hant']);
