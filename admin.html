@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="application-version" content="0.28.1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
-  <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=2">
+  <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=3">
   <title>lockspace. 後台管理</title>
   <style>
     :root{color-scheme:dark;--bg:#090a09;--panel:#121412;--line:#30352f;--text:#f5f6f3;--muted:#aeb4ab;--lime:#b6ff70;--red:#ff91a6;--amber:#efd59e}
@@ -66,9 +66,9 @@
   <script src="admin-startup.js?v=3"></script>
   <script type="module">
     import { createAdminLogin, withDeadline } from "./admin-login.js";
-    import { initializeApp } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
-    import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
+    import { initializeApp } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
+    import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
     const APP_VERSION="0.28.1";
