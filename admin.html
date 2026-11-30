@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.29.0">
+  <meta name="application-version" content="0.30.0">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=3">
   <title>lockspace. 後台管理</title>
@@ -29,18 +29,18 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v0.29.0</p>
+    <p class="version-stamp">Lockspace Admin v0.30.0</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.29.0</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.30.0</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
     <section class="stats"><div class="stat"><span class="muted">會員</span><strong id="total">—</strong></div><div class="stat"><span class="muted">待查驗</span><strong id="pending">—</strong></div><div class="stat"><span class="muted">已通過</span><strong id="approved">—</strong></div></section>
     <h2 id="workSummaryTitle" class="work-heading" data-admin-copy="workTitle" data-no-translate>管理待辦</h2>
     <section class="work-summary" aria-labelledby="workSummaryTitle"><button class="work-item" type="button" data-open-queue="tasks" disabled><span data-admin-copy="pendingReports" data-no-translate>待處理檢舉</span><strong id="pendingReportsCount" data-no-translate>—</strong><small id="pendingReportTasks" data-no-translate>尚未讀取</small></button><button class="work-item" type="button" data-open-queue="ideas" disabled><span data-admin-copy="pendingIdeas" data-no-translate>待審提案</span><strong id="pendingIdeasCount" data-no-translate>—</strong><small id="pendingIdeasNote" data-no-translate>尚未讀取</small></button><button class="work-item" type="button" data-open-queue="feedback" disabled><span data-admin-copy="pendingFeedback" data-no-translate>待回覆回饋</span><strong id="pendingFeedbackCount" data-no-translate>—</strong><small id="pendingFeedbackNote" data-no-translate>尚未讀取</small></button></section>
-    <div class="member-toolbar"><label class="member-search"><span data-admin-copy="search" data-no-translate>搜尋帳號或顯示名稱</span><input id="memberSearch" type="search" autocomplete="off"></label><label class="member-filter"><span data-admin-copy="verificationStatus" data-no-translate>查驗狀態</span><select id="memberStatusFilter" data-no-translate><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="pending">待查驗</option><option value="approved" data-admin-copy="approved">已通過</option><option value="rejected" data-admin-copy="rejected">已退回</option><option value="unknown" data-admin-copy="unknown">未提供狀態</option></select></label><button id="clearMemberFilters" class="button" type="button" data-admin-copy="clear" data-no-translate>清除篩選</button></div>
+    <div class="member-toolbar"><label class="member-search"><span data-admin-copy="search" data-no-translate>搜尋帳號或顯示名稱</span><input id="memberSearch" type="search" autocomplete="off"></label><label class="member-filter"><span data-admin-copy="verificationStatus" data-no-translate>查驗狀態</span><select id="memberStatusFilter" data-no-translate><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="pending">待查驗</option><option value="approved" data-admin-copy="approved">已通過</option><option value="rejected" data-admin-copy="rejected">已退回</option><option value="unknown" data-admin-copy="unknown">未提供狀態</option></select></label><button id="clearMemberFilters" class="button" type="button" data-admin-copy="clear" data-no-translate>清除篩選</button><button id="purgeReviewedProofs" class="button" type="button" data-no-translate title="刪除所有已通過或已退回會員仍留存的證件照片">清除已查驗證件照</button></div>
     <p id="memberResultCount" class="muted result-count" role="status" data-no-translate></p>
     <div id="membersLoadNotice" class="section-notice hidden"><p id="membersLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="members" data-admin-copy="retry" data-no-translate>重試</button></div>
     <div class="table-wrap"><table><caption>會員</caption><thead><tr><th>帳號</th><th>顯示名稱</th><th data-admin-copy="verificationStatus" data-no-translate>查驗狀態</th><th>生日</th><th>膚色</th><th>身材</th><th>操作</th></tr></thead><tbody id="memberRows"></tbody></table><div id="empty" class="empty hidden" data-no-translate>尚無會員資料</div></div>
@@ -71,7 +71,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="0.29.0";
+    const APP_VERSION="0.30.0";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -83,7 +83,7 @@
     const QUEUE_COPY = {"zh-Hant":{"workTitle":"管理待辦","pendingReports":"待處理檢舉","relatedTasks":"涉及 {count} 件任務","pendingIdeas":"待審提案","pendingFeedback":"待回覆回饋","notLoaded":"尚未讀取","notUpdated":"未能更新","viewPending":"查看待辦 →","searchTasks":"搜尋發布者或任務內容","searchIdeas":"搜尋會員或提案內容","searchFeedback":"搜尋會員、意見或回覆","taskStatus":"檢舉狀態","ideaStatus":"提案狀態","feedbackStatus":"回饋狀態","taskPending":"待處理","taskAccepted":"已同意","taskRejected":"已駁回","taskHandled":"舊版已處理","taskNone":"無檢舉","ideaPending":"待審核","feedbackPending":"待回覆","feedbackReplied":"已回覆","feedbackDone":"已完成","records":"顯示 {shown} / {total} 筆","cachedRecords":"資料未更新：顯示 {shown} / {total} 筆","noMatches":"沒有符合條件的紀錄。請調整搜尋或清除篩選。","noTasks":"尚無檢舉紀錄","noIdeas":"尚無任務提案","noFeedback":"尚無回饋","reportCounts":"{open} 筆待處理 / 共 {total} 筆","replyBlank":"輸入回覆內容後才可送出。","replyUnchanged":"內容尚未變更，不會重複送出或新增通知。","replyChanged":"回覆已修改，送出後會通知會員。","replySaving":"回覆送出中，請稍候…","replySaved":"回覆已送出。","replyRefreshFailed":"回覆已送出，但列表未能更新。請重新整理確認。","replyError":"回覆未能送出。請確認連線後重試，內容已保留。","replyDiscard":"回覆尚未儲存。確定關閉並捨棄修改？"}};
     Object.entries(QUEUE_COPY).forEach(([language, copy]) => Object.assign(ADMIN_COPY[language], copy));
     const VERIFICATION_COPY = {
-      "zh-Hant":{verificationView:"查驗證件",verificationTitle:"會員生日查驗",verificationBirthday:"會員填寫生日：{date}",verificationHint:"請核對下方照片與會員填寫資料，再手動選擇查驗結果。",verificationApprove:"通過查驗",verificationReject:"退回補件",verificationReset:"改回待查驗",verificationReload:"重新讀取",verificationLoading:"正在讀取會員與查驗照片…",verificationReady:"請確認資料後選擇查驗結果。",verificationMissing:"未找到可用的查驗照片，暫時無法通過查驗。可退回補件。",verificationSaving:"正在儲存查驗結果，請稍候…",verificationSaved:"查驗狀態已更新。",verificationRefreshFailed:"查驗狀態已儲存，但列表未能更新。請重新整理確認。",verificationStale:"會員資料、照片或狀態已變更。請按「重新讀取」核對後再操作。",verificationError:"查驗狀態未能更新。請確認連線後重試。",verificationLoadError:"資料未能讀取。請按「重新讀取」再試。",verificationUnavailable:"會員已不存在或已停用，無法更新查驗狀態。"},
+      "zh-Hant":{verificationView:"查驗證件",verificationTitle:"會員生日查驗",verificationBirthday:"會員填寫生日：{date}",verificationHint:"請核對下方照片與會員填寫資料，再手動選擇查驗結果。",verificationApprove:"通過查驗",verificationReject:"退回補件",verificationReset:"改回待查驗",verificationReload:"重新讀取",verificationLoading:"正在讀取會員與查驗照片…",verificationReady:"請確認資料後選擇查驗結果。",verificationMissing:"未找到可用的查驗照片，暫時無法通過查驗。可退回補件。",verificationSaving:"正在儲存查驗結果，請稍候…",verificationSaved:"查驗狀態已更新。",verificationRefreshFailed:"查驗狀態已儲存，但列表未能更新。請重新整理確認。",verificationStale:"會員資料、照片或狀態已變更。請按「重新讀取」核對後再操作。",verificationError:"查驗狀態未能更新。請確認連線後重試。",verificationLoadError:"資料未能讀取。請按「重新讀取」再試。",verificationUnavailable:"會員已不存在或已停用，無法更新查驗狀態。",verificationPhotoDeleted:"查驗狀態已更新，證件照片已刪除。",verificationPhotoDeleteFailed:"查驗狀態已更新，但證件照片尚未刪除。請稍後使用「清除已查驗證件照」。"},
     };
     Object.entries(VERIFICATION_COPY).forEach(([language, copy]) => Object.assign(ADMIN_COPY[language], copy));
     const proofViewer = {kind:null, memberId:null, adminUid:null, revision:0, status:"unknown", member:null, proofFingerprint:"", submittedAt:"", birthDate:"", imageReady:false, ready:false, saving:false};
@@ -284,6 +284,7 @@
     document.querySelectorAll("[data-retry-section]").forEach(button => button.addEventListener("click", () => loadSection(button.dataset.retrySection)));
     document.getElementById("memberSearch").addEventListener("input", renderMembers);
     document.getElementById("memberStatusFilter").addEventListener("change", renderMembers);
+    document.getElementById("purgeReviewedProofs").addEventListener("click", event => void purgeReviewedProofs(event.currentTarget));
     document.getElementById("clearMemberFilters").addEventListener("click", () => { document.getElementById("memberSearch").value = ""; document.getElementById("memberStatusFilter").value = "all"; renderMembers(); document.getElementById("memberSearch").focus(); });
     Object.entries({ tasks:renderTasks, ideas:renderTaskIdeas, feedback:renderFeedback }).forEach(([name, render]) => {
       document.getElementById(`${name}Search`).addEventListener("input", render);
@@ -480,6 +481,18 @@
       const data = snapshot.data();
       return JSON.stringify([data.dataUrl || "", data.updatedAt || null]);
     }
+    // ID photos are only kept until a review decision; afterwards only the result stays.
+    async function purgeReviewedProofs(button) {
+      const reviewed = allMembers.filter(member => ["approved", "rejected"].includes(verificationState(member)) && !member.deleted);
+      if (!reviewed.length || operationLocks.has("purge-proofs") || !confirm(`刪除 ${reviewed.length} 位已查驗會員仍留存的證件照片？查驗結果會保留，此操作無法復原。`)) return;
+      operationLocks.add("purge-proofs");
+      button.disabled = true;
+      const results = await Promise.allSettled(reviewed.map(member => deleteDoc(doc(db, "birthProofs", member.id))));
+      const failed = results.filter(result => result.status === "rejected").length;
+      operationLocks.delete("purge-proofs");
+      button.disabled = false;
+      alert(failed ? `${failed} 位會員的照片未能刪除，請稍後再試。` : "已清除所有已查驗會員的證件照片。");
+    }
     async function viewProof(member) {
       if (!member?.id || !auth.currentUser || proofViewer.saving) return;
       resetProofViewer(false);
@@ -549,8 +562,15 @@
         proofViewer.member = {...proofViewer.member, verification:{...proofViewer.member.verification, status}};
         updateMemberSummary(); renderMembers(); updateProofReviewState();
         adminMessage("proofReviewMessage", "verificationSaved");
+        // A decision (approve or reject) ends the photo's purpose: delete it right away.
+        let photoMessage = "verificationSaved";
+        if (status !== "pending") {
+          try { await deleteDoc(doc(db, "birthProofs", memberId)); photoMessage = "verificationPhotoDeleted"; }
+          catch { photoMessage = "verificationPhotoDeleteFailed"; }
+          if (proofContextMatches(revision, memberId, adminUid)) { document.getElementById("proofImage").removeAttribute("src"); proofViewer.imageReady = false; updateProofReviewState(); }
+        }
         const refreshed = await loadSection("members");
-        if (proofContextMatches(revision, memberId, adminUid)) adminMessage("proofReviewMessage", refreshed ? "verificationSaved" : "verificationRefreshFailed");
+        if (proofContextMatches(revision, memberId, adminUid)) adminMessage("proofReviewMessage", !refreshed ? "verificationRefreshFailed" : photoMessage);
       } catch (error) {
         if (proofContextMatches(revision, memberId, adminUid)) {
           const key = acknowledged ? "verificationRefreshFailed" : ["verificationStale", "verificationUnavailable"].includes(error?.message) ? error.message : "verificationError";
