@@ -493,10 +493,10 @@
         <h2>身體資料 <span class="public-tag">公開</span></h2>
         <div class="field-row cols-4">
           <label>身高 <span class="public-tag">公開</span>
-            <span class="input-with-unit"><input name="heightCm" type="number" min="0" max="260" step="1"><span>cm</span></span>
+            <span class="input-with-unit"><input name="heightCm" required type="number" min="0" max="260" step="1"><span>cm</span></span>
           </label>
           <label>體重 <span class="public-tag">公開</span>
-            <span class="input-with-unit"><input name="weightKg" type="number" min="0" max="400" step="0.1"><span>kg</span></span>
+            <span class="input-with-unit"><input name="weightKg" required type="number" min="0" max="400" step="0.1"><span>kg</span></span>
           </label>
           <label>膚色 <span class="public-tag">公開</span>
             <span class="custom-select" data-custom-select="skinTone" data-other-target="skinToneOther"><input name="skinTone" type="hidden"><button class="select-trigger" type="button" aria-expanded="false"><span>請選擇</span></button><span class="option-menu hidden" role="listbox"><button type="button" data-value="白皙">白皙</button><button type="button" data-value="偏白">偏白</button><button type="button" data-value="自然">自然</button><button type="button" data-value="小麥">小麥</button><button type="button" data-value="棕色">棕色</button><button type="button" data-value="深色">深色</button><button type="button" data-value="其他">其他</button></span></span>
@@ -514,7 +514,7 @@
 
       <div class="form-section">
         <h2>貞操鎖資料 <span class="public-tag">公開</span></h2>
-        <p class="section-intro">以實際配戴與合身資訊為主；不確定的欄位可以留白。公開資料不包含持鑰者姓名或聯絡方式。</p>
+        <p class="section-intro">以實際配戴與合身資訊為主；除了標示「選填」的欄位，其他都需要填寫。公開資料不包含持鑰者姓名或聯絡方式。</p>
         <h3 class="subsection-title">鎖具識別</h3>
         <div class="field-row cols-4">
           <label>鎖具類型
@@ -525,10 +525,10 @@
             <input class="other-field hidden" name="lockBrandOther" maxlength="64" placeholder="簡要填寫品牌">
           </label>
           <label>型號
-            <input name="lockModel" maxlength="64" placeholder="例如：Cobra N">
+            <input name="lockModel" required maxlength="64" placeholder="例如：Cobra N">
           </label>
           <label>顏色
-            <input name="lockColor" maxlength="32">
+            <input name="lockColor" required maxlength="32">
           </label>
         </div>
         <div class="field-row cols-4">
@@ -548,10 +548,10 @@
         </div>
         <h3 class="subsection-title">尺寸與合身</h3>
         <div class="field-row cols-4">
-          <label>籠長 <span class="input-with-unit"><input name="cageLengthCm" type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
-          <label>籠寬 <span class="input-with-unit"><input name="cageWidthCm" type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
-          <label>環內徑 <span class="input-with-unit"><input name="ringDiameterMm" type="number" min="0" max="200" step="0.1"><span>mm</span></span></label>
-          <label>環籠間距 <span class="input-with-unit"><input name="cageGapMm" type="number" min="0" max="100" step="0.1"><span>mm</span></span></label>
+          <label>籠長 <span class="input-with-unit"><input name="cageLengthCm" required type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
+          <label>籠寬 <span class="input-with-unit"><input name="cageWidthCm" required type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
+          <label>環內徑 <span class="input-with-unit"><input name="ringDiameterMm" required type="number" min="0" max="200" step="0.1"><span>mm</span></span></label>
+          <label>環籠間距 <span class="input-with-unit"><input name="cageGapMm" required type="number" min="0" max="100" step="0.1"><span>mm</span></span></label>
         </div>
         <div class="field-row cols-4">
           <label>合身狀態
@@ -560,8 +560,8 @@
           <label>包皮狀態（選填）
             <span class="custom-select" data-custom-select="foreskinStatus" data-placeholder="不公開"><input name="foreskinStatus" type="hidden"><button class="select-trigger" type="button" aria-expanded="false"><span>不公開</span></button><span class="option-menu hidden" role="listbox"><button type="button" data-value="">不公開</button><button type="button" data-value="已割包皮">已割包皮</button><button type="button" data-value="未割包皮">未割包皮</button></span></span>
           </label>
-          <label>未配戴長度 <span class="input-with-unit"><input name="bodyLengthCm" type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
-          <label>未配戴周長 <span class="input-with-unit"><input name="bodyGirthCm" type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
+          <label>未配戴長度（選填） <span class="input-with-unit"><input name="bodyLengthCm" type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
+          <label>未配戴周長（選填） <span class="input-with-unit"><input name="bodyGirthCm" type="number" min="0" max="80" step="0.1"><span>cm</span></span></label>
         </div>
         <h3 class="subsection-title">配戴狀態</h3>
         <div class="field-row cols-4">
@@ -911,7 +911,7 @@
 
     const APP_VERSION = "0.29.0";
     const RELEASE_NOTES = [
-      { version:"0.29.0", date:"2026-11-30", changes:["註冊改成分頁填寫並顯示進度條，一次只填一個部分。","證件照片在查驗完成後立即刪除，只保留查驗結果。"] },
+      { version:"0.29.0", date:"2026-11-30", changes:["註冊改成分頁填寫並顯示進度條，一次只填一個部分。","身高、體重與鎖具資料改為必填。","證件照片在查驗完成後立即刪除，只保留查驗結果。"] },
       { version:"0.28.1", date:"2026-11-30", changes:["註冊與儲存會即時顯示進度，減少送出後的等待。"] },
       { version:"0.28.0", date:"2026-11-30", changes:["每日新抽選改為隨機驗證碼或指定地點的鎖具外觀照片。"] },
       { version:"0.27.3", date:"2026-11-30", changes:["簡化註冊與會員資料編輯，改善照片選取與當日完成狀態。"] },
@@ -1137,8 +1137,9 @@
         alert("註冊者必須年滿 18 歲。");
         return;
       }
-      if (!profile.skinTone || !profile.bodyType) {
-        alert("請選擇膚色與身材。");
+      const missing = missingPicker();
+      if (missing) {
+        showError("profileError", missing);
         return;
       }
       if (
@@ -1568,11 +1569,29 @@
       bar.querySelector("[data-progress-count]").textContent = `第 ${profileStep + 1} / ${profileSteps.length} 步`;
       bar.querySelector("[data-progress-title]").textContent = profileSteps[profileStep].dataset.stepTitle;
     }
+    // Required picker fields (custom selects and date pickers store their value in hidden inputs).
+    const REQUIRED_PICKERS = [
+      ["skinTone", "膚色", "skinToneOther"], ["bodyType", "身材", "bodyTypeOther"],
+      ["deviceType", "鎖具類型"], ["lockBrand", "品牌", "lockBrandOther"], ["lockMaterial", "材質", "lockMaterialOther"],
+      ["cageStyle", "籠體形式"], ["ringShape", "環型"], ["fixationMethod", "固定方式"], ["fitStatus", "合身狀態"],
+      ["lockingMethod", "鎖定方式", "lockingMethodOther"], ["wearSchedule", "配戴頻率"], ["experienceLevel", "經驗程度"],
+      ["keyholderStatus", "持鑰狀態"], ["lockDate", "上鎖日期"], ["expectedUnlockDate", "預計開鎖日期"]
+    ];
+    function missingPicker(scope = profileForm) {
+      const fields = profileForm.elements;
+      for (const [name, label, other] of REQUIRED_PICKERS) {
+        if (!scope.contains(fields[name])) continue;
+        if (!fields[name].value) return `請填寫「${label}」。`;
+        if (other && fields[name].value === "其他" && !fields[other].value.trim()) return `請簡要填寫「${label}」。`;
+      }
+      return null;
+    }
     // Same required checks as the final submit, run per step so mistakes surface where they are.
     function profileStepError(step) {
       const fields = profileForm.elements;
       if (step.contains(fields.birthDate) && (!fields.birthDate.value || new Date(`${fields.birthDate.value}T00:00:00`) > adultCutoff)) return "請選擇出生日期（必須年滿 18 歲）。";
-      if (step.contains(fields.skinTone) && (!fields.skinTone.value || !fields.bodyType.value)) return "請選擇膚色與身材。";
+      const picker = missingPicker(step);
+      if (picker) return picker;
       const invalid = [...step.querySelectorAll("input, textarea, select")].find(field => field.type !== "hidden" && !field.checkValidity());
       if (invalid) { invalid.reportValidity(); return ""; }
       return null;
