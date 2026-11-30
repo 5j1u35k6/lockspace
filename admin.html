@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.30.0">
+  <meta name="application-version" content="0.30.1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=3">
   <title>lockspace. 後台管理</title>
@@ -15,6 +15,8 @@
     .work-heading{margin:25px 0 11px;font-size:15px}.work-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:26px}.work-item{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:16px;border:1px solid #b6ff7028;border-radius:8px;background:#b6ff7006;color:var(--text);text-align:left}.work-item:hover:not(:disabled){background:#b6ff7010;border-color:#b6ff7070}.work-item:disabled{cursor:default;opacity:.7}.work-item>span{color:#c6d4bc;font-size:13px}.work-item strong{font-size:28px;line-height:1.2}.work-item small{color:var(--muted);font-size:12px;line-height:1.6;min-height:19px}.queue-section{margin-top:32px;scroll-margin-top:20px}.queue-controls{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;align-items:end;gap:12px;margin:20px 0 10px}.queue-controls label{margin:0;font-size:13px}.queue-controls .button{min-height:44px;font-size:13px}.queue-result{font-size:12px;margin:0 0 11px}.reply-hint{color:var(--muted);font-size:13px;line-height:1.8;margin:10px 0 0}.reply-actions .button:disabled{cursor:default}.reply-body .error{font-size:13px}button.work-item:focus-visible{outline:2px solid var(--lime);outline-offset:3px}@media(max-width:700px){.work-summary{gap:8px;margin-bottom:23px}.work-item{padding:13px 10px;gap:6px}.work-item>span{font-size:11px}.work-item strong{font-size:24px}.work-item small{font-size:10px}.queue-controls{grid-template-columns:minmax(0,1fr) auto;gap:11px}.queue-controls .queue-search{grid-column:1/-1}.queue-controls label,.queue-controls .button{font-size:12px}.queue-section{margin-top:29px}.work-heading{font-size:14px}}
     #proofDialog{max-height:90dvh;overflow:auto}#proofDialog .proof-head{position:sticky;top:0;z-index:1;background:var(--panel);gap:12px}#proofDialog .proof-head strong{min-width:0;overflow-wrap:anywhere}#proofDialog .proof-head .button{flex:none}.proof-review{padding:16px 16px 0}.proof-review>strong{display:block;overflow-wrap:anywhere}.proof-review p{margin:9px 0}.proof-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.proof-review-actions .button{min-height:44px}#proofDialog .proof-body img{max-height:54vh}#proofDialog .proof-body img:not([src]){display:none}@media(max-width:480px){.proof-review-actions{display:grid;grid-template-columns:1fr 1fr}.proof-review-actions .button{padding:10px 7px;font-size:13px}.proof-review{padding:14px 14px 0}#proofDialog .proof-body{padding:14px}}
     #reportReviewDialog{max-height:90dvh;overflow:auto}#reportReviewDialog>.proof-head{position:sticky;top:0;z-index:1;background:var(--panel)}.report-review-body{padding:16px}.report-review-body>img{display:block;width:100%;max-height:50dvh;object-fit:contain;background:#090a09}.report-review-body>#reportTaskDetails{white-space:pre-line;overflow-wrap:anywhere}.report-reason-card{padding:14px 0;border-bottom:1px solid var(--line)}.report-reason-card p{white-space:pre-wrap;overflow-wrap:anywhere}.report-reason-card .row-actions{margin-top:12px}.report-read-confirm{display:flex;align-items:center;gap:10px;min-height:44px}.report-read-confirm input{width:20px;height:20px;min-height:0;margin:0;flex:none}.report-review-body .button{min-height:44px}
+    /* Instant tap feedback on every control. */
+    html{-webkit-tap-highlight-color:transparent}button,a,summary,label{touch-action:manipulation}button:not(:disabled):active,a:active{transform:scale(.97);filter:brightness(1.18)}
   </style>
 </head>
 <body>
@@ -29,11 +31,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v0.30.0</p>
+    <p class="version-stamp">Lockspace Admin v0.30.1</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.30.0</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.30.1</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -65,13 +67,15 @@
   </dialog>
   <script src="admin-startup.js?v=3"></script>
   <script type="module">
+    // iOS Safari only shows :active pressed states when a touch listener exists.
+    document.addEventListener("touchstart", () => {}, { passive: true });
     import { createAdminLogin, withDeadline } from "./admin-login.js";
     import { initializeApp } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="0.30.0";
+    const APP_VERSION="0.30.1";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -563,14 +567,17 @@
         updateMemberSummary(); renderMembers(); updateProofReviewState();
         adminMessage("proofReviewMessage", "verificationSaved");
         // A decision (approve or reject) ends the photo's purpose: delete it right away.
-        let photoMessage = "verificationSaved";
-        if (status !== "pending") {
-          try { await deleteDoc(doc(db, "birthProofs", memberId)); photoMessage = "verificationPhotoDeleted"; }
-          catch { photoMessage = "verificationPhotoDeleteFailed"; }
-          if (proofContextMatches(revision, memberId, adminUid)) { document.getElementById("proofImage").removeAttribute("src"); proofViewer.imageReady = false; updateProofReviewState(); }
-        }
-        const refreshed = await loadSection("members");
-        if (proofContextMatches(revision, memberId, adminUid)) adminMessage("proofReviewMessage", !refreshed ? "verificationRefreshFailed" : photoMessage);
+        // Photo cleanup and the list refresh run in the background so the buttons free up right away.
+        if (status !== "pending" && proofContextMatches(revision, memberId, adminUid)) { document.getElementById("proofImage").removeAttribute("src"); proofViewer.imageReady = false; }
+        void (async () => {
+          let photoMessage = "verificationSaved";
+          if (status !== "pending") {
+            try { await deleteDoc(doc(db, "birthProofs", memberId)); photoMessage = "verificationPhotoDeleted"; }
+            catch { photoMessage = "verificationPhotoDeleteFailed"; }
+          }
+          const refreshed = await loadSection("members");
+          if (proofContextMatches(revision, memberId, adminUid)) adminMessage("proofReviewMessage", !refreshed ? "verificationRefreshFailed" : photoMessage);
+        })();
       } catch (error) {
         if (proofContextMatches(revision, memberId, adminUid)) {
           const key = acknowledged ? "verificationRefreshFailed" : ["verificationStale", "verificationUnavailable"].includes(error?.message) ? error.message : "verificationError";
@@ -744,24 +751,32 @@
       updateOperationButtons();
     }
     async function reviewTaskIdea(id, status) {
+      if (operationLocks.has(`idea:${id}`)) return;
+      // Optimistic: the new status shows on tap; the old one comes back if the write fails.
+      const item = allIdeas.find(entry => entry.id === id), previous = item?.status;
+      if (item) { item.status = status; renderTaskIdeas(); updateWorkSummary(); }
+      const undo = () => { if (item && item.status === status) { item.status = previous; renderTaskIdeas(); updateWorkSummary(); } };
       return runAdminAction(`idea:${id}`, async () => {
-        await updateDoc(doc(db, "taskIdeas", id), { status, reviewedAt:serverTimestamp(), reviewedBy:auth.currentUser.uid });
+        try { await updateDoc(doc(db, "taskIdeas", id), { status, reviewedAt:serverTimestamp(), reviewedBy:auth.currentUser.uid }); }
+        catch (error) { undo(); throw error; }
         return "ideaDone";
-      }, () => loadSection("ideas"), "ideaError");
+      }, null, "ideaError");
     }
     async function deleteTaskIdea(id, button) {
       if (operationLocks.has(`idea:${id}`) || !confirm("確定刪除這筆任務提案？")) return;
-      button.textContent = "刪除中…";
-      button.disabled = true;
-      try {
-        await runAdminAction(`idea:${id}`, async () => {
-          await deleteDoc(doc(db, "taskIdeas", id));
-          return "operationDone";
-        }, () => loadSection("ideas"), "ideaError");
-      } finally {
-        button.textContent = "刪除";
-        button.disabled = false;
-      }
+      // Remove the row at once; put it back if the delete fails.
+      const index = allIdeas.findIndex(entry => entry.id === id), removed = allIdeas[index];
+      if (removed) { allIdeas.splice(index, 1); renderTaskIdeas(); updateWorkSummary(); }
+      else { button.textContent = "刪除中…"; button.disabled = true; }
+      await runAdminAction(`idea:${id}`, async () => {
+        try { await deleteDoc(doc(db, "taskIdeas", id)); }
+        catch (error) {
+          if (removed && !allIdeas.some(entry => entry.id === id)) { allIdeas.splice(Math.min(index, allIdeas.length), 0, removed); renderTaskIdeas(); updateWorkSummary(); }
+          throw error;
+        }
+        return "operationDone";
+      }, null, "ideaError");
+      if (button.isConnected) { button.textContent = "刪除"; button.disabled = false; }
     }
     async function loadFeedback() {
       const snapshot = await getDocs(collection(db, "feedback"));
@@ -837,13 +852,13 @@
         adminMessage("feedbackReplyStatus", "replySaved");
         document.getElementById("replyDialog").close();
         // A read started before this write cannot confirm the saved reply.
+        // The list already shows the reply; confirm it with a fresh read in the background.
         const existingRead = sectionPromises.get("feedback");
-        if (existingRead) await existingRead;
-        const refreshed = await loadSection("feedback");
-        if (!refreshed) {
+        void Promise.resolve(existingRead).then(() => loadSection("feedback")).then(refreshed => {
+          if (refreshed) return;
           adminMessage("actionStatus", "replyRefreshFailed");
           adminMessage("feedbackReplyStatus", "replyRefreshFailed");
-        }
+        });
       } catch {
         if (acknowledged) {
           adminMessage("actionStatus", "replyRefreshFailed");

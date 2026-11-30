@@ -20,7 +20,7 @@ function harness() {
     document:{getElementById:id=>nodes[id]},onAuthStateChanged:(a,cb)=>{changeAccount=cb;},
     db:{},doc:(_,c,id)=>id,memberDate:()=>date,recordStreak:async()=>{},formatTaskCode:x=>x,serverTimestamp:()=>date,
     watermark:async file=>'image:'+file.name,setDoc:async(id,data)=>{dbWrites.push({id,data});},
-    hideError(){error='';},showError(_,message){error=message;},renderDashboard(){dashboardCalls++;},openTask(){taskCalls++;},syncBadge(...args){badgeSyncs.push(args);}};
+    hideError(){error='';},showError(_,message){error=message;},rememberOwnSubmission(){},renderDashboard(){dashboardCalls++;},openTask(){taskCalls++;},syncBadge(...args){badgeSyncs.push(args);}};
   vm.runInNewContext(photoCode+'\nthis.choose=choosePhoto;this.submit=submitPreview;photoTaskId="member_2026-11-29";',ctx);
   const pick=(name='first')=>ctx.choose({name,type:'image/png',size:100});
   const submit=()=>ctx.submit({preventDefault(){}});

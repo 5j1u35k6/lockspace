@@ -1,3 +1,11 @@
+## 0.30.1 — 2026-11-30
+
+- Make taps feel instant on phones: every button shows a pressed state on touch, and votes, today's task, the badge dialog, keyholder task updates and admin task-idea decisions update on screen first, then save in the background (undone with a retry prompt if the save fails).
+- Read today's task and submission status ahead of the tap; drawing a new task no longer waits for the streak read or a second task read.
+- Fewer round trips: reports are one write instead of a read plus a write; a submitted task idea or photo is added to the list locally instead of re-reading it; admin decisions refresh lists in the background.
+- Feed updates reuse existing cards so photos are not decoded again on every vote or badge update, and the return cache is written when the phone is idle instead of during a tap.
+- Preload the app's own modules alongside Firebase on page load.
+
 ## 0.30.0 — 2026-11-30
 
 - Track daily streaks (current and best) per member and show them on the home page, with an at-risk warning when today is not submitted yet.
