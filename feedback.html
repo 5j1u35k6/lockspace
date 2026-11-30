@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.27.2">
+  <meta name="application-version" content="0.27.3">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 問題回饋</title>
@@ -69,14 +69,12 @@
     </section>
   </main>
 
-  <script src="i18n-runtime.js?v=0.27.2"></script>
+  <script src="i18n-runtime.js?v=0.27.3"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
-    import { initializeApp } from "./vendor/firebase-12.3.0.min.js?v=2";
-    import { getAuth, onAuthStateChanged } from "./vendor/firebase-12.3.0.min.js?v=2";
-    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
+    import { initializeApp, getAuth, onAuthStateChanged, readMemberProfile, getFirestore, collection, doc, getDocs, setDoc, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
 
-    const APP_VERSION="0.27.2";
+    const APP_VERSION=document.querySelector('meta[name="application-version"]').content;
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
     const form=document.getElementById("feedbackForm"),signedOut=document.getElementById("signedOut"),statusBox=document.getElementById("feedbackStatus");
@@ -110,7 +108,7 @@
       "請填寫意見與內容，不能只有空白。":{en:"Enter a subject and message; spaces alone are not enough.","zh-Hans":"请填写意见与内容，不能只有空白。"},
       "正在送出回饋…":{en:"Sending feedback…","zh-Hans":"正在发送反馈…"}
     };
-    let member=null,lastAuthUser=null,formOwnerUid=null,memberRevision=0,listRevision=0,listLoading=false,submitting=false;
+    let member=null,lastAuthUser=null,formOwnerUid=null,memberRevision=0,listRevision=0,listLoading=false,writeRevision=0,submitting=false;
     let historyItems=[],historyHasLoaded=false,historyVisibleCount=HISTORY_PAGE_SIZE;
 
     function copy(source){
@@ -142,7 +140,11 @@
     onAuthStateChanged(auth,user=>{lastAuthUser=user;void loadMember(user)});
 
     async function loadMember(user){
-      if(formOwnerUid&&formOwnerUid!==user?.uid)form.reset();
+      if(formOwnerUid!==user?.uid){
+        ++writeRevision;form.reset();submitting=false;submitButton.disabled=false;
+        form.setAttribute("aria-busy","false");form.querySelectorAll("input,textarea").forEach(field=>{field.readOnly=false});
+        text(submitButton,"送出回饋");
+      }
       formOwnerUid=user?.uid||null;
       const revision=++memberRevision;
       ++listRevision;listLoading=false;member=null;
@@ -152,7 +154,7 @@
       memberState.classList.remove("hidden","error");memberState.setAttribute("aria-busy","true");text(memberMessage,"正在讀取會員資料…");
       if(!user){memberState.classList.add("hidden");memberState.setAttribute("aria-busy","false");signedOut.classList.remove("hidden");return}
       try{
-        const snapshot=await withReadTimeout(getDoc(doc(db,"members",user.uid)));
+        const snapshot=await withReadTimeout(readMemberProfile(app,user.uid));
         if(revision!==memberRevision)return;
         if(!snapshot.exists()||snapshot.data().deleted===true){signedOut.classList.remove("hidden");memberState.classList.add("hidden");return}
         member={uid:user.uid,...snapshot.data()};
@@ -176,7 +178,7 @@
         notice(statusBox,"請填寫意見與內容，不能只有空白。",true);
         form.querySelector(!opinion?'[name="opinion"]':'[name="content"]').focus();return;
       }
-      const writer=member,fields=[...form.querySelectorAll("input,textarea")];
+      const write=++writeRevision,writer=member,fields=[...form.querySelectorAll("input,textarea")];
       submitting=true;submitButton.disabled=true;form.setAttribute("aria-busy","true");fields.forEach(field=>{field.readOnly=true});
       text(submitButton,"正在送出回饋…");notice(statusBox,"正在送出回饋…");
       let saved=false;
@@ -184,10 +186,11 @@
         const ref=doc(collection(db,"feedback"));
         await setDoc(ref,{userId:writer.uid,username:writer.username||"",displayName:writer.profile?.displayName||writer.username||"會員",opinion,content,status:"open",appVersion:APP_VERSION,createdAt:serverTimestamp(),createdAtIso:new Date().toISOString()});
         saved=true;
-        if(member?.uid===writer.uid){form.reset();notice(statusBox,"已收到你的回饋，管理員回覆後會顯示在首頁通知。")}
+        if(write===writeRevision&&member?.uid===writer.uid){form.reset();notice(statusBox,"已收到你的回饋，管理員回覆後會顯示在首頁通知。")}
       }catch{
-        if(member?.uid===writer.uid)notice(statusBox,"回饋送出失敗，請稍後再試。",true);
+        if(write===writeRevision&&member?.uid===writer.uid)notice(statusBox,"回饋送出失敗，請稍後再試。",true);
       }finally{
+        if(write!==writeRevision)return;
         submitting=false;submitButton.disabled=false;form.setAttribute("aria-busy","false");fields.forEach(field=>{field.readOnly=false});text(submitButton,"送出回饋");
       }
       // A refresh failure must not turn an acknowledged write into a failed submission.

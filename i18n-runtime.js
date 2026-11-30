@@ -73,7 +73,10 @@
     select.value = detectLanguage();
     const originals = new Map();
     document.querySelectorAll(".top .button, .policy h1, .policy h2, .policy h3, .policy p, .policy li")
-      .forEach(node => originals.set(node, node.textContent.trim()));
+      .forEach(block => {
+        const node = block.querySelector("a") || block;
+        originals.set(node, {source:node.textContent.trim(), children:[...node.childNodes]});
+      });
 
     let renderRevision = 0;
     const render = async () => {
@@ -90,7 +93,10 @@
         }
       }
       document.documentElement.lang = language;
-      originals.forEach((source, node) => { node.textContent = dictionary[source] || source; });
+      originals.forEach(({source, children}, node) => {
+        if (dictionary[source] && dictionary[source] !== source) node.textContent = dictionary[source];
+        else node.replaceChildren(...children);
+      });
       control.querySelector("span").textContent = APP_LANGUAGE_NAMES[language] || "Language";
       document.title = "lockspace. " + document.querySelector(".policy h1").textContent;
     };

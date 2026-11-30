@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.27.2">
+  <meta name="application-version" content="0.27.3">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=2">
   <title>lockspace. 後台管理</title>
@@ -29,11 +29,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v0.27.2</p>
+    <p class="version-stamp">Lockspace Admin v0.27.3</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.27.2</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.27.3</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -71,7 +71,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="0.27.2";
+    const APP_VERSION="0.27.3";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -297,13 +297,32 @@
       document.querySelector(`[data-clear-queue="${name}"]`).addEventListener("click", () => { document.getElementById(`${name}Search`).value = ""; document.getElementById(`${name}StatusFilter`).value = "all"; render(); document.getElementById(`${name}Search`).focus(); });
       document.querySelector(`[data-open-queue="${name}"]`).addEventListener("click", () => openWorkQueue(name));
     });
-    document.querySelector("[data-global-language] select")?.addEventListener("change", () => { syncAdminCopy(); });
+    document.addEventListener("change", event => {
+      if (event.target.matches("[data-global-language] select")) syncAdminCopy();
+    });
     syncAdminCopy();
+    let dashboardOwner = null;
     const adminLogin = createAdminLogin({
       auth, signIn: (account, password) => signInWithEmailAndPassword(auth, accountEmail(account), password),
       signOut: () => signOut(auth), checkAccess: async user => (await getDoc(doc(db, "admins", user.uid))).exists(),
-      showLogin: () => { resetReportViewer(); resetProofViewer(); login.classList.remove("hidden"); dashboard.classList.add("hidden"); },
-      showDashboard: () => { login.classList.add("hidden"); dashboard.classList.remove("hidden"); loadAll().catch(error => console.warn("Admin data load failed", error)); },
+      showLogin: () => {
+        resetReportViewer();
+        resetProofViewer();
+        const replyDialog = document.getElementById("replyDialog");
+        if (replyDialog.open) replyDialog.close();
+        document.getElementById("replyForm").reset();
+        dashboard.classList.add("hidden");
+        login.classList.remove("hidden");
+        // Discard previous readers, in-flight actions and private rows together at a session boundary.
+        if (dashboardOwner && dashboardOwner !== auth.currentUser?.uid) location.reload();
+      },
+      showDashboard: () => {
+        dashboardOwner = auth.currentUser.uid;
+        document.getElementById("loginForm").elements.password.value = "";
+        login.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        loadAll().catch(error => console.warn("Admin data load failed", error));
+      },
       showError: message => { showError(message); document.getElementById("reloadLogin").classList.toggle("hidden", !message); },
       setStatus: message => { document.getElementById("adminLoginStatus").textContent = message; },
       setBusy: busy => { const button = document.querySelector('#loginForm button[type="submit"]'); button.disabled = busy; button.textContent = busy ? "正在確認…" : "登入"; },
@@ -494,10 +513,21 @@
       }
     }
     async function loadTasks() {
-      const [submissionSnapshot, reportSnapshot] = await Promise.all([getDocs(collection(db, "submissions")), getDocs(collection(db, "reports"))]);
-      allReports = reportSnapshot.docs.map(item => ({ id:item.id, ...item.data() }));
-      const tasks = new Map(submissionSnapshot.docs.map(item => [item.id, { id:item.id, ...item.data() }]));
-      allTasks = [...new Set(allReports.map(report => report.submissionId))].map(id => tasks.get(id) || { id, missing:true, displayName:"任務已不存在" }).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      const reportSnapshot = await getDocs(collection(db, "reports"));
+      const reports = reportSnapshot.docs.map(item => ({ id:item.id, ...item.data() }));
+      const ids = [...new Set(reports.map(report => report.submissionId))];
+      const tasks = [];
+      for (let start = 0; start < ids.length; start += 12) {
+        const group = ids.slice(start, start + 12);
+        const snapshots = await Promise.all(group.map(id => getDoc(doc(db, "submissions", id))));
+        for (const item of snapshots) {
+          if (!item.exists()) { tasks.push({ id:item.id, missing:true, displayName:"任務已不存在" }); continue; }
+          const { displayName, submittedDate, createdAt, taskType, taskInstruction, taskCode } = item.data();
+          tasks.push({ id:item.id, displayName, submittedDate, createdAt, taskType, taskInstruction, taskCode });
+        }
+      }
+      allReports = reports;
+      allTasks = tasks.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
       queueLoaded.tasks = true;
       renderTasks();
       updateWorkSummary();

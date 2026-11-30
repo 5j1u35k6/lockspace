@@ -303,10 +303,8 @@ html:not([lang="zh-Hant"]) #authPage > .auth-card { grid-row: 1; grid-column: 1;
   #profileForm .option-menu { width: min(300px, calc(100vw - 64px)); left: 0; right: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px; max-height: min(260px, 45dvh); }
   #profileForm .field-row > label:nth-child(even) .option-menu { left: auto; right: 0; }
   #profileForm .option-menu button { min-height: 44px; padding: 7px 8px; font-size: 14px; overflow-wrap: anywhere; }
-  #profileForm .prop-option, #profileForm .check-row { min-height: 44px; }
+  #profileForm .check-row { min-height: 44px; }
   #profileForm input[type=checkbox] { min-height: 0; padding: 0; }
-  #profileForm .prop-group { padding: 8px 10px; }
-  #profileForm .prop-options { gap: 2px 8px; }
   #profileForm .check-row { margin: 10px 0; line-height: 1.5; }
 }
 

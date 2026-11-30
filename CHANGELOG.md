@@ -1,3 +1,8 @@
+## 0.27.3 — 2026-11-30
+
+- Simplify member registration and profile editing. Remove private equipment selection and preference-based task generation.
+- Fix photo replacement and same-day submission feedback, admin report loading, account changes, and policy navigation.
+
 ## 0.27.2 — 2026-11-29
 
 - Keep home navigation responsive during session restoration and show the publisher when a profile opens.

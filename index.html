@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.27.2">
+  <meta name="application-version" content="0.27.3">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <script>
@@ -192,13 +192,6 @@
     .warning { background: #f4be630d; border: 1px solid #f4be6331; color: #ead7ae; }
     .check-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #d6d3dd; font-size: 14px; }
     .check-row input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--lime); }
-    .prop-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-    .prop-group { padding: 10px 11px; border: 1px solid #ffffff16; border-radius: 8px; background: #ffffff05; }
-    .prop-group h3 { margin: 0 0 5px; font-size: 13px; color: var(--lime); }
-    .prop-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; row-gap: 1px; }
-    .prop-option { display: flex; align-items: center; gap: 6px; min-height: 27px; margin: 0; color: #d6d3dd; font-size: 13px; font-weight: 550; }
-    .prop-option input { width: 17px; height: 17px; flex: none; margin: 0; accent-color: var(--lime); }
-    @media (max-width: 640px) { .prop-picker { grid-template-columns: 1fr; } }
     .field-help { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
     .custom-select { position: relative; display: block; width: 100%; min-width: 0; margin-top: 6px; }
     .select-trigger, .date-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 5px; background: #101017; color: var(--text); text-align: left; }
@@ -443,7 +436,7 @@
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v0.27.2</p>
+      <p class="version-stamp">Lockspace v0.27.3</p>
     </section>
   </main>
 
@@ -576,66 +569,12 @@
         </div>
       </div>
 
-      <div class="form-section">
-        <h2>我的道具庫 <span class="private-tag">私人</span></h2>
-        <p class="muted">此清單只供你本人與管理員存取，用來篩選「指定動作」任務；系統只會從你勾選的道具中隨機抽取 0～1 個。請只勾選你實際擁有、能安全自行穿戴與解除的道具。</p>
-        <div class="prop-picker">
-          <section class="prop-group"><h3>頸部／身份</h3><div class="prop-options">
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="collar"><span>項圈</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="leather-collar"><span>皮革項圈</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="metal-collar"><span>金屬項圈</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="dog-tag"><span>犬牌</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="collar-dog-tag"><span>項圈＋犬牌</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="collar-leash"><span>項圈＋牽繩</span></label>
-          </div></section>
-          <section class="prop-group"><h3>手部／束縛</h3><div class="prop-options">
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="handcuffs"><span>手銬</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="leather-cuffs"><span>皮革手銬</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="soft-restraints"><span>軟式束縛帶</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="ankle-cuffs"><span>腳銬</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="wrist-cuffs"><span>手腕束帶</span></label>
-          </div></section>
-          <section class="prop-group"><h3>胸部</h3><div class="prop-options">
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="nipple-clamps"><span>乳夾</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="chain-nipple-clamps"><span>鏈式乳夾</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="adjustable-nipple-clamps"><span>可調式乳夾</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="decorative-nipple-clips"><span>乳環／裝飾夾</span></label>
-          </div></section>
-          <section class="prop-group"><h3>插入式道具</h3><div class="prop-options">
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="small-plug"><span>小型肛塞</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="plug"><span>一般肛塞</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="tail-plug"><span>尾巴肛塞</span></label>
-          </div></section>
-          <section class="prop-group"><h3>感官</h3><div class="prop-options">
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="blindfold"><span>眼罩</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="earmuffs"><span>耳罩</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="mouth-accessory"><span>嘴部配件／口枷</span></label>
-          </div></section>
-          <section class="prop-group"><h3>BDSM 展示</h3><div class="prop-options">
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="paddle"><span>拍板</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="whip"><span>鞭子</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="cane"><span>藤條</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="crop"><span>教鞭</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="slapper"><span>拍打器</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="feather"><span>羽毛棒</span></label>
-          </div></section>
-          <section class="prop-group"><h3>角色</h3><div class="prop-options">
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="pup-hood"><span>Pup hood</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="pup-mask"><span>Pup mask</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="dog-ears"><span>犬耳</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="dog-tail"><span>外掛式犬尾</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="harness"><span>Harness</span></label>
-            <label class="prop-option"><input type="checkbox" name="taskProps" value="leather-harness"><span>Leather harness</span></label>
-          </div></section>
-        </div>
-      </div>
-
       <div class="callout warning">標示公開的資料會顯示給已登入會員。</div>
       <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span>我已年滿 18 歲，並確認會員帳號由我本人使用。</span></label>
-      <label class="check-row"><input type="checkbox" name="publicDataConsent" required><span>我已閱讀並同意<a href="privacy.html" target="_blank">隱私權政策</a>及<a href="terms.html" target="_blank">平台使用須知、條款與懲處規範</a>；我同意標示為「公開」的已填資料顯示給平台會員，私人道具庫不包含在公開範圍內。</span></label>
+      <label class="check-row"><input type="checkbox" name="publicDataConsent" required><span>我已閱讀並同意<a href="privacy.html" target="_blank">隱私權政策</a>及<a href="terms.html" target="_blank">平台使用須知、條款與懲處規範</a>；我同意標示為「公開」的已填資料顯示給平台會員。</span></label>
       <p id="profileError" class="error hidden" role="alert" tabindex="-1"></p>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.27.2</p>
+      <p class="version-stamp">Lockspace v0.27.3</p>
     </form>
   </main>
 
@@ -685,7 +624,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.2</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.3</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -697,6 +636,7 @@
           <p id="taskType" class="task-label">驗證任務碼</p>
           <h2 id="taskInstruction">載入今日任務中…</h2>
           <div id="taskCode" class="task-code hidden"></div>
+          <p id="taskSubmissionStatus" class="muted hidden" role="status">今天的驗證已送出。</p>
           <button id="retryDailyTask" class="button hidden" type="button">重新抽選</button>
         </section>
         <div class="callout warning"><strong>🔞 僅限年滿 18 歲且自願參與</strong><br>請只在私密、安全、無第三者可見的空間執行。任務可能包含裸露要求；若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。</div>
@@ -710,7 +650,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.2</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.27.3</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -793,7 +733,7 @@
 
     const LANGUAGE_KEY = "lockspace-language-v1";
     const TRANSLATIONS = {
-      en: {"語言":"Language","正在確認登入狀態…":"Checking sign-in status…","登入 Lockspace":"Sign in to Lockspace","私人任務與會員驗證空間。":"Private tasks and member verification.","僅限年滿 18 歲使用":"Adults 18+ only","帳號登入":"Sign in","註冊會員":"Register","帳號":"Username","密碼":"Password","登入並繼續":"Sign in and continue","基本資料":"Basic profile","貞操鎖資料":"Chastity device","鎖具識別":"Device","尺寸與合身":"Sizing and fit","配戴狀態":"Wear status","品牌":"Brand","型號":"Model","顏色":"Color","材質":"Material","鎖具類型":"Device type","籠體形式":"Cage style","環型":"Ring shape","固定方式":"Fixation","籠長":"Cage length","籠寬":"Cage width","環內徑":"Inner ring diameter","環籠間距":"Ring-to-cage gap","合身狀態":"Fit","包皮狀態（選填）":"Circumcision status (optional)","未配戴長度":"Uncaged length","未配戴周長":"Uncaged circumference","鎖定方式":"Lock type","配戴頻率":"Wear schedule","經驗程度":"Experience","持鑰狀態":"Keyholding","上鎖日期":"Lock date","預計開鎖日期":"Expected unlock date","公開備註（選填）":"Public note (optional)","請選擇":"Select","公開":"Public","私人":"Private","我的道具庫":"My equipment","儲存會員資料":"Save profile","個人概況":"Overview","鎖具與配戴":"Device and wear","這位會員尚未填寫公開資料。":"This member has not added public profile details."},
+      en: {"語言":"Language","正在確認登入狀態…":"Checking sign-in status…","登入 Lockspace":"Sign in to Lockspace","私人任務與會員驗證空間。":"Private tasks and member verification.","僅限年滿 18 歲使用":"Adults 18+ only","帳號登入":"Sign in","註冊會員":"Register","帳號":"Username","密碼":"Password","登入並繼續":"Sign in and continue","基本資料":"Basic profile","貞操鎖資料":"Chastity device","鎖具識別":"Device","尺寸與合身":"Sizing and fit","配戴狀態":"Wear status","品牌":"Brand","型號":"Model","顏色":"Color","材質":"Material","鎖具類型":"Device type","籠體形式":"Cage style","環型":"Ring shape","固定方式":"Fixation","籠長":"Cage length","籠寬":"Cage width","環內徑":"Inner ring diameter","環籠間距":"Ring-to-cage gap","合身狀態":"Fit","包皮狀態（選填）":"Circumcision status (optional)","未配戴長度":"Uncaged length","未配戴周長":"Uncaged circumference","鎖定方式":"Lock type","配戴頻率":"Wear schedule","經驗程度":"Experience","持鑰狀態":"Keyholding","上鎖日期":"Lock date","預計開鎖日期":"Expected unlock date","公開備註（選填）":"Public note (optional)","請選擇":"Select","公開":"Public","私人":"Private","儲存會員資料":"Save profile","個人概況":"Overview","鎖具與配戴":"Device and wear","這位會員尚未填寫公開資料。":"This member has not added public profile details."},
       "zh-Hans": {"語言":"语言","正在確認登入狀態…":"正在确认登录状态…","登入 Lockspace":"登录 Lockspace","僅限年滿 18 歲使用":"仅限年满 18 岁使用","帳號登入":"账号登录","註冊會員":"注册会员","基本資料":"基本资料","貞操鎖資料":"贞操锁资料","鎖具識別":"锁具识别","尺寸與合身":"尺寸与合身","配戴狀態":"佩戴状态","品牌":"品牌","型號":"型号","顏色":"颜色","材質":"材质","鎖具類型":"锁具类型","籠體形式":"笼体形式","環型":"环型","固定方式":"固定方式","籠長":"笼长","籠寬":"笼宽","環內徑":"环内径","環籠間距":"环笼间距","合身狀態":"合身状态","包皮狀態（選填）":"包皮状态（选填）","未配戴長度":"未佩戴长度","未配戴周長":"未佩戴周长","鎖定方式":"锁定方式","配戴頻率":"佩戴频率","經驗程度":"经验程度","持鑰狀態":"持钥状态","上鎖日期":"上锁日期","預計開鎖日期":"预计开锁日期","公開備註（選填）":"公开备注（选填）","請選擇":"请选择","公開":"公开","私人":"私人","個人概況":"个人概况","鎖具與配戴":"锁具与佩戴"},
       ja: {"語言":"言語","正在確認登入狀態…":"ログイン状態を確認中…","登入 Lockspace":"Lockspace にログイン","僅限年滿 18 歲使用":"18歳以上限定","帳號登入":"ログイン","註冊會員":"新規登録","基本資料":"基本情報","貞操鎖資料":"貞操デバイス","鎖具識別":"デバイス情報","尺寸與合身":"サイズとフィット","配戴狀態":"装着状況","品牌":"ブランド","型號":"モデル","顏色":"色","材質":"素材","鎖具類型":"タイプ","籠體形式":"ケージ形状","環型":"リング形状","固定方式":"固定方法","籠長":"ケージ長","籠寬":"ケージ幅","環內徑":"リング内径","環籠間距":"リング間隔","合身狀態":"フィット","未配戴長度":"未装着時の長さ","未配戴周長":"未装着時の周囲","鎖定方式":"ロック方式","配戴頻率":"装着頻度","經驗程度":"経験","持鑰狀態":"鍵の管理","上鎖日期":"施錠日","預計開鎖日期":"解除予定日","請選擇":"選択","公開":"公開","私人":"非公開","個人概況":"概要","鎖具與配戴":"デバイスと装着"},
       ko: {"語言":"언어","正在確認登入狀態…":"로그인 상태 확인 중…","登入 Lockspace":"Lockspace 로그인","僅限年滿 18 歲使用":"만 18세 이상만 이용 가능","帳號登入":"로그인","註冊會員":"회원가입","基本資料":"기본 정보","貞操鎖資料":"정조 장치","鎖具識別":"장치 정보","尺寸與合身":"치수 및 착용감","配戴狀態":"착용 상태","品牌":"브랜드","型號":"모델","顏色":"색상","材質":"소재","鎖具類型":"장치 유형","籠體形式":"케이지 형태","環型":"링 형태","固定方式":"고정 방식","籠長":"케이지 길이","籠寬":"케이지 너비","環內徑":"링 내경","環籠間距":"링 간격","合身狀態":"착용감","未配戴長度":"미착용 길이","未配戴周長":"미착용 둘레","鎖定方式":"잠금 방식","配戴頻率":"착용 빈도","經驗程度":"경험","持鑰狀態":"키 관리","上鎖日期":"잠금 날짜","預計開鎖日期":"예상 해제일","請選擇":"선택","公開":"공개","私人":"비공개","個人概況":"개요","鎖具與配戴":"장치 및 착용"},
@@ -826,15 +766,15 @@
       "不公開":"Not public","已割包皮":"Circumcised","未割包皮":"Uncircumcised","掛鎖":"Padlock","內嵌鎖":"Integrated lock","一次性編號鎖":"Numbered security seal",
       "偶爾配戴":"Occasional","白天配戴":"Daytime","夜間配戴":"Nighttime","長時間配戴":"Extended wear","初次嘗試":"First time","入門":"Beginner","有經驗":"Experienced","長期配戴":"Long-term wearer",
       "自主管理":"Self-managed","有固定持鑰者":"Regular keyholder","遠端持鑰":"Remote keyholder","共同管理":"Shared management","選擇上鎖日期":"Select lock date",
-      "選擇預計開鎖日期":"Select expected unlock date","無期限":"Indefinite","我的道具庫":"My equipment","私人":"Private",
-      "此清單只供你本人與管理員存取，用來篩選「指定動作」任務；系統只會從你勾選的道具中隨機抽取 0～1 個。請只勾選你實際擁有、能安全自行穿戴與解除的道具。":"Only you and administrators can access this list. It filters assigned-action tasks and may add at most one selected item. Select only equipment you own and can safely put on and remove.",
+      "選擇預計開鎖日期":"Select expected unlock date","無期限":"Indefinite","私人":"Private",
+
       "頸部／身份":"Neck / identity","項圈":"Collar","皮革項圈":"Leather collar","金屬項圈":"Metal collar","犬牌":"Dog tag","項圈＋犬牌":"Collar + dog tag","項圈＋牽繩":"Collar + leash",
       "手部／束縛":"Hands / restraints","手銬":"Handcuffs","皮革手銬":"Leather cuffs","軟式束縛帶":"Soft restraints","腳銬":"Ankle cuffs","手腕束帶":"Wrist cuffs",
       "胸部":"Chest","乳夾":"Nipple clamps","鏈式乳夾":"Chain nipple clamps","可調式乳夾":"Adjustable nipple clamps","乳環／裝飾夾":"Decorative nipple clips",
-      "插入式道具":"Insertable equipment","小型肛塞":"Small plug","一般肛塞":"Standard plug","尾巴肛塞":"Tail plug","感官":"Sensory","眼罩":"Blindfold","耳罩":"Earmuffs","嘴部配件／口枷":"Mouth accessory / gag",
+      "小型肛塞":"Small plug","一般肛塞":"Standard plug","尾巴肛塞":"Tail plug","感官":"Sensory","眼罩":"Blindfold","耳罩":"Earmuffs","嘴部配件／口枷":"Mouth accessory / gag",
       "BDSM 展示":"BDSM display","拍板":"Clapperboard","鞭子":"Whip","藤條":"Cane","教鞭":"Pointer","拍打器":"Paddle","羽毛棒":"Feather wand","角色":"Roleplay","犬耳":"Dog ears","外掛式犬尾":"Wearable dog tail",
       "標示公開的資料會顯示給已登入會員。":"Fields marked public are visible to signed-in members.","我已年滿 18 歲，並確認會員帳號由我本人使用。":"I am at least 18 and confirm this account is for my own use.",
-      "我已閱讀並同意":"I have read and agree to","及":"and","；我同意標示為「公開」的已填資料顯示給平台會員，私人道具庫不包含在公開範圍內。":"; I agree that completed fields marked Public may be shown to members. My private equipment list is excluded.",
+      "我已閱讀並同意":"I have read and agree to","及":"and","；我同意標示為「公開」的已填資料顯示給平台會員。":"; I agree that completed fields marked Public may be shown to members.",
       "完成註冊並進入任務":"Complete registration","已登入":"Signed in","後台管理":"Admin","通知":"Notifications","問題回饋":"Feedback","編輯公開檔案":"Edit public profile","登出":"Sign out",
       "上傳驗證任務":"Upload verification task","提供任務想法":"Suggest a task","大家的驗證紀錄":"Community verification records","包含你的提交，最新紀錄優先。":"Includes your submissions, newest first.",
       "僅限年滿 18 歲":"Adults 18+ only","平台使用須知與懲處規範":"Platform rules and penalties","驗證任務碼":"Verification code task","載入今日任務中…":"Loading today's task…",
@@ -864,6 +804,7 @@
     Object.assign(COMPLETE_EN, TASK_EN);
     Object.assign(TRANSLATIONS.en, COMPLETE_EN, {
       "我的帳號": "My account",
+      "抽選今日驗證": "Draw today’s verification task",
       "今天的 Lockspace": "Today on Lockspace",
       "今天的任務，從這裡開始": "Start with today's task",
       "先看看今日任務，或分享你的新點子。": "See today's task or share a new idea."
@@ -899,13 +840,13 @@
       "將今日隨機任務碼寫在紙條上，與鎖具外觀同框拍照。":"今日のランダムなタスクコードを紙に書き、装着中のデバイスと同じ画面に収めて撮影してください。"
     });
     const LOCALIZED_CORE = {
-      "zh-Hans":{"私人任務與會員驗證空間。":"私人任务与会员验证空间。","帳號":"账号","密碼":"密码","確認密碼":"确认密码","登入並繼續":"登录并继续","下一步：填寫個人資料":"下一步：填写个人资料","完成會員註冊資料":"完成会员注册资料","建立你的會員檔案。":"建立你的会员档案。","公開顯示名稱":"公开显示名称","生日":"生日","生日查驗":"生日查验","證件生日照片":"证件生日照片","上傳驗證任務":"上传验证任务","提供任務想法":"提供任务想法","大家的驗證紀錄":"大家的验证记录","會員資料":"会员资料","版本更新":"版本更新","儲存會員資料":"保存会员资料","提交照片":"提交照片","送出驗證紀錄":"提交验证记录","我的道具庫":"我的道具库","尺寸與合身":"尺寸与合身","配戴狀態":"佩戴状态","通知與版本更新":"通知与版本更新"},
-      ja:{"私人任務與會員驗證空間。":"非公開タスクと会員認証のスペース。","帳號":"ユーザー名","密碼":"パスワード","確認密碼":"パスワード確認","登入並繼續":"ログインして続行","下一步：填寫個人資料":"次へ：プロフィール入力","完成會員註冊資料":"会員プロフィールを完成","建立你的會員檔案。":"会員プロフィールを作成します。","公開顯示名稱":"公開表示名","生日":"生年月日","生日查驗":"年齢確認","證件生日照片":"生年月日の証明","上傳驗證任務":"認証タスクをアップロード","提供任務想法":"タスクを提案","大家的驗證紀錄":"みんなの認証記録","會員資料":"会員プロフィール","版本更新":"更新履歴","儲存會員資料":"プロフィールを保存","提交照片":"写真を送信","送出驗證紀錄":"認証記録を送信","我的道具庫":"所有アイテム","通知與版本更新":"通知と更新","上鎖日期":"施錠日","預計開鎖日期":"解除予定日","提交照片":"写真を提出"},
-      ko:{"私人任務與會員驗證空間。":"비공개 과제와 회원 인증 공간입니다.","帳號":"사용자 이름","密碼":"비밀번호","確認密碼":"비밀번호 확인","登入並繼續":"로그인하고 계속","下一步：填寫個人資料":"다음: 프로필 작성","完成會員註冊資料":"회원 프로필 완성","建立你的會員檔案。":"회원 프로필을 만드세요.","公開顯示名稱":"공개 표시 이름","生日":"생년월일","生日查驗":"나이 확인","證件生日照片":"생년월일 증명","上傳驗證任務":"인증 과제 업로드","提供任務想法":"과제 제안","大家的驗證紀錄":"회원 인증 기록","會員資料":"회원 프로필","版本更新":"업데이트","儲存會員資料":"프로필 저장","提交照片":"사진 제출","送出驗證紀錄":"인증 기록 제출","我的道具庫":"내 장비","通知與版本更新":"알림 및 업데이트"},
-      th:{"正在確認登入狀態…":"กำลังตรวจสอบสถานะการเข้าสู่ระบบ…","私人任務與會員驗證空間。":"พื้นที่งานส่วนตัวและการยืนยันสมาชิก","帳號登入":"เข้าสู่ระบบ","註冊會員":"สมัครสมาชิก","帳號":"ชื่อผู้ใช้","密碼":"รหัสผ่าน","確認密碼":"ยืนยันรหัสผ่าน","登入並繼續":"เข้าสู่ระบบและดำเนินการต่อ","下一步：填寫個人資料":"ถัดไป: กรอกโปรไฟล์","完成會員註冊資料":"กรอกข้อมูลสมาชิกให้ครบ","建立你的會員檔案。":"สร้างโปรไฟล์สมาชิกของคุณ","公開顯示名稱":"ชื่อที่แสดงสาธารณะ","生日":"วันเกิด","生日查驗":"ยืนยันอายุ","證件生日照片":"หลักฐานวันเกิด","上傳驗證任務":"อัปโหลดงานยืนยัน","提供任務想法":"เสนอไอเดียงาน","大家的驗證紀錄":"บันทึกการยืนยันของสมาชิก","會員資料":"โปรไฟล์สมาชิก","版本更新":"บันทึกการอัปเดต","儲存會員資料":"บันทึกโปรไฟล์","提交照片":"ส่งรูปภาพ","送出驗證紀錄":"ส่งบันทึกการยืนยัน","我的道具庫":"อุปกรณ์ของฉัน","通知與版本更新":"การแจ้งเตือนและอัปเดต","尺寸與合身":"ขนาดและความพอดี","配戴狀態":"สถานะการสวมใส่"},
-      vi:{"正在確認登入狀態…":"Đang kiểm tra trạng thái đăng nhập…","私人任務與會員驗證空間。":"Không gian nhiệm vụ riêng tư và xác minh thành viên.","帳號登入":"Đăng nhập","註冊會員":"Đăng ký","帳號":"Tên người dùng","密碼":"Mật khẩu","確認密碼":"Xác nhận mật khẩu","登入並繼續":"Đăng nhập và tiếp tục","下一步：填寫個人資料":"Tiếp theo: hoàn tất hồ sơ","完成會員註冊資料":"Hoàn tất hồ sơ thành viên","建立你的會員檔案。":"Tạo hồ sơ thành viên của bạn.","公開顯示名稱":"Tên hiển thị công khai","生日":"Ngày sinh","生日查驗":"Xác minh tuổi","證件生日照片":"Bằng chứng ngày sinh","上傳驗證任務":"Tải lên nhiệm vụ xác minh","提供任務想法":"Đề xuất nhiệm vụ","大家的驗證紀錄":"Hồ sơ xác minh cộng đồng","會員資料":"Hồ sơ thành viên","版本更新":"Bản cập nhật","儲存會員資料":"Lưu hồ sơ","提交照片":"Gửi ảnh","送出驗證紀錄":"Gửi hồ sơ xác minh","我的道具庫":"Thiết bị của tôi","通知與版本更新":"Thông báo và cập nhật"},
-      id:{"正在確認登入狀態…":"Memeriksa status masuk…","私人任務與會員驗證空間。":"Ruang tugas pribadi dan verifikasi anggota.","帳號登入":"Masuk","註冊會員":"Daftar","帳號":"Nama pengguna","密碼":"Kata sandi","確認密碼":"Konfirmasi kata sandi","登入並繼續":"Masuk dan lanjutkan","下一步：填寫個人資料":"Berikutnya: lengkapi profil","完成會員註冊資料":"Lengkapi profil anggota","建立你的會員檔案。":"Buat profil anggota Anda.","公開顯示名稱":"Nama tampilan publik","生日":"Tanggal lahir","生日查驗":"Verifikasi usia","證件生日照片":"Bukti tanggal lahir","上傳驗證任務":"Unggah tugas verifikasi","提供任務想法":"Sarankan tugas","大家的驗證紀錄":"Catatan verifikasi komunitas","會員資料":"Profil anggota","版本更新":"Pembaruan","儲存會員資料":"Simpan profil","提交照片":"Kirim foto","送出驗證紀錄":"Kirim catatan verifikasi","我的道具庫":"Peralatan saya","通知與版本更新":"Notifikasi dan pembaruan"},
-      eo:{"私人任務與會員驗證空間。":"Privata spaco por taskoj kaj membra konfirmo.","帳號":"Uzantnomo","密碼":"Pasvorto","確認密碼":"Konfirmu pasvorton","登入並繼續":"Ensalutu kaj daŭrigu","下一步：填寫個人資料":"Sekva: kompletigu profilon","完成會員註冊資料":"Kompletigu membran profilon","建立你的會員檔案。":"Kreu vian membran profilon.","公開顯示名稱":"Publika montronomo","生日":"Naskiĝdato","生日查驗":"Aĝkonfirmo","證件生日照片":"Pruvo de naskiĝdato","上傳驗證任務":"Alŝutu konfirman taskon","提供任務想法":"Proponu taskon","大家的驗證紀錄":"Komunumaj konfirmoj","會員資料":"Membra profilo","版本更新":"Eldonaj notoj","儲存會員資料":"Konservu profilon","提交照片":"Sendu foton","送出驗證紀錄":"Sendu konfirman registron","我的道具庫":"Mia ekipaĵo","通知與版本更新":"Sciigoj kaj ĝisdatigoj"}
+      "zh-Hans":{"私人任務與會員驗證空間。":"私人任务与会员验证空间。","帳號":"账号","密碼":"密码","確認密碼":"确认密码","登入並繼續":"登录并继续","下一步：填寫個人資料":"下一步：填写个人资料","完成會員註冊資料":"完成会员注册资料","建立你的會員檔案。":"建立你的会员档案。","公開顯示名稱":"公开显示名称","生日":"生日","生日查驗":"生日查验","證件生日照片":"证件生日照片","上傳驗證任務":"上传验证任务","提供任務想法":"提供任务想法","大家的驗證紀錄":"大家的验证记录","會員資料":"会员资料","版本更新":"版本更新","儲存會員資料":"保存会员资料","提交照片":"提交照片","送出驗證紀錄":"提交验证记录","尺寸與合身":"尺寸与合身","配戴狀態":"佩戴状态","通知與版本更新":"通知与版本更新"},
+      ja:{"私人任務與會員驗證空間。":"非公開タスクと会員認証のスペース。","帳號":"ユーザー名","密碼":"パスワード","確認密碼":"パスワード確認","登入並繼續":"ログインして続行","下一步：填寫個人資料":"次へ：プロフィール入力","完成會員註冊資料":"会員プロフィールを完成","建立你的會員檔案。":"会員プロフィールを作成します。","公開顯示名稱":"公開表示名","生日":"生年月日","生日查驗":"年齢確認","證件生日照片":"生年月日の証明","上傳驗證任務":"認証タスクをアップロード","提供任務想法":"タスクを提案","大家的驗證紀錄":"みんなの認証記録","會員資料":"会員プロフィール","版本更新":"更新履歴","儲存會員資料":"プロフィールを保存","提交照片":"写真を送信","送出驗證紀錄":"認証記録を送信","通知與版本更新":"通知と更新","上鎖日期":"施錠日","預計開鎖日期":"解除予定日","提交照片":"写真を提出"},
+      ko:{"私人任務與會員驗證空間。":"비공개 과제와 회원 인증 공간입니다.","帳號":"사용자 이름","密碼":"비밀번호","確認密碼":"비밀번호 확인","登入並繼續":"로그인하고 계속","下一步：填寫個人資料":"다음: 프로필 작성","完成會員註冊資料":"회원 프로필 완성","建立你的會員檔案。":"회원 프로필을 만드세요.","公開顯示名稱":"공개 표시 이름","生日":"생년월일","生日查驗":"나이 확인","證件生日照片":"생년월일 증명","上傳驗證任務":"인증 과제 업로드","提供任務想法":"과제 제안","大家的驗證紀錄":"회원 인증 기록","會員資料":"회원 프로필","版本更新":"업데이트","儲存會員資料":"프로필 저장","提交照片":"사진 제출","送出驗證紀錄":"인증 기록 제출","通知與版本更新":"알림 및 업데이트"},
+      th:{"正在確認登入狀態…":"กำลังตรวจสอบสถานะการเข้าสู่ระบบ…","私人任務與會員驗證空間。":"พื้นที่งานส่วนตัวและการยืนยันสมาชิก","帳號登入":"เข้าสู่ระบบ","註冊會員":"สมัครสมาชิก","帳號":"ชื่อผู้ใช้","密碼":"รหัสผ่าน","確認密碼":"ยืนยันรหัสผ่าน","登入並繼續":"เข้าสู่ระบบและดำเนินการต่อ","下一步：填寫個人資料":"ถัดไป: กรอกโปรไฟล์","完成會員註冊資料":"กรอกข้อมูลสมาชิกให้ครบ","建立你的會員檔案。":"สร้างโปรไฟล์สมาชิกของคุณ","公開顯示名稱":"ชื่อที่แสดงสาธารณะ","生日":"วันเกิด","生日查驗":"ยืนยันอายุ","證件生日照片":"หลักฐานวันเกิด","上傳驗證任務":"อัปโหลดงานยืนยัน","提供任務想法":"เสนอไอเดียงาน","大家的驗證紀錄":"บันทึกการยืนยันของสมาชิก","會員資料":"โปรไฟล์สมาชิก","版本更新":"บันทึกการอัปเดต","儲存會員資料":"บันทึกโปรไฟล์","提交照片":"ส่งรูปภาพ","送出驗證紀錄":"ส่งบันทึกการยืนยัน","通知與版本更新":"การแจ้งเตือนและอัปเดต","尺寸與合身":"ขนาดและความพอดี","配戴狀態":"สถานะการสวมใส่"},
+      vi:{"正在確認登入狀態…":"Đang kiểm tra trạng thái đăng nhập…","私人任務與會員驗證空間。":"Không gian nhiệm vụ riêng tư và xác minh thành viên.","帳號登入":"Đăng nhập","註冊會員":"Đăng ký","帳號":"Tên người dùng","密碼":"Mật khẩu","確認密碼":"Xác nhận mật khẩu","登入並繼續":"Đăng nhập và tiếp tục","下一步：填寫個人資料":"Tiếp theo: hoàn tất hồ sơ","完成會員註冊資料":"Hoàn tất hồ sơ thành viên","建立你的會員檔案。":"Tạo hồ sơ thành viên của bạn.","公開顯示名稱":"Tên hiển thị công khai","生日":"Ngày sinh","生日查驗":"Xác minh tuổi","證件生日照片":"Bằng chứng ngày sinh","上傳驗證任務":"Tải lên nhiệm vụ xác minh","提供任務想法":"Đề xuất nhiệm vụ","大家的驗證紀錄":"Hồ sơ xác minh cộng đồng","會員資料":"Hồ sơ thành viên","版本更新":"Bản cập nhật","儲存會員資料":"Lưu hồ sơ","提交照片":"Gửi ảnh","送出驗證紀錄":"Gửi hồ sơ xác minh","通知與版本更新":"Thông báo và cập nhật"},
+      id:{"正在確認登入狀態…":"Memeriksa status masuk…","私人任務與會員驗證空間。":"Ruang tugas pribadi dan verifikasi anggota.","帳號登入":"Masuk","註冊會員":"Daftar","帳號":"Nama pengguna","密碼":"Kata sandi","確認密碼":"Konfirmasi kata sandi","登入並繼續":"Masuk dan lanjutkan","下一步：填寫個人資料":"Berikutnya: lengkapi profil","完成會員註冊資料":"Lengkapi profil anggota","建立你的會員檔案。":"Buat profil anggota Anda.","公開顯示名稱":"Nama tampilan publik","生日":"Tanggal lahir","生日查驗":"Verifikasi usia","證件生日照片":"Bukti tanggal lahir","上傳驗證任務":"Unggah tugas verifikasi","提供任務想法":"Sarankan tugas","大家的驗證紀錄":"Catatan verifikasi komunitas","會員資料":"Profil anggota","版本更新":"Pembaruan","儲存會員資料":"Simpan profil","提交照片":"Kirim foto","送出驗證紀錄":"Kirim catatan verifikasi","通知與版本更新":"Notifikasi dan pembaruan"},
+      eo:{"私人任務與會員驗證空間。":"Privata spaco por taskoj kaj membra konfirmo.","帳號":"Uzantnomo","密碼":"Pasvorto","確認密碼":"Konfirmu pasvorton","登入並繼續":"Ensalutu kaj daŭrigu","下一步：填寫個人資料":"Sekva: kompletigu profilon","完成會員註冊資料":"Kompletigu membran profilon","建立你的會員檔案。":"Kreu vian membran profilon.","公開顯示名稱":"Publika montronomo","生日":"Naskiĝdato","生日查驗":"Aĝkonfirmo","證件生日照片":"Pruvo de naskiĝdato","上傳驗證任務":"Alŝutu konfirman taskon","提供任務想法":"Proponu taskon","大家的驗證紀錄":"Komunumaj konfirmoj","會員資料":"Membra profilo","版本更新":"Eldonaj notoj","儲存會員資料":"Konservu profilon","提交照片":"Sendu foton","送出驗證紀錄":"Sendu konfirman registron","通知與版本更新":"Sciigoj kaj ĝisdatigoj"}
     };
     Object.entries(LOCALIZED_CORE).forEach(([language, values]) => Object.assign(TRANSLATIONS[language], values));
     const EXTRA_LOCALIZED = {
@@ -1028,8 +969,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.27.2";
+    const APP_VERSION = "0.27.3";
     const RELEASE_NOTES = [
+      { version:"0.27.3", date:"2026-11-30", changes:["簡化註冊與會員資料編輯，改善照片選取與當日完成狀態。"] },
       { version: "0.27.2", date: "2026-11-29", changes: ["重新整理後可直接操作首頁，點開頭像會先看到會員名稱。"] },
       { version: "0.27.1", date: "2026-11-29", changes: ["重新開啟驗證紀錄時先呈現上次結果摘要，再於背景更新最新驗證資料。", "檢舉可選擇原因並補充說明，協助管理員更清楚了解狀況。"] },
       { version: "0.25.2", date: "2026-11-27", changes: ["註冊與會員資料的選項統一使用平台內建選單。"] },
@@ -1055,13 +997,13 @@
       { version: "0.14.1", date: "2026-09-25", changes: ["修正 iOS Safari 與 Edge 的自訂下拉選單寬度、文字排列及無法點選問題。"] },
       { version: "0.14.0", date: "2026-09-25", changes: ["恢復每個瀏覽器工作階段首次進站的限制級內容警語。", "擴充隱私權政策、平台使用須知、社群規範與分級懲處制度。"] },
       { version: "0.13.1", date: "2026-09-25", changes: ["驗證紀錄重新顯示任務類型、任務碼與任務說明，並相容缺少新版任務欄位的舊投稿。"] },
-      { version: "0.13.0", date: "2026-09-24", changes: ["重新編排註冊與會員資料表單，相關欄位改為同列呈現。", "未配戴時身體尺寸移至貞操鎖資料下方，私人道具庫改為更緊湊的雙欄版面。"] },
+      { version: "0.13.0", date: "2026-09-24", changes: ["重新編排註冊與會員資料表單，相關欄位改為同列呈現。", "未配戴時身體尺寸移至貞操鎖資料下方。"] },
       { version: "0.12.2", date: "2026-09-24", changes: ["修正日期選擇器初始化順序造成整個登入程式停止執行的問題。"] },
-      { version: "0.12.1", date: "2026-09-24", changes: ["修正登入後可能持續停在「正在確認登入狀態」的問題。", "私人道具偏好與首頁附屬資料讀取失敗或逾時時，仍可正常進入會員首頁。"] },
-      { version: "0.12.0", date: "2026-09-24", changes: ["指定動作改為程序式組合生成，只產生可由單張照片確認的姿勢、穿著與可選道具條件。", "會員資料新增私人「我的道具庫」，指定動作只會從本人勾選的道具中抽取。", "貞操鎖資料新增上鎖日期與預計開鎖日期；預計開鎖日期可設為無期限。"] },
+      { version: "0.12.1", date: "2026-09-24", changes: ["修正登入後可能持續停在「正在確認登入狀態」的問題。", "首頁附屬資料讀取失敗或逾時時，仍可正常進入會員首頁。"] },
+      { version: "0.12.0", date: "2026-09-24", changes: ["指定動作改為程序式組合生成，只產生可由單張照片確認的姿勢與穿著條件。",  "貞操鎖資料新增上鎖日期與預計開鎖日期；預計開鎖日期可設為無期限。"] },
       { version: "0.11.0", date: "2026-09-24", changes: ["依 93 則人工審核註解重整指定動作：替換 91 條無挑戰、重複、難以達成或分類不吻合的任務，並保留 180 條總數。", "所有指定動作現在都明確標示服裝要求：下半身裸露、上半身裸露（下身仍需讓鎖具可見）或全裸。", "驗證任務頁新增 18+、自願參與、私密安全空間與可隨時停止的警語。", "服從感任務改以計時、順序、姿勢轉換與明確流程增加差異與挑戰。"] },
       { version: "0.10.1", date: "2026-09-24", changes: ["瀏覽器分頁標題現在會依所在頁面顯示，例如「lockspace. 會員首頁」、「lockspace. 驗證任務」與「lockspace. 問題回饋」。", "同步整理管理後台、隱私權政策與使用條款等頁面的分頁名稱。"] },
-      { version: "0.10.0", date: "2026-09-24", changes: ["將內建指定動作素材池擴充至 180 條，涵蓋站姿、跪姿、地面姿勢、鏡子、道具、羞恥感與服從感七種類型。", "每條指定動作改為更清楚的姿勢與拍攝說明，並以私人空間、鎖具外觀清楚可辨識為主要原則。", "排除公共暴露、危險束縛與影響呼吸等高風險任務。"] },
+      { version: "0.10.0", date: "2026-09-24", changes: ["將內建指定動作素材池擴充至 180 條，涵蓋站姿、跪姿、地面姿勢、鏡子等不同類型。", "每條指定動作改為更清楚的姿勢與拍攝說明，並以私人空間、鎖具外觀清楚可辨識為主要原則。", "排除公共暴露、危險束縛與影響呼吸等高風險任務。"] },
       { version: "0.9.1", date: "2026-09-24", changes: ["修正每日任務首次載入權限，避免新的一天無法建立任務。", "每日任務明確改為「驗證任務碼、指定動作、使用者提供」三種類型擇一；指定動作不再混入任務碼紙條要求。", "將「提供任務想法」移到登入後首頁，並擴充指定動作素材。", "修正已建立的舊指定動作仍顯示任務碼紙條文字。"] },
       { version: "0.9.0", date: "2026-09-24", changes: ["每日任務改為每位會員獨立抽選驗證任務碼、指定動作或使用者提供任務。", "新增大量指定動作素材，以及會員任務提案與後台審核。", "個人資料欄位「陰莖周長」更名為「陰莖粗度」。"] },
       { version: "0.8.0", date: "2026-09-24", changes: ["新增登入後功能列通知中心與未讀提示。", "新增版本更新紀錄及版本編號規則說明。", "問題回饋頁的回首頁移至左上角。"] },
@@ -1090,7 +1032,7 @@
     const state = {
       member: null,
       pendingCredentials: null,
-      registrationSaving: false,
+      registrationSaving: null,
       registrationDraftUid: null,
       authNotice: "",
       previewUrl: "",
@@ -1178,43 +1120,6 @@
       { id: "C07", text: "只圍浴巾或毛巾", exposure: 1 }
     ];
 
-    // 道具只會從會員已登記擁有的 taskProps 中抽取；未登記時就產生無道具任務。
-    const ACTION_PROPS = [
-      { id: "collar", text: "項圈", mode: "wear" },
-      { id: "leather-collar", text: "皮革項圈", mode: "wear" },
-      { id: "metal-collar", text: "金屬項圈", mode: "wear" },
-      { id: "dog-tag", text: "犬牌", mode: "wear", orientations: ["O01","O03","O04","O05","O06"] },
-      { id: "collar-dog-tag", text: "項圈與犬牌", mode: "wear", orientations: ["O01","O03","O04","O05","O06"] },
-      { id: "collar-leash", text: "項圈與牽繩", mode: "wear" },
-      { id: "handcuffs", text: "手銬", mode: "wear", forbiddenHands: ["H05","H13","H17"] },
-      { id: "leather-cuffs", text: "皮革手銬", mode: "wear", forbiddenHands: ["H05","H13","H17"] },
-      { id: "soft-restraints", text: "軟式束縛帶", mode: "wear", forbiddenHands: ["H05","H13","H17"] },
-      { id: "ankle-cuffs", text: "腳銬", mode: "wear" },
-      { id: "wrist-cuffs", text: "手腕束帶", mode: "wear", forbiddenHands: ["H05","H13","H17"] },
-      { id: "nipple-clamps", text: "乳夾", mode: "wear", orientations: ["O01","O03","O04","O05","O06"] },
-      { id: "chain-nipple-clamps", text: "鏈式乳夾", mode: "wear", orientations: ["O01","O03","O04","O05","O06"] },
-      { id: "adjustable-nipple-clamps", text: "可調式乳夾", mode: "wear", orientations: ["O01","O03","O04","O05","O06"] },
-      { id: "decorative-nipple-clips", text: "乳環或裝飾夾", mode: "wear", orientations: ["O01","O03","O04","O05","O06"] },
-      { id: "small-plug", text: "小型肛塞", mode: "wear", clothing: ["C01","C02","C03","C06"], orientations: ["O02","O03","O04","O05","O07"] },
-      { id: "plug", text: "肛塞", mode: "wear", clothing: ["C01","C02","C03","C06"], orientations: ["O02","O03","O04","O05","O07"] },
-      { id: "tail-plug", text: "尾巴肛塞", mode: "wear", clothing: ["C01","C02","C03","C06"], orientations: ["O02","O03","O04","O05","O07"] },
-      { id: "blindfold", text: "眼罩", mode: "wear", blocksEyes: true },
-      { id: "earmuffs", text: "耳罩", mode: "wear" },
-      { id: "mouth-accessory", text: "嘴部配件", mode: "wear" },
-      { id: "paddle", text: "拍板", mode: "show" },
-      { id: "whip", text: "鞭子", mode: "show" },
-      { id: "cane", text: "藤條", mode: "show" },
-      { id: "crop", text: "教鞭", mode: "show" },
-      { id: "slapper", text: "拍打器", mode: "show" },
-      { id: "feather", text: "羽毛棒", mode: "show" },
-      { id: "pup-hood", text: "Pup hood", mode: "wear", blocksEyes: true },
-      { id: "pup-mask", text: "Pup mask", mode: "wear", blocksEyes: true },
-      { id: "dog-ears", text: "犬耳", mode: "wear" },
-      { id: "dog-tail", text: "外掛式犬尾", mode: "wear", orientations: ["O02","O03","O04","O05","O07"] },
-      { id: "harness", text: "Harness", mode: "wear" },
-      { id: "leather-harness", text: "Leather harness", mode: "wear" }
-    ];
-
     const ACTION_POSTURE_HANDS = {
       P01:["H01","H02","H03","H04","H05","H06","H07","H08","H09","H10","H11","H13"],
       P02:["H01","H02","H03","H04","H05","H06","H07","H08","H09","H10","H11","H13"],
@@ -1263,38 +1168,21 @@
 
     function generateActionTask() {
       for (let attempt = 0; attempt < 60; attempt += 1) {
-        const ownedPropIds = Array.isArray(state.member?.taskProps) ? state.member.taskProps : [];
-        const ownedProps = ACTION_PROPS.filter(prop => ownedPropIds.includes(prop.id));
-        const useProp = ownedProps.length > 0 && securePick([true, true, true, false, false]);
-        const prop = useProp ? securePick(ownedProps) : null;
-
-        let clothingPool = ACTION_CLOTHING;
-        if (prop?.clothing) clothingPool = clothingPool.filter(item => prop.clothing.includes(item.id));
-        const clothing = securePick(clothingPool);
+        const clothing = securePick(ACTION_CLOTHING);
         const posture = securePick(ACTION_POSTURES);
         if (!clothing || !posture) continue;
 
-        let handPool = ACTION_HANDS.filter(item => ACTION_POSTURE_HANDS[posture.id]?.includes(item.id));
-        if (prop?.forbiddenHands) handPool = handPool.filter(item => !prop.forbiddenHands.includes(item.id));
+        const handPool = ACTION_HANDS.filter(item => ACTION_POSTURE_HANDS[posture.id]?.includes(item.id));
         const hands = securePick(handPool);
         if (!hands) continue;
 
-        let orientationPool = ACTION_ORIENTATIONS.filter(item => ACTION_POSTURE_ORIENTATIONS[posture.id]?.includes(item.id));
-        if (prop?.orientations) orientationPool = orientationPool.filter(item => prop.orientations.includes(item.id));
+        const orientationPool = ACTION_ORIENTATIONS.filter(item => ACTION_POSTURE_ORIENTATIONS[posture.id]?.includes(item.id));
         const orientation = securePick(orientationPool);
         if (!orientation) continue;
 
-        let gaze = null;
-        if (!prop?.blocksEyes && !["O02","O07","O08"].includes(orientation.id)) {
-          gaze = securePick([...ACTION_GAZES, null]);
-        } else if (!prop?.blocksEyes && ["O02","O07","O08"].includes(orientation.id)) {
-          gaze = securePick([ACTION_GAZES[1], ACTION_GAZES[2], null]);
-        }
-
+        const gaze = securePick(["O02","O07","O08"].includes(orientation.id) ? [ACTION_GAZES[1], ACTION_GAZES[2], null] : [...ACTION_GAZES, null]);
         const parts = [clothing.text, posture.text, orientation.text, hands.text];
         if (gaze) parts.push(gaze.text);
-        if (prop?.mode === "wear") parts.push(`佩戴${prop.text}`);
-        if (prop?.mode === "show") parts.push(`讓${prop.text}清楚入鏡`);
 
         return {
           type: "指定動作",
@@ -1436,8 +1324,6 @@
       hideError("profileError");
       const profileFormData = new FormData(profileForm);
       const profile = Object.fromEntries(profileFormData.entries());
-      const taskProps = profileFormData.getAll("taskProps").map(value => String(value));
-      delete profile.taskProps;
       if (!profile.birthDate || new Date(`${profile.birthDate}T00:00:00`) > adultCutoff) {
         alert("註冊者必須年滿 18 歲。");
         return;
@@ -1457,7 +1343,9 @@
       }
       const submitButton = profileForm.querySelector('button[type="submit"]');
       submitButton.disabled = true;
-      state.registrationSaving = true;
+      const attempt = { uid:auth.currentUser?.uid, email:state.pendingCredentials && accountEmail(state.pendingCredentials.account) };
+      state.registrationSaving = attempt;
+      const stillEditing = () => state.registrationSaving === attempt && (!attempt.uid || auth.currentUser?.uid === attempt.uid);
       profileForm.setAttribute("aria-busy", "true");
       const pendingCredentials = state.pendingCredentials;
       const account = pendingCredentials?.account || state.member?.account || auth.currentUser?.email?.split("@")[0];
@@ -1475,10 +1363,13 @@
             throw new Error("invalid-proof");
           }
         }
+        if (!stillEditing()) return;
         let user = auth.currentUser;
         if (pendingCredentials) {
           const credential = await createUserWithEmailAndPassword(auth, accountEmail(pendingCredentials.account), pendingCredentials.password);
           user = credential.user;
+          attempt.uid = user.uid;
+          if (!stillEditing()) return;
           // A later Firestore failure must resume this account, not create it again.
           state.pendingCredentials = null;
         }
@@ -1487,6 +1378,7 @@
         let proofReady = Boolean(state.member?.verification?.proofReady);
         if (proofFile) {
           await setDoc(doc(db, "birthProofs", user.uid), { dataUrl: proofDataUrl, updatedAt: serverTimestamp() });
+          if (!stillEditing()) return;
           proofReady = true;
         }
         delete profile.birthProof;
@@ -1494,24 +1386,21 @@
         await setDoc(doc(db, "members", user.uid), {
           username: account,
           profile,
-          verification: proofFile ? { status: "pending", proofReady, submittedAt: new Date().toISOString() } : state.member?.verification,
+          ...(proofFile && { verification: { status: "pending", proofReady, submittedAt: new Date().toISOString() } }),
           updatedAt: serverTimestamp()
         }, { merge: true });
-        try {
-          await setDoc(doc(db, "memberPreferences", user.uid), {
-            taskProps,
-            updatedAt: serverTimestamp()
-          }, { merge: true });
-        } catch (error) {
-          console.warn("Member preferences could not be saved.", error);
-        }
-        state.member = { uid: user.uid, account, profile, taskProps, verification: proofFile ? { status: "pending", proofReady } : state.member?.verification };
+        if (!stillEditing()) return;
+        state.member = { uid:user.uid, account, profile,
+          verification:proofFile ? { status:"pending", proofReady } : state.member?.verification };
+        quickSignupForm.reset();
+        profileForm.reset();
         state.pendingCredentials = null;
         state.registrationDraftUid = null;
         renderDashboard();
         if (completingRegistration) onboarding.start(user.uid);
       } catch (error) {
-        const message = error?.code === "auth/email-already-in-use" ? "這個帳號已註冊。" : error?.message === "invalid-proof" ? "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。" : "註冊失敗，請稍後再試。";
+        if (!stillEditing()) return;
+        const message = error?.code === "auth/email-already-in-use" ? "這個帳號已註冊。" : error?.message === "invalid-proof" ? "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。" : completingRegistration ? "註冊尚未完成，請再試一次。" : "會員資料尚未完整儲存，請再試一次。";
         if (error?.code === "auth/email-already-in-use") {
           // No new account was created; let the visitor correct account details.
           showOnly(authPage);
@@ -1524,9 +1413,11 @@
           document.getElementById("profileError").focus();
         }
       } finally {
-        state.registrationSaving = false;
-        profileForm.removeAttribute("aria-busy");
-        submitButton.disabled = false;
+        if (state.registrationSaving === attempt) state.registrationSaving = null;
+        if (!state.registrationSaving) {
+          profileForm.removeAttribute("aria-busy");
+          submitButton.disabled = false;
+        }
       }
     });
 
@@ -1622,6 +1513,14 @@
       if (!viewer || viewer !== auth.currentUser?.uid) return;
       const revision = ++taskViewRevision;
       const upload = document.getElementById("upload");
+      const date = taipeiDate();
+      const submissionId = viewer + "_" + date;
+      if (photoTaskId !== submissionId) {
+        clearPhotoDraft();
+        document.getElementById("upload").reset();
+        photoTaskId = submissionId;
+      }
+      document.getElementById("taskSubmissionStatus").classList.add("hidden");
       retryDailyTask.classList.add("hidden");
       upload.classList.add("hidden");
       document.getElementById("taskCode").classList.add("hidden");
@@ -1629,11 +1528,14 @@
       document.getElementById("taskInstruction").textContent = "正在抽選今日驗證…";
       showOnly(taskPage);
       try {
-        const task = await withTimeout(loadOrCreateDailyTask(), 12000, "task-load-timeout");
+        const submitted = state.posts.some(post => post.id === submissionId)
+          ? true : getDoc(doc(db, "submissions", submissionId)).then(snapshot => snapshot.exists());
+        const [task, alreadySubmitted] = await withTimeout(Promise.all([loadOrCreateDailyTask(), submitted]), 12000, "task-load-timeout");
         if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
         state.dailyTask = task;
         renderDailyTask();
-        upload.classList.remove("hidden");
+        upload.classList.toggle("hidden", alreadySubmitted);
+        document.getElementById("taskSubmissionStatus").classList.toggle("hidden", !alreadySubmitted);
       } catch {
         if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
         document.getElementById("taskInstruction").textContent = "暫時無法取得今日驗證，請再試一次。";
@@ -1691,7 +1593,15 @@
       const selected = category === "code" ? CODE_TASK : category === "idea" ? approved[randomValue[0] % approved.length] : generateActionTask();
       if (state.member?.uid !== uid) throw new Error("session-changed");
       const task = { ownerId: uid, taskDate: date, taskCode: randomTaskCode(), type: selected.type, instruction: selected.instruction, sourceIdeaId: selected.sourceIdeaId || "", createdAt: new Date().toISOString() };
-      await setDoc(reference, task);
+      try {
+        await setDoc(reference, task);
+      } catch (error) {
+        // A second tab may have assigned today's task while this tab was drawing.
+        if (error.code !== "permission-denied") throw error;
+        const assigned = await getDoc(reference);
+        if (!assigned.exists()) throw error;
+        return normalizeTask(assigned.data());
+      }
       return normalizeTask(task);
     }
 
@@ -1796,10 +1706,6 @@
       for (const [key, value] of Object.entries(profile)) {
         if (profileForm.elements[key] && typeof value === "string") profileForm.elements[key].value = value;
       }
-      const ownedTaskProps = Array.isArray(state.member.taskProps) ? state.member.taskProps : [];
-      profileForm.querySelectorAll('input[name="taskProps"]').forEach(input => {
-        input.checked = ownedTaskProps.includes(input.value);
-      });
       profileForm.elements.adultConfirmed.checked = true;
       profileForm.elements.publicDataConsent.checked = true;
       profileForm.elements.proofRedacted.checked = true;
@@ -1965,8 +1871,10 @@
       monthInput.addEventListener("change", () => {
         const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(monthInput.value);
         if (!match) return renderCalendar();
-        calendarYear = Number(match[1]);
-        calendarMonth = Number(match[2]) - 1;
+        const nextYear = Number(match[1]), nextMonth = Number(match[2]) - 1;
+        if (calendarYear === nextYear && calendarMonth === nextMonth) return;
+        calendarYear = nextYear;
+        calendarMonth = nextMonth;
         clampCalendarMonth();
         renderCalendar();
       });
@@ -2062,35 +1970,72 @@
       }
     }
 
-    async function choosePhoto(file) {
+    let photoRevision = 0, photoTaskId = null, uploadAttempt = null;
+    function clearPhotoDraft() {
+      ++photoRevision;
+      state.previewUrl = "";
+      document.getElementById("uploadConsent").checked = false;
+      document.getElementById("photoPreview").removeAttribute("src");
+      document.getElementById("previewFrame").classList.add("hidden");
       hideError("uploadError");
-      if (!file) return;
-      if (!file.type.startsWith("image/") || file.size > 12 * 1024 * 1024) {
-        showError("uploadError", "請選擇 12 MB 以內的圖片。");
+    }
+    function lockPhotoForm(busy) {
+      const form = document.getElementById("upload");
+      form.setAttribute("aria-busy", String(busy));
+      for (const field of form.elements) field.disabled = busy;
+      form.querySelector('[type="submit"]').textContent = busy ? "正在送出驗證…" : "送出驗證紀錄";
+    }
+    onAuthStateChanged(auth, () => {
+      ++taskViewRevision;
+      photoTaskId = null;
+      uploadAttempt = null;
+      clearPhotoDraft();
+      lockPhotoForm(false);
+      document.getElementById("upload").reset();
+    });
+    function sameViewer(uid) {
+      return Boolean(uid && auth.currentUser?.uid === uid && state.member?.uid === uid);
+    }
+    async function choosePhoto(file) {
+      clearPhotoDraft();
+      const revision = photoRevision, uid = state.member?.uid;
+      if (!file || !sameViewer(uid)) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 12 * 1024 * 1024) {
+        showError("uploadError", "請選擇 12 MB 以內的 JPEG、PNG 或 WebP 圖片。");
         return;
       }
       try {
-        state.previewUrl = await watermark(file);
-        document.getElementById("photoPreview").src = state.previewUrl;
+        const image = await watermark(file);
+        if (revision !== photoRevision || !sameViewer(uid)) return;
+        state.previewUrl = image;
+        document.getElementById("photoPreview").src = image;
         document.getElementById("previewFrame").classList.remove("hidden");
       } catch {
-        showError("uploadError", "無法處理這張圖片，請換一張再試。");
+        if (revision === photoRevision && sameViewer(uid)) showError("uploadError", "無法處理這張圖片，請換一張再試。");
       }
     }
 
     async function submitPreview(event) {
       event.preventDefault();
+      const uid = state.member?.uid, date = taipeiDate(), task = state.dailyTask;
+      if (uploadAttempt || !sameViewer(uid)) return;
+      if (!task || task.ownerId !== uid || task.taskDate !== date || photoTaskId !== uid + "_" + date) {
+        await openTask();
+        if (sameViewer(uid)) showError("uploadError", "驗證日期已更新，請依今天的任務重新選擇照片。");
+        return;
+      }
       if (!state.previewUrl || !document.getElementById("uploadConsent").checked) {
         showError("uploadError", "請選照片並確認成年、所有權與分享同意。");
         return;
       }
-      const button = event.submitter;
-      button.disabled = true;
+      const attempt = {};
+      uploadAttempt = attempt;
+      lockPhotoForm(true);
+      hideError("uploadError");
+      const reference = doc(db, "submissions", photoTaskId);
       try {
-        const date = taipeiDate();
-        const task = normalizeTask(state.dailyTask || await loadOrCreateDailyTask());
-        await setDoc(doc(db, "submissions", `${state.member.uid}_${date}`), {
-          ownerId: state.member.uid,
+        await setDoc(reference, {
+          ownerId: uid,
           displayName: state.member.profile.displayName || state.member.account,
           imageDataUrl: state.previewUrl,
           taskCode: formatTaskCode(task.taskCode),
@@ -2100,15 +2045,25 @@
           createdAt: new Date().toISOString(),
           updatedAt: serverTimestamp()
         });
+        if (uploadAttempt !== attempt || !sameViewer(uid)) return;
+        clearPhotoDraft();
         document.getElementById("upload").reset();
-        document.getElementById("previewFrame").classList.add("hidden");
-        state.previewUrl = "";
+        feedLoadedAt = 0;
         await renderDashboard();
-        await loadSubmissions();
-      } catch {
-        showError("uploadError", "提交失敗，請稍後再試。");
+      } catch (error) {
+        if (uploadAttempt !== attempt || !sameViewer(uid)) return;
+        const existing = error.code === "permission-denied" && await getDoc(reference).then(s => s.exists(), () => false);
+        if (uploadAttempt !== attempt || !sameViewer(uid)) return;
+        if (existing) {
+          clearPhotoDraft();
+          document.getElementById("upload").classList.add("hidden");
+          document.getElementById("taskSubmissionStatus").classList.remove("hidden");
+        } else showError("uploadError", "提交失敗，照片已保留，請稍後再試。");
       } finally {
-        button.disabled = false;
+        if (uploadAttempt === attempt) {
+          uploadAttempt = null;
+          lockPhotoForm(false);
+        }
       }
     }
 
@@ -2247,7 +2202,9 @@
     }
 
     async function loadFeedbackNotifications() {
-      const snapshot = await getDocs(query(collection(db, "feedback"), where("userId", "==", state.member.uid)));
+      const uid = state.member.uid, revision = authRevision;
+      const snapshot = await getDocs(query(collection(db, "feedback"), where("userId", "==", uid)));
+      if (revision !== authRevision || state.member?.uid !== uid) return;
       state.feedback = snapshot.docs.map(item => ({ id: item.id, ...item.data() })).filter(item => item.adminReply).sort((a, b) => String(b.repliedAtIso || "").localeCompare(String(a.repliedAtIso || "")));
       document.getElementById("feedbackRepliesSection").classList.toggle("hidden", state.feedback.length === 0);
       document.getElementById("notificationsList").innerHTML = state.feedback.map(item => `<article class="notification-item"><strong><span>管理員回覆：</span><span class="notranslate">${escapeHtml(item.opinion || "問題回饋")}</span></strong><p class="notranslate">${escapeHtml(item.adminReply)}</p><span class="muted">${escapeHtml(formatDate(item.repliedAtIso))}</span></article>`).join("");
@@ -2562,53 +2519,15 @@
       ]).finally(() => clearTimeout(timer));
     }
 
-    async function loadMemberTaskProps(uid) {
-      try {
-        const preferencesSnapshot = await withTimeout(
-          getDoc(doc(db, "memberPreferences", uid)),
-          2500,
-          "member-preferences-timeout"
-        );
-        const taskProps = preferencesSnapshot.exists() ? preferencesSnapshot.data().taskProps : [];
-        return Array.isArray(taskProps) ? taskProps : [];
-      } catch (error) {
-        console.warn("Member preferences could not be loaded.", error);
-        return [];
-      }
-    }
-
     let authRevision = 0;
     async function handleAuthState(user) {
       const revision = ++authRevision;
       // Auth can notify before createUser resolves or after a failed profile write.
       // Neither callback should replace an in-progress registration draft.
-      if (user && (state.registrationSaving || state.registrationDraftUid === user.uid)) return;
-      if (user) {
-        const cached = readReturnCache(user.uid);
-        if (cached) {
-          state.member = cached.member;
-          state.posts = cached.posts;
-          state.reviews = [];
-          state.reviewSummaryCache = new Map(cached.reviewSummaries.map(summary => [summary.submissionId, summary]));
-          reviewReady.clear();
-          feedHasSnapshot = true;
-          feedLoadedAt = 0;
-          document.getElementById("memberHeroTitle").textContent = `${cached.member.profile.displayName || cached.member.account}，今天想挑戰什麼？`;
-          document.getElementById("memberChip").textContent = "上次開啟的內容 · 背景更新中";
-
-          showOnly(dashboardPage);
-          renderFeed();
-        } else {
-
-          document.getElementById("memberHeroTitle").textContent = "今天的任務，從這裡開始";
-          document.getElementById("memberChip").textContent = "";
-          document.getElementById("feed").replaceChildren();
-          showOnly(dashboardPage);
-        }
-        document.getElementById("memberLoadStatus").textContent = "正在讀取你的會員資料…";
-        document.getElementById("retryMemberButton").classList.add("hidden");
-      }
-      if (!user) {
+      const saving = state.registrationSaving;
+      if (user && (saving?.uid === user.uid || (saving?.email && !saving.uid && saving.email === user.email) || state.registrationDraftUid === user.uid)) return;
+      const previousUid = state.member?.uid || state.registrationDraftUid || saving?.uid;
+      if (!user || (previousUid && previousUid !== user.uid)) {
         homeNavigation.reset();
         try { localStorage.removeItem("lockspace-active-session"); } catch {}
         clearReturnCache();
@@ -2644,6 +2563,23 @@
         document.getElementById("refreshFeedButton").disabled = false;
         feedStatusKind = "";
         renderFeedStatus();
+        state.pendingCredentials = null;
+        state.registrationSaving = null;
+        state.previewUrl = "";
+        loginForm.reset();
+        quickSignupForm.reset();
+        profileForm.reset();
+        profileForm.removeAttribute("aria-busy");
+        profileForm.querySelector('[type="submit"]').disabled = false;
+        document.getElementById("upload").reset();
+        document.getElementById("previewFrame").classList.add("hidden");
+        document.getElementById("photoPreview").removeAttribute("src");
+        document.getElementById("reportForm").reset();
+        document.getElementById("adminLink").classList.add("hidden");
+        const calendar = document.getElementById("birthDateDialog");
+        if (calendar.open) calendar.close();
+      }
+      if (!user) {
         showLoginPage();
         if (state.authNotice) {
           showError("loginError", state.authNotice);
@@ -2651,6 +2587,29 @@
         }
         return;
       }
+      const cached = readReturnCache(user.uid);
+      if (cached) {
+        state.member = cached.member;
+        state.posts = cached.posts;
+        state.reviews = [];
+        state.reviewSummaryCache = new Map(cached.reviewSummaries.map(summary => [summary.submissionId, summary]));
+        reviewReady.clear();
+        feedHasSnapshot = true;
+        feedLoadedAt = 0;
+        document.getElementById("memberHeroTitle").textContent = `${cached.member.profile.displayName || cached.member.account}，今天想挑戰什麼？`;
+        document.getElementById("memberChip").textContent = "上次開啟的內容 · 背景更新中";
+
+        showOnly(dashboardPage);
+        renderFeed();
+      } else {
+
+        document.getElementById("memberHeroTitle").textContent = "今天的任務，從這裡開始";
+        document.getElementById("memberChip").textContent = "";
+        document.getElementById("feed").replaceChildren();
+        showOnly(dashboardPage);
+      }
+      document.getElementById("memberLoadStatus").textContent = "正在讀取你的會員資料…";
+      document.getElementById("retryMemberButton").classList.add("hidden");
       let snapshot;
       try {
         snapshot = await withTimeout(readMemberProfile(app, user.uid), 10000, "member-load-timeout");
@@ -2677,6 +2636,8 @@
         state.posts = [];
         state.pendingCredentials = null;
         profileForm.reset();
+        syncCustomFields();
+        profileForm.elements.birthProof.required = true;
         profileForm.elements.displayName.value = user.email.split("@")[0];
         setProfileMode(false);
         showOnly(registrationPage);
@@ -2687,13 +2648,11 @@
         uid: user.uid,
         account: snapshot.data().username || user.email.split("@")[0],
         ...snapshot.data(),
-        taskProps: []
       };
-
+      state.pendingCredentials = null;
+      loginForm.reset();
+      quickSignupForm.reset();
       renderDashboard().catch(error => console.warn("Dashboard initialization failed.", error));
-      const taskProps = await loadMemberTaskProps(user.uid);
-      if (revision !== authRevision || state.member?.uid !== user.uid) return;
-      state.member.taskProps = taskProps;
     }
     onAuthStateChanged(auth, handleAuthState);
     document.getElementById("retryMemberButton").addEventListener("click", () => void handleAuthState(auth.currentUser));
@@ -2728,9 +2687,10 @@
       if (!user) return;
       try {
         const admin = await getDoc(doc(db, "admins", user.uid));
+        if (auth.currentUser?.uid !== user.uid) return;
         document.getElementById("adminLink").classList.toggle("hidden", !admin.exists());
       } catch {
-        document.getElementById("adminLink").classList.add("hidden");
+        if (auth.currentUser?.uid === user.uid) document.getElementById("adminLink").classList.add("hidden");
       }
     }
   </script>
