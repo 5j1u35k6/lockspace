@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.28.1">
+  <meta name="application-version" content="0.29.0">
   <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
@@ -279,6 +279,17 @@
     .public-details { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; padding: 10px 0; border-block: 1px solid #ffffff10; }
     .public-details span { font-size: 12px; color: #cfccd7; background: #ffffff08; padding: 5px 8px; border-radius: 8px; }
     .section-intro { max-width: 72ch; margin: 4px 0 14px; color: var(--muted); font-size: 13px; }
+    .proof-policy { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid #ffffff1f; border-radius: 10px; background: #ffffff08; font-size: 13px; line-height: 1.6; }
+    .form-progress { margin-top: 16px; }
+    .form-progress-track { height: 6px; border-radius: 999px; background: #ffffff14; overflow: hidden; }
+    .form-progress-track span { display: block; height: 100%; width: 25%; background: var(--accent, #b6ff70); transition: width .25s ease; }
+    .form-progress p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    #profileForm.stepped .form-step:not(.current) { display: none; }
+    #profileForm:not(.stepped) .form-progress, #profileForm:not(.stepped) .step-nav { display: none; }
+    #profileForm.stepped:not(.last-step) #profileSubmitButton { display: none; }
+    .step-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    #profileForm.stepped.last-step #profileStepNext { display: none; }
+    #profileForm.stepped.first-step #profileStepBack { visibility: hidden; }
     .subsection-title { margin: 19px 0 5px; color: var(--cyan); font-size: 13px; letter-spacing: 0; text-transform: uppercase; }
     .profile-groups { display: grid; gap: 18px; }
     .profile-group { padding-top: 3px; }
@@ -343,7 +354,7 @@
       .option-menu { grid-template-columns: 1fr; }
     }
   </style>
-  <link rel="stylesheet" href="welcome.css?v=0.28.1">
+  <link rel="stylesheet" href="welcome.css?v=0.29.0">
 </head>
 <body>
   <button id="authLanguageButton" class="language-button auth-language-button" type="button" aria-label="選擇語言" title="選擇語言"><span class="globe-icon" aria-hidden="true"></span></button>
@@ -378,7 +389,7 @@
         <button id="welcomeSignup" type="button" disabled data-startup-control>立即加入 Lockspace ↗</button>
         <a href="https://x.com/LockspaceTW" target="_blank" rel="noopener noreferrer">看看官方 X</a>
       </div>
-      <div class="welcome-trust" aria-label="加入前重點"><span>🔒 登入後才可查看會員內容</span><span>🎲 每天不同任務</span><span>💡 會員也能出題</span></div>
+      <div class="welcome-trust" aria-label="加入前重點"><span>🔒 證件照查驗後即刪除</span><span>🔒 登入後才可查看會員內容</span><span>🎲 每天不同任務</span><span>💡 會員也能出題</span></div>
       <p class="welcome-entry-note"><strong>18+</strong> 僅限成年人自主參與。所有任務都可自行決定是否參加，也可以隨時停止。</p>
 
       <ul id="howItWorks" class="welcome-features" aria-label="平台功能">
@@ -390,6 +401,7 @@
       <p class="welcome-journey" aria-label="加入的三個步驟"><strong>開始很簡單</strong><span><b>01</b>建立帳號</span><i aria-hidden="true">→</i><span><b>02</b>完成會員資料</span><i aria-hidden="true">→</i><span><b>03</b>解鎖今日任務</span></p>
 
       <details class="welcome-faq"><summary>加入前，需要先知道什麼？</summary><p>平台僅供年滿 18 歲者使用。請依註冊頁完成會員資料、成年確認與生日查驗流程；帳號登入本身不等於年齡驗證。參與任務應出於本人意願，可隨時停止。加入前請閱讀<a href="terms.html">平台使用須知與條款</a>。</p></details>
+      <details class="welcome-faq" open><summary>證件照片會怎麼處理？</summary><p>註冊時只需上傳遮住其他資料、只露出生日的證件照片。照片只有管理員能查看，其他會員看不到；管理員完成查驗（通過或退回）後，照片會立即刪除，平台只保留「已通過／已退回」的結果。</p></details>
       <details class="welcome-faq"><summary>照片與會員資料的可見範圍是什麼？</summary><p>此入口不展示會員照片或個人資料。會員內容需登入並完成註冊後查看；填寫資料時，請留意各欄位的公開與私人標示。照片可能被其他會員儲存、截圖或轉傳，浮水印無法阻止這些行為。請先閱讀<a href="privacy.html">隱私權政策</a>，衡量分享風險後再決定上傳。</p></details>
     </section>
     <section class="auth-card" id="memberAccess" aria-labelledby="memberAccessTitle">
@@ -432,7 +444,7 @@
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v0.28.1</p>
+      <p class="version-stamp">Lockspace v0.29.0</p>
     </section>
   </main>
 
@@ -444,6 +456,12 @@
       <h1 id="profilePageTitle">完成會員註冊資料</h1>
       <p id="profilePageDescription" class="muted">建立你的會員檔案。</p>
 
+      <div id="profileProgressBar" class="form-progress" aria-live="polite">
+        <div class="form-progress-track" aria-hidden="true"><span></span></div>
+        <p><b data-progress-count>第 1 / 4 步</b> · <span data-progress-title>基本資料與生日查驗</span></p>
+      </div>
+
+      <section class="form-step" data-step-title="基本資料與生日查驗">
       <div class="form-section">
         <h2>基本資料</h2>
         <div class="form-grid">
@@ -457,6 +475,22 @@
             <span id="ageDisplay" class="field-help age-display hidden" aria-live="polite"></span>
           </label>
         </div>
+      </div>
+
+      <div class="form-section">
+        <h2>生日查驗</h2>
+        <p class="muted">上傳只露出生日的證件照片。請遮住姓名、證號、地址、照片與其他資料。</p>
+        <p class="proof-policy">🔒 這張照片只有管理員能查看，其他會員看不到。管理員完成查驗（通過或退回）後，照片會立即刪除，只保留查驗結果。</p>
+        <label>證件生日照片
+          <input name="birthProof" type="file" accept="image/jpeg,image/png,image/webp" required>
+        </label>
+        <label class="check-row"><input type="checkbox" name="proofRedacted" required><span>我已遮住生日以外的所有個人資料。</span></label>
+      </div>
+      </section>
+
+      <section class="form-step" data-step-title="身體資料">
+      <div class="form-section">
+        <h2>身體資料 <span class="public-tag">公開</span></h2>
         <div class="field-row cols-4">
           <label>身高 <span class="public-tag">公開</span>
             <span class="input-with-unit"><input name="heightCm" type="number" min="0" max="260" step="1"><span>cm</span></span>
@@ -474,15 +508,9 @@
           </label>
         </div>
       </div>
+      </section>
 
-      <div class="form-section">
-        <h2>生日查驗</h2>
-        <p class="muted">上傳只露出生日的證件照片。請遮住姓名、證號、地址、照片與其他資料。</p>
-        <label>證件生日照片
-          <input name="birthProof" type="file" accept="image/jpeg,image/png,image/webp" required>
-        </label>
-        <label class="check-row"><input type="checkbox" name="proofRedacted" required><span>我已遮住生日以外的所有個人資料。</span></label>
-      </div>
+      <section class="form-step" data-step-title="貞操鎖資料">
 
       <div class="form-section">
         <h2>貞操鎖資料 <span class="public-tag">公開</span></h2>
@@ -564,14 +592,21 @@
           </label>
         </div>
       </div>
+      </section>
 
+      <section class="form-step" data-step-title="確認並送出">
       <div class="callout warning">標示公開的資料會顯示給已登入會員。</div>
       <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span>我已年滿 18 歲，並確認會員帳號由我本人使用。</span></label>
       <label class="check-row"><input type="checkbox" name="publicDataConsent" required><span>我已閱讀並同意<a href="privacy.html" target="_blank">隱私權政策</a>及<a href="terms.html" target="_blank">平台使用須知、條款與懲處規範</a>；我同意標示為「公開」的已填資料顯示給平台會員。</span></label>
+      </section>
       <p id="profileProgress" class="muted hidden" role="status" aria-live="polite" data-no-translate></p>
       <p id="profileError" class="error hidden" role="alert" tabindex="-1"></p>
+      <div class="step-nav">
+        <button id="profileStepBack" class="button secondary" type="button">上一步</button>
+        <button id="profileStepNext" class="button primary" type="button">下一步</button>
+      </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.28.1</p>
+      <p class="version-stamp">Lockspace v0.29.0</p>
     </form>
   </main>
 
@@ -621,7 +656,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.28.1</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.29.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -647,7 +682,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.28.1</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.29.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -719,10 +754,10 @@
     <div class="guide-content"><span class="guide-icon" data-guide-icon aria-hidden="true"></span><h2 id="guideTitle" data-guide-title tabindex="-1"></h2><p class="guide-entry" data-guide-entry></p><div class="guide-example" data-guide-example aria-hidden="true"></div><p data-guide-body></p></div>
     <div class="guide-actions"><button class="button secondary" type="button" data-guide-back>上一步</button><button class="button primary" type="button" data-guide-next>下一步</button></div>
   </dialog>
-  <script src="entry.js?v=0.28.1"></script>
+  <script src="entry.js?v=0.29.0"></script>
   <script type="module">
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=0.28.1";
+    import { createOnboarding } from "./onboarding.js?v=0.29.0";
     import { readReturnCache, writeReturnCache, clearReturnCache } from "./return-cache.js";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -874,8 +909,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.28.1";
+    const APP_VERSION = "0.29.0";
     const RELEASE_NOTES = [
+      { version:"0.29.0", date:"2026-11-30", changes:["註冊改成分頁填寫並顯示進度條，一次只填一個部分。","證件照片在查驗完成後立即刪除，只保留查驗結果。"] },
       { version:"0.28.1", date:"2026-11-30", changes:["註冊與儲存會即時顯示進度，減少送出後的等待。"] },
       { version:"0.28.0", date:"2026-11-30", changes:["每日新抽選改為隨機驗證碼或指定地點的鎖具外觀照片。"] },
       { version:"0.27.3", date:"2026-11-30", changes:["簡化註冊與會員資料編輯，改善照片選取與當日完成狀態。"] },
@@ -1515,7 +1551,45 @@
       document.getElementById("profilePageTitle").textContent = editing ? "修改會員資料" : "完成會員註冊資料";
       document.getElementById("profilePageDescription").textContent = editing ? "更新你的會員檔案。" : "建立你的會員檔案。";
       document.getElementById("profileSubmitButton").textContent = editing ? "儲存" : "完成註冊並進入任務";
+      // Registration is a one-section-at-a-time form with a progress bar; editing shows every section.
+      profileForm.classList.toggle("stepped", !editing);
+      showProfileStep(0);
     }
+
+    const profileSteps = [...profileForm.querySelectorAll(".form-step")];
+    let profileStep = 0;
+    function showProfileStep(index) {
+      profileStep = Math.max(0, Math.min(profileSteps.length - 1, index));
+      profileSteps.forEach((step, i) => step.classList.toggle("current", i === profileStep));
+      profileForm.classList.toggle("first-step", profileStep === 0);
+      profileForm.classList.toggle("last-step", profileStep === profileSteps.length - 1);
+      const bar = document.getElementById("profileProgressBar");
+      bar.querySelector(".form-progress-track span").style.width = `${((profileStep + 1) / profileSteps.length) * 100}%`;
+      bar.querySelector("[data-progress-count]").textContent = `第 ${profileStep + 1} / ${profileSteps.length} 步`;
+      bar.querySelector("[data-progress-title]").textContent = profileSteps[profileStep].dataset.stepTitle;
+    }
+    // Same required checks as the final submit, run per step so mistakes surface where they are.
+    function profileStepError(step) {
+      const fields = profileForm.elements;
+      if (step.contains(fields.birthDate) && (!fields.birthDate.value || new Date(`${fields.birthDate.value}T00:00:00`) > adultCutoff)) return "請選擇出生日期（必須年滿 18 歲）。";
+      if (step.contains(fields.skinTone) && (!fields.skinTone.value || !fields.bodyType.value)) return "請選擇膚色與身材。";
+      const invalid = [...step.querySelectorAll("input, textarea, select")].find(field => field.type !== "hidden" && !field.checkValidity());
+      if (invalid) { invalid.reportValidity(); return ""; }
+      return null;
+    }
+    document.getElementById("profileStepNext").addEventListener("click", () => {
+      hideError("profileError");
+      const error = profileStepError(profileSteps[profileStep]);
+      if (error === "") return;
+      if (error) { showError("profileError", error); return; }
+      showProfileStep(profileStep + 1);
+      profileForm.scrollIntoView({ block: "start" });
+    });
+    document.getElementById("profileStepBack").addEventListener("click", () => {
+      hideError("profileError");
+      showProfileStep(profileStep - 1);
+      profileForm.scrollIntoView({ block: "start" });
+    });
 
     function setupCustomSelects() {
       document.querySelectorAll("[data-custom-select]").forEach(select => {
