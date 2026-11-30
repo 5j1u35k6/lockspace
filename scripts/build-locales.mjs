@@ -13,7 +13,9 @@ const source = fs.readFileSync(path.join(root, 'i18n-content.js'), 'utf8');
 const data = JSON.parse(source.slice(source.indexOf('const DATA = ') + 13, source.indexOf(';\n  window.LOCKSPACE_TASK_TRANSLATIONS')));
 const ui = sandbox.window.LOCKSPACE_UI_TRANSLATIONS;
 fs.mkdirSync(path.join(root, 'locales'), { recursive: true });
+const SUPPORTED = new Set(['en', 'ja', 'ko', 'vi', 'ms', 'fil']);
 for (const language of new Set([...Object.keys(ui), ...Object.keys(data.tasks)])) {
+  if (!SUPPORTED.has(language)) continue;
   fs.writeFileSync(path.join(root, 'locales', `${language}.json`), JSON.stringify({
     ui: ui[language] || {},
     tasks: data.tasks[language] || data.tasks.en || {},
