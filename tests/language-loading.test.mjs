@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const loader = html.slice(html.indexOf('    const languageLoads ='), html.indexOf('    Object.assign(TRANSLATIONS.ja'));
+const loader = html.slice(html.indexOf('    const languageLoads ='), html.indexOf('    // end language loader'));
 function harness(fetch) {
   const context = vm.createContext({ fetch, AbortSignal, TRANSLATIONS: {en:{Reviewed:'Approved'}}, Map });
   vm.runInContext(loader + '\nthis.load = ensureLanguage;', context);
