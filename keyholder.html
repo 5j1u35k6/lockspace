@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.34.0">
+  <meta name="application-version" content="0.35.0">
   <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
@@ -143,6 +143,7 @@
     // iOS Safari only shows :active pressed states when a touch listener exists.
     document.addEventListener("touchstart", () => {}, { passive: true });
     import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
+    import { keyholderCopy } from "./keyholder-copy.js?v=0.35.0";
     import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=0.28.1";
 
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
@@ -150,55 +151,9 @@
     const $=id=>document.getElementById(id);
     const HISTORY_DAYS=14,INVITE_DAYS=7;
 
-    // English copy for strings this page introduces; other languages fall
-    // back to the shared runtime, then to English. (Guess: full translations
-    // can be added to locales/ later.)
-    const EN={
-      "← 回首頁":"← Home","登出":"Sign out","持鑰者":"Keyholder",
-      "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。":"A wearer can invite one trusted keyholder. The keyholder can see the wearer's verification history and assign tasks.",
-      "接受邀請，成為持鑰者":"Accept and become keyholder","登入":"Sign in","建立持鑰者帳號":"Create keyholder account",
-      "帳號":"Account","密碼":"Password","帳號（3–24 個英數字）":"Account (3–24 letters or digits)","密碼（至少 6 個字元）":"Password (at least 6 characters)","顯示名稱":"Display name",
-      "持鑰者帳號不需要提交驗證照片，也不會出現在驗證動態。若你也要配戴並提交驗證，請到首頁註冊會員。":"A keyholder account does not submit verification photos and does not appear in the feed. To wear and submit verifications yourself, register as a member on the home page.",
-      "我已年滿 18 歲，並同意隱私權政策與平台使用須知。":"I am 18 or older and agree to the privacy policy and platform terms.",
-      "建立帳號":"Create account","完成持鑰者資料":"Finish keyholder profile",
-      "這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。":"This account has not finished member registration. Create a keyholder profile, or go home to register as a member.",
-      "回首頁註冊會員":"Register as member","建立持鑰者資料":"Create keyholder profile","我的持鑰者":"My keyholder",
-      "建立邀請連結後傳給你信任的人。連結 7 天內有效、只能使用一次。對方接受後，可以查看你的驗證紀錄並指派任務。":"Create an invite link and send it to someone you trust. It works once, for 7 days. Once accepted, they can see your verification history and assign tasks.",
-      "建立邀請連結":"Create invite link","持鑰者指派的任務":"Tasks from your keyholder","我持有鑰匙的配戴者":"Wearers whose key I hold",
-      "持鑰者帳號":"Keyholder account","永久刪除持鑰者帳號":"Delete keyholder account permanently",
-      "正在確認登入狀態…":"Checking sign-in…","無法讀取帳號資料，請檢查網路後重新整理。":"Could not load your account. Check your connection and reload.",
-      "{name} 邀請你成為持鑰者":"{name} invited you to be their keyholder","接受後，你可以查看 {name} 的驗證紀錄並指派任務。對方可以隨時解除。":"Once you accept, you can see {name}'s verification history and assign tasks. They can end this at any time.",
-      "請先登入或建立持鑰者帳號，再接受邀請。":"Sign in or create a keyholder account to accept.","這個邀請連結無效。":"This invite link is not valid.","這個邀請已被使用。":"This invite has already been used.","這個邀請已被撤回。":"This invite was withdrawn.","這個邀請已過期，請對方重新建立。":"This invite has expired. Ask for a new one.","這是你自己建立的邀請。請把連結傳給你的持鑰者。":"This is your own invite. Send the link to your keyholder.",
-      "正在接受邀請…":"Accepting invite…","已成為持鑰者。":"You are now the keyholder.","無法接受邀請。對方可能已經有持鑰者，或邀請已失效。":"Could not accept. They may already have a keyholder, or the invite is no longer valid.",
-      "目前沒有持鑰者。":"You have no keyholder yet.","持鑰者：{name}":"Keyholder: {name}","自 {date} 起":"Since {date}","解除持鑰關係":"End keyholder relationship","確定要解除與 {name} 的持鑰關係？對方將無法再查看你的紀錄。":"End the relationship with {name}? They will no longer see your history.",
-      "有效至 {date}":"Valid until {date}","複製":"Copy","已複製":"Copied","撤回":"Withdraw","正在建立邀請…":"Creating invite…","無法建立邀請，請稍後再試。":"Could not create the invite. Try again later.","操作失敗，請稍後再試。":"That did not work. Try again later.",
-      "目前沒有任務。":"No tasks yet.","期限 {date}":"Due {date}","回報完成":"Mark done","通過":"Approve","不通過":"Reject","取消任務":"Cancel task",
-      "待完成":"To do","已回報完成":"Reported done","已通過":"Approved","未通過":"Rejected","已取消":"Cancelled",
-      "你目前沒有持有任何人的鑰匙。請對方在「持鑰者」頁面建立邀請連結傳給你。":"You do not hold anyone's key yet. Ask the wearer to create an invite link on their Keyholder page.",
-      "近 {days} 天驗證紀錄":"Verification history, last {days} days","載入驗證紀錄":"Load history","載入更早的紀錄":"Load earlier","沒有提交":"No submission","正在讀取…":"Loading…","無法讀取驗證紀錄。":"Could not load the history.",
-      "指派任務":"Assign task","任務內容":"Task","期限":"Due date","送出任務":"Send task","任務已送出。":"Task sent.","請輸入至少 2 個字。":"Enter at least 2 characters.",
-      "解除":"End","任務碼":"Task code","持鑰者 · {name}":"Keyholder · {name}",
-      "確定永久刪除持鑰者帳號？所有持鑰關係與你指派的任務都會刪除。":"Delete this keyholder account permanently? All keyholder relationships and the tasks you assigned will be deleted.","請輸入目前密碼以確認刪除：":"Enter your current password to confirm:","密碼不正確，帳號未刪除。":"Wrong password; the account was not deleted.","帳號刪除未完成，請檢查網路後再試。":"Account deletion did not finish. Check your connection and try again.",
-      "持鑰者帳號不會出現在驗證動態，也不用每天提交任務照片；但和會員一樣，要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。若你也要配戴並提交驗證，請到首頁註冊會員。":"A keyholder account does not appear in the feed or submit daily photos. Like members, it must pass an 18+ birth-date check before it can see a wearer's history. To wear and submit verifications yourself, register as a member on the home page.",
-      "生日查驗":"Birth-date check","送出查驗":"Submit for review","出生日期":"Date of birth","證件生日照片":"ID photo showing date of birth",
-      "上傳只露出生日的證件照片。請遮住姓名、證號、地址、照片與其他資料。":"Upload an ID photo that shows only the date of birth. Cover the name, ID number, address, photo and everything else.",
-      "🔒 這張照片只有管理員能查看，其他會員看不到。管理員完成查驗（通過或退回）後，照片會立即刪除，只保留查驗結果。":"🔒 Only admins can see this photo. It is deleted as soon as the review is done (approved or rejected); only the result is kept.",
-      "我已遮住生日以外的所有個人資料。":"I have covered everything except the date of birth.",
-      "查驗審核中。管理員通過後，你就能接受邀請並查看配戴者的紀錄。":"Under review. Once an admin approves it, you can accept invites and see wearers' history.",
-      "查驗未通過。請重新上傳清楚、只露出生日的證件照片。":"The check was not approved. Upload a clear ID photo that shows only the date of birth.",
-      "持鑰者需要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。請上傳證件生日照片。":"Keyholders must pass an 18+ birth-date check before they can see a wearer's history. Upload an ID photo showing your date of birth.",
-      "通過生日查驗後才能接受邀請。":"You can accept once your birth-date check is approved.",
-      "請選擇出生日期（必須年滿 18 歲）。":"Choose a date of birth (you must be 18 or older).","請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。":"Upload a JPG, PNG or WebP image up to 8 MB.",
-      "正在處理圖片…":"Processing the image…","已送出，等待管理員查驗。":"Sent. Waiting for an admin to review.",
-      "帳號或密碼不正確。":"Wrong account or password.","這個帳號名稱已被使用。":"That account name is taken.","建立帳號失敗，請稍後再試。":"Could not create the account. Try again later.","登入失敗，請稍後再試。":"Sign-in failed. Try again later."
-    };
+    // Page copy in all seven languages lives in keyholder-copy.js.
     function copy(source,vars={}){
-      const language=window.LockspaceI18n?.language()||"zh-Hant";
-      let value=source;
-      if(language!=="zh-Hant"){
-        const shared=window.LockspaceI18n?.translate(source,language);
-        value=shared&&shared!==source?shared:(EN[source]||source);
-      }
+      const value=keyholderCopy(window.LockspaceI18n?.language()||"zh-Hant",source);
       return Object.entries(vars).reduce((text,[key,v])=>text.replaceAll(`{${key}}`,String(v)),value);
     }
     function syncCopy(){document.querySelectorAll("[data-kh]").forEach(el=>{el.textContent=copy(el.dataset.kh)});render()}
