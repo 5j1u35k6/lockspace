@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.31.0">
+  <meta name="application-version" content="0.32.0">
   <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -17,6 +17,7 @@
   <link rel="modulepreload" href="streak.js?v=0.30.0">
   <link rel="modulepreload" href="badge-streak.js">
   <link rel="modulepreload" href="badge-copy.js">
+  <link rel="modulepreload" href="photo-encode.js?v=0.32.0">
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v2"))
@@ -287,6 +288,7 @@
     }
     .upload-picker { padding: 14px; border: 1px dashed #676575; border-radius: 12px; cursor: pointer; }
     .preview-frame { margin: 14px 0; padding: 12px; border-radius: 12px; background: #101017; border: 1px solid #ffffff18; text-align: center; }
+    .photo-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
     .preview-frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: 70vh; object-fit: contain; margin: auto; }
     .public-details { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; padding: 10px 0; border-block: 1px solid #ffffff10; }
     .public-details span { font-size: 12px; color: #cfccd7; background: #ffffff08; padding: 5px 8px; border-radius: 8px; }
@@ -486,7 +488,7 @@
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v0.31.0</p>
+      <p class="version-stamp">Lockspace v0.32.0</p>
     </section>
   </main>
 
@@ -648,7 +650,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.31.0</p>
+      <p class="version-stamp">Lockspace v0.32.0</p>
     </form>
   </main>
 
@@ -708,7 +710,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.31.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.32.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -734,7 +736,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.31.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.32.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -745,6 +747,11 @@
   <dialog id="memberProfileDialog" class="modal-dialog">
     <div class="modal-head"><strong id="memberProfileTitle">會員資料</strong><button id="closeMemberProfile" class="button quiet" type="button">關閉</button></div>
     <div id="memberProfileContent" class="modal-body"></div>
+  </dialog>
+
+  <dialog id="fullPhotoDialog" class="modal-dialog" aria-labelledby="fullPhotoTitle">
+    <div class="modal-head"><strong id="fullPhotoTitle">原圖</strong><button id="closeFullPhoto" class="button quiet" type="button">關閉</button></div>
+    <div class="modal-body"><p id="fullPhotoStatus" class="muted" role="status"></p><img id="fullPhotoImage" alt="任務驗證照片原圖" style="display:block;width:100%;height:auto"></div>
   </dialog>
 
   <dialog id="notificationsDialog" class="modal-dialog">
@@ -831,6 +838,7 @@
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { nextBadgeState, badgeStatus, newBadgeId } from "./badge-streak.js";
     import { badgeCopy, formatBadgeDate } from "./badge-copy.js";
+    import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -981,8 +989,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.31.0";
+    const APP_VERSION = "0.32.0";
     const RELEASE_NOTES = [
+      { version:"0.32.0", date:"2026-11-30", changes:["照片改為「預覽圖＋原圖」分開存放：動態只載入小張預覽，點照片才讀原圖，滑動態更快、也更省免費額度。"] },
       { version:"0.31.0", date:"2026-11-30", changes:["持鑰者帳號也要通過年滿 18 歲的生日查驗（證件照片＋管理員審核，審核後照片立即刪除），通過前無法接受邀請或查看配戴者紀錄。"] },
       { version:"0.30.1", date:"2026-11-30", changes:["按鈕點下立即有反應：投票、開啟今日任務、驗證徽章與持鑰任務會先顯示結果，再在背景完成儲存。","減少每次操作的連線次數，並避免每次更新都重新解碼動態裡的照片，手機上更順。"] },
       { version:"0.30.0", date:"2026-11-30", changes:["首頁新增連續紀錄，今天尚未提交時會提醒你連續紀錄即將中斷。","每日任務固定以台北時間（UTC+8）午夜換日，無法再提交過去或未來的日期。"] },
@@ -1172,6 +1181,7 @@
     document.getElementById("confirmAdultButton").addEventListener("click", confirmAgeGate);
     document.getElementById("ageGateDialog").addEventListener("cancel", event => event.preventDefault());
     document.getElementById("closeMemberProfile").addEventListener("click", () => document.getElementById("memberProfileDialog").close());
+    document.getElementById("closeFullPhoto").addEventListener("click", () => document.getElementById("fullPhotoDialog").close());
     document.getElementById("notificationsButton").addEventListener("click", openNotifications);
     document.getElementById("closeNotifications").addEventListener("click", () => document.getElementById("notificationsDialog").close());
     document.getElementById("closeTaskIdea").addEventListener("click", () => document.getElementById("taskIdeaDialog").close());
@@ -2384,6 +2394,7 @@
         await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
         const ownedQueries = await Promise.allSettled([
           getDocs(query(collection(db, "submissions"), where("ownerId", "==", user.uid))),
+          getDocs(query(collection(db, "submissionPhotos"), where("ownerId", "==", user.uid))),
           getDocs(query(collection(db, "reviews"), where("reviewerId", "==", user.uid))),
           getDocs(query(collection(db, "reports"), where("reporterId", "==", user.uid))),
           getDocs(query(collection(db, "feedback"), where("userId", "==", user.uid))),
@@ -2415,6 +2426,7 @@
     function clearPhotoDraft() {
       ++photoRevision;
       state.previewUrl = "";
+      state.photoPreviewUrl = "";
       document.getElementById("uploadConsent").checked = false;
       document.getElementById("photoPreview").removeAttribute("src");
       document.getElementById("previewFrame").classList.add("hidden");
@@ -2448,8 +2460,9 @@
       try {
         const image = await watermark(file);
         if (revision !== photoRevision || !sameViewer(uid)) return;
-        state.previewUrl = image;
-        document.getElementById("photoPreview").src = image;
+        state.previewUrl = image.full;
+        state.photoPreviewUrl = image.preview;
+        document.getElementById("photoPreview").src = image.full;
         document.getElementById("previewFrame").classList.remove("hidden");
       } catch {
         if (revision === photoRevision && sameViewer(uid)) showError("uploadError", "無法處理這張圖片，請換一張再試。");
@@ -2465,7 +2478,7 @@
         if (sameViewer(uid)) showError("uploadError", "驗證日期已更新，請依今天的任務重新選擇照片。");
         return;
       }
-      if (!state.previewUrl || !document.getElementById("uploadConsent").checked) {
+      if (!state.previewUrl || !state.photoPreviewUrl || !document.getElementById("uploadConsent").checked) {
         showError("uploadError", "請選照片並確認成年、所有權與分享同意。");
         return;
       }
@@ -2477,7 +2490,7 @@
       const submission = {
         ownerId: uid,
         displayName: state.member.profile.displayName || state.member.account,
-        imageDataUrl: state.previewUrl,
+        previewDataUrl: state.photoPreviewUrl,
         taskCode: formatTaskCode(task.taskCode),
         taskType: task.type,
         taskInstruction: task.instruction,
@@ -2485,7 +2498,12 @@
         createdAt: new Date().toISOString(),
       };
       try {
-        await setDoc(reference, { ...submission, updatedAt: serverTimestamp() });
+        // The small preview lives in the submission (what the feed loads);
+        // the full photo is a separate document read only when opened.
+        const batch = writeBatch(db);
+        batch.set(reference, { ...submission, updatedAt: serverTimestamp() });
+        batch.set(doc(db, "submissionPhotos", photoTaskId), { ownerId: uid, dataUrl: state.previewUrl, createdAt: submission.createdAt });
+        await batch.commit();
         if (uploadAttempt !== attempt || !sameViewer(uid)) return;
         // The photo is saved. Streak and badge updates finish in the background.
         void recordStreak(uid, date).catch(error => console.warn("Streak could not be updated.", error));
@@ -2730,14 +2748,14 @@
           </div>
           <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span>${badgeChipHtml(post.ownerId)}</div>
           ${taskInstruction ? `<p class="task-summary">${escapeHtml(taskInstruction)}</p>` : ""}
-          <figure class="preview-frame"><img alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" loading="lazy" decoding="async"></figure>
+          <figure class="preview-frame"><button class="photo-open" type="button" data-full-photo="${escapeHtml(post.id)}" aria-label="查看原圖"><img alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" loading="lazy" decoding="async"></button></figure>
           <div class="review-actions">${reviewControls}${post.ownerId !== state.member.uid ? `<button class="button quiet" type="button" data-report="${escapeHtml(post.id)}">檢舉此任務</button>` : ""}</div>
         </article>`;
         return { post, html: card };
       });
       // Reuse unchanged cards so photos are not decoded again on every vote or badge update.
       const nodes = cards.map(({ post, html }) => {
-        const key = post.id + "\n" + (post.imageDataUrl || "").length;
+        const key = post.id + "\n" + listImage(post).length;
         const cached = feedCardCache.get(key);
         if (cached && cached.html === html) return cached.node;
         const holder = document.createElement("template");
@@ -2745,7 +2763,7 @@
         const node = holder.content.firstElementChild;
         const image = cached?.node.querySelector(".preview-frame img");
         const frame = node.querySelector(".preview-frame");
-        if (image && image.src) frame.replaceChildren(image); else frame.querySelector("img").src = post.imageDataUrl || "";
+        if (image && image.src) frame.querySelector("img").replaceWith(image); else frame.querySelector("img").src = listImage(post);
         feedCardCache.set(key, { html, node });
         return node;
       });
@@ -2763,7 +2781,37 @@
       if (button.dataset.review) reviewSubmission(button);
       else if (button.dataset.report) openReportComposer(button.dataset.report);
       else if (button.dataset.memberProfile) openMemberProfile(button.dataset.memberProfile);
+      else if (button.dataset.fullPhoto) openFullPhoto(button.dataset.fullPhoto);
     });
+
+    // Full photos are read one document at a time, only when someone opens them.
+    const fullPhotoCache = new Map();
+    let fullPhotoRevision = 0;
+    async function openFullPhoto(submissionId) {
+      const post = state.posts.find(item => item.id === submissionId);
+      if (!post) return;
+      const revision = ++fullPhotoRevision, dialog = document.getElementById("fullPhotoDialog");
+      const image = document.getElementById("fullPhotoImage"), status = document.getElementById("fullPhotoStatus");
+      // Show the preview at once, then swap in the full image.
+      image.src = listImage(post);
+      status.textContent = post.previewDataUrl ? "正在載入原圖…" : "";
+      if (!dialog.open) dialog.showModal();
+      if (!post.previewDataUrl) return;
+      try {
+        let full = fullPhotoCache.get(submissionId) || (submissionId === photoTaskId && state.previewUrl) || "";
+        if (!full) {
+          const snapshot = await withTimeout(getDoc(doc(db, "submissionPhotos", submissionId)), 12000, "photo-load-timeout");
+          full = snapshot.exists() ? snapshot.data().dataUrl : "";
+          if (full) fullPhotoCache.set(submissionId, full);
+          if (fullPhotoCache.size > 12) fullPhotoCache.delete(fullPhotoCache.keys().next().value);
+        }
+        if (revision !== fullPhotoRevision) return;
+        if (full) image.src = full;
+        status.textContent = full ? "" : "找不到原圖，目前顯示的是預覽圖。";
+      } catch {
+        if (revision === fullPhotoRevision) status.textContent = "原圖載入失敗，目前顯示的是預覽圖。";
+      }
+    }
 
     async function openMemberProfile(memberId) {
       const revision = ++profileLoadRevision, viewer = state.member?.uid;
@@ -2975,9 +3023,7 @@
           }
         }
         context.restore();
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-        if (dataUrl.length > 850000) throw new Error("image-too-large");
-        return dataUrl;
+        return encodePhoto(canvas);
       } finally {
         URL.revokeObjectURL(source);
       }

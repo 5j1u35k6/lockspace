@@ -236,6 +236,9 @@ service cloud.firestore {
       // a day without a submission returns "not found" instead of denied.
       allow get: if holdsKeyFor(submissionId.split("_")[0]);
 
+      // Photos are stored as a small preview here (what lists load) plus the
+      // full image in submissionPhotos, written in the same batch. The single
+      // imageDataUrl shape is still accepted from clients that predate v0.32.0.
       allow create: if isRegistered()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.submittedDate is string
@@ -244,7 +247,18 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll([
           "ownerId",
           "displayName",
+          "taskCode",
+          "taskType",
+          "taskInstruction",
+          "submittedDate",
+          "createdAt",
+          "updatedAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "ownerId",
+          "displayName",
           "imageDataUrl",
+          "previewDataUrl",
           "taskCode",
           "taskType",
           "taskInstruction",
@@ -254,8 +268,21 @@ service cloud.firestore {
         ])
         && request.resource.data.ownerId is string
         && request.resource.data.displayName is string
-        && request.resource.data.imageDataUrl is string
-        && request.resource.data.imageDataUrl.size() <= 850000
+        && (
+          (
+            request.resource.data.keys().hasAll(["previewDataUrl"])
+            && !request.resource.data.keys().hasAny(["imageDataUrl"])
+            && request.resource.data.previewDataUrl is string
+            && request.resource.data.previewDataUrl.size() <= 120000
+            && existsAfter(/databases/$(database)/documents/submissionPhotos/$(submissionId))
+          )
+          || (
+            request.resource.data.keys().hasAll(["imageDataUrl"])
+            && !request.resource.data.keys().hasAny(["previewDataUrl"])
+            && request.resource.data.imageDataUrl is string
+            && request.resource.data.imageDataUrl.size() <= 850000
+          )
+        )
         && request.resource.data.taskCode is string
         && request.resource.data.taskType is string
         && request.resource.data.taskInstruction is string
@@ -265,6 +292,30 @@ service cloud.firestore {
 
       allow delete: if isAdmin()
         || (isRegistered() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // Full-size verification photo, one per submission (same id). Read one at
+    // a time when someone opens a photo; lists only load the preview.
+    match /submissionPhotos/{submissionId} {
+      allow get: if isRegistered() || isAdmin()
+        || holdsKeyFor(submissionId.split("_")[0]);
+      allow list: if isAdmin()
+        || (isRegistered() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if isRegistered()
+        && request.resource.data.keys().hasAll(["ownerId", "dataUrl", "createdAt"])
+        && request.resource.data.keys().hasOnly(["ownerId", "dataUrl", "createdAt"])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.dataUrl is string
+        && request.resource.data.dataUrl.size() <= 450000
+        && request.resource.data.createdAt is string
+        && existsAfter(/databases/$(database)/documents/submissions/$(submissionId))
+        && getAfter(/databases/$(database)/documents/submissions/$(submissionId)).data.ownerId == request.auth.uid
+        && !exists(/databases/$(database)/documents/submissions/$(submissionId));
+
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 
     match /reviews/{reviewId} {
