@@ -15,16 +15,16 @@ function harness() {
   const consent={checked:false}, button={}, form={elements:[consent,button],reset(){consent.checked=false;},setAttribute(){},querySelector:()=>button};
   const nodes={photoPreview:preview,previewFrame:frame,uploadConsent:consent,upload:form};
   const state={member:user,dailyTask:{ownerId:uid,taskDate:date,taskCode:'123456'},previewUrl:''};
-  const dbWrites=[];let error='',dashboardCalls=0,taskCalls=0,changeAccount;
+  const dbWrites=[],badgeSyncs=[];let error='',dashboardCalls=0,taskCalls=0,changeAccount;
   const ctx={auth:{currentUser:user},state,taskViewRevision:0,feedLoadedAt:10,readCount:0,
     document:{getElementById:id=>nodes[id]},onAuthStateChanged:(a,cb)=>{changeAccount=cb;},
     db:{},doc:(_,c,id)=>id,taipeiDate:()=>date,formatTaskCode:x=>x,serverTimestamp:()=>date,
     watermark:async file=>'image:'+file.name,setDoc:async(id,data)=>{dbWrites.push({id,data});},
-    hideError(){error='';},showError(_,message){error=message;},renderDashboard(){dashboardCalls++;},openTask(){taskCalls++;}};
+    hideError(){error='';},showError(_,message){error=message;},renderDashboard(){dashboardCalls++;},openTask(){taskCalls++;},syncBadge(...args){badgeSyncs.push(args);}};
   vm.runInNewContext(photoCode+'\nthis.choose=choosePhoto;this.submit=submitPreview;photoTaskId="member_2026-11-29";',ctx);
   const pick=(name='first')=>ctx.choose({name,type:'image/png',size:100});
   const submit=()=>ctx.submit({preventDefault(){}});
-  return {ctx,state,consent,frame,pick,submit,dbWrites,changeAccount,get error(){return error;},get taskCalls(){return taskCalls;},get dashboardCalls(){return dashboardCalls;}};
+  return {ctx,state,consent,frame,pick,submit,dbWrites,badgeSyncs,changeAccount,get error(){return error;},get taskCalls(){return taskCalls;},get dashboardCalls(){return dashboardCalls;}};
 }
 test('replacing a photo invalidates the old preview and consent, including overlapping decodes',async()=>{
   const h=harness();await h.pick();h.consent.checked=true;
@@ -45,7 +45,9 @@ test('a failed write retains the chosen photo for retry and a double submit only
   h.ctx.setDoc=async()=>{throw Error('offline');};await h.submit();
   assert.equal(h.state.previewUrl,'image:first');assert.equal(h.consent.checked,true);assert.match(h.error,/照片已保留/);
   const save=deferred();let calls=0;h.ctx.setDoc=()=>{calls++;return save.promise;};
+  assert.equal(h.badgeSyncs.length,0);
   const one=h.submit(),two=h.submit();save.resolve();await Promise.all([one,two]);assert.equal(calls,1);assert.equal(h.dashboardCalls,1);
+  assert.deepEqual(h.badgeSyncs,[['member','2026-11-29']]);
 });
 test('a photo for yesterday cannot be saved under today’s submission',async()=>{
   const h=harness();await h.pick();h.consent.checked=true;h.ctx.taipeiDate=()=> '2026-11-30';

@@ -21,6 +21,32 @@ service cloud.firestore {
       return signedIn() && memberIsActive(request.auth.uid);
     }
 
+    function memberApproved(memberId) {
+      return memberIsActive(memberId)
+        && get(/databases/$(database)/documents/members/$(memberId)).data
+          .get("verification", {}).get("status", "") == "approved";
+    }
+
+    function isIsoDate(value) {
+      return value is string && value.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
+    }
+
+    function isoDay(value) {
+      return timestamp.date(
+        int(value.split("-")[0]), int(value.split("-")[1]), int(value.split("-")[2])
+      );
+    }
+
+    // Daily tasks use the Asia/Taipei calendar day (UTC+8, no daylight saving).
+    function isTaipeiToday(value) {
+      return isIsoDate(value)
+        && isoDay(value) == (request.time + duration.value(8, "h")).date();
+    }
+
+    function submittedOn(memberId, date) {
+      return exists(/databases/$(database)/documents/submissions/$(memberId + "_" + date));
+    }
+
     function isKeyholderAccount() {
       return signedIn()
         && exists(/databases/$(database)/documents/keyholders/$(request.auth.uid));
@@ -383,6 +409,73 @@ service cloud.firestore {
       allow update: if isAdmin();
       allow delete: if isAdmin()
         || (isRegistered() && resource.data.ownerId == request.auth.uid);
+    }
+
+    match /publicBadges/{badgeId} {
+      // Public, signed-out readable verification badge: streak counts and dates only.
+      // The random document id is the share link; list is limited to the owner,
+      // so badges cannot be enumerated. Approved, active members only.
+      // Registered members may also list badges, to show streaks on feed cards and profiles.
+      allow get: if isAdmin()
+        || isRegistered()
+        || (signedIn() && resource.data.ownerId == request.auth.uid)
+        || memberApproved(resource.data.ownerId);
+
+      allow list: if isAdmin()
+        || isRegistered()
+        || (signedIn() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && memberApproved(request.auth.uid)
+        && badgeId.matches("^[A-Za-z0-9_-]{24,40}$")
+        && request.resource.data.keys().hasAll([
+          "ownerId", "streak", "startDate", "lastDate", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "ownerId", "streak", "startDate", "lastDate", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          (request.resource.data.streak == 0
+            && request.resource.data.startDate == ""
+            && request.resource.data.lastDate == "")
+          || (request.resource.data.streak == 1
+            && request.resource.data.startDate == request.resource.data.lastDate
+            && isTaipeiToday(request.resource.data.lastDate)
+            && submittedOn(request.auth.uid, request.resource.data.lastDate))
+        );
+
+      // A member can only record today's (Taipei) submission: either extend a chain
+      // that ended yesterday by exactly one day, or restart it at 1.
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerId == request.auth.uid
+          && memberApproved(request.auth.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "streak", "startDate", "lastDate", "updatedAt"
+          ])
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.lastDate != resource.data.lastDate
+          && isTaipeiToday(request.resource.data.lastDate)
+          && submittedOn(request.auth.uid, request.resource.data.lastDate)
+          && (
+            (request.resource.data.streak == 1
+              && request.resource.data.startDate == request.resource.data.lastDate)
+            || (isIsoDate(resource.data.lastDate)
+              && resource.data.streak is int
+              && resource.data.streak > 0
+              && isoDay(resource.data.lastDate) + duration.value(1, "d")
+                == isoDay(request.resource.data.lastDate)
+              && request.resource.data.streak == resource.data.streak + 1
+              && request.resource.data.startDate == resource.data.startDate)
+          )
+        );
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 
     // Keyholder-only accounts: people who hold a wearer's key but do not
