@@ -1,7 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, getDocs, collection, query, where, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import fs from 'node:fs';
-const env = await initializeTestEnvironment({ projectId: 'demo-lockspace', firestore: { rules: fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
+const env = await initializeTestEnvironment({ projectId: 'demo-lockspace-badges', firestore: { rules: fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
 const tpe = d => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
 const today = tpe(new Date()), yesterday = tpe(new Date(Date.now() - 86400000)), twoAgo = tpe(new Date(Date.now() - 2 * 86400000));
 const ID = n => ('badge' + n).padEnd(24, 'x');
@@ -50,6 +52,5 @@ await check('gap restarts at 1', assertSucceeds(setDoc(doc(ok, `publicBadges/${I
 await check('pending member cannot update', assertFails(setDoc(doc(pend, `publicBadges/${ID('pend')}`), { streak: 1, startDate: today, lastDate: today, updatedAt: serverTimestamp() }, { merge: true })));
 await check('owner can delete', assertSucceeds(deleteDoc(doc(ok, `publicBadges/${ID('new0')}`))));
 await check('other cannot delete', assertFails(deleteDoc(doc(pend, `publicBadges/${ID('new1')}`))));
-console.log(`pass ${pass} fail ${fail}`);
 await env.cleanup();
-process.exit(fail ? 1 : 0);
+test(`public badge rules (${pass} passed)`, () => assert.equal(fail, 0));

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="application-version" content="0.28.1">
+  <meta name="translations-version" content="ca97348fa1">
+  <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+  <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
+  <title>lockspace. 持鑰者</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090a09;--panel:#121412;--line:#30352f;--text:#f5f4f7;--muted:#afacba;--lime:#b6ff70;--red:#ff91a6}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;background:var(--bg);color:var(--text);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,textarea{font:inherit}.card{width:min(760px,100%);margin:0 auto;padding:24px;border:1px solid #ffffff17;border-radius:8px;background:var(--panel)}
+    .page-top{display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}.page-top .spacer{flex:1}.brand{font-size:22px;font-weight:800}.brand b{color:var(--lime)}
+    h1{margin:18px 0 8px}h2{margin:0 0 10px;font-size:18px}h3{margin:0;font-size:16px}.muted{color:var(--muted);font-size:14px}.hidden{display:none!important}
+    label{display:block;margin:15px 0;color:#d9d6e1;font-size:14px;font-weight:650}
+    input,textarea{display:block;width:100%;margin-top:6px;padding:10px 11px;border:1px solid var(--line);border-radius:5px;background:#101017;color:var(--text)}input{min-height:44px}textarea{min-height:90px;resize:vertical}
+    .check-row{display:flex;gap:10px;align-items:flex-start;font-weight:500}.check-row input{width:auto;min-height:0;margin-top:4px}
+    .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;background:#ffffff08;color:var(--text);text-decoration:none;font-weight:700;cursor:pointer}
+    .button.primary{background:var(--lime);border-color:var(--lime);color:#151711}.button.quiet{border-color:transparent;color:var(--muted)}.button.danger{border-color:#ff617560;color:#ffb0bf}.button:disabled{opacity:.6;cursor:wait}
+    .button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+    .status{margin:14px 0 0;padding:10px 12px;border:1px solid #ffffff18;border-radius:6px}.status.error{color:#ffb0bf;border-color:#ff617538;background:#ff617510}
+    .panel{margin-top:22px;padding:18px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff05}
+    .tabs{display:flex;gap:6px;margin:16px 0 4px}.tab{flex:1}.tab.active{border-color:var(--lime);color:var(--lime)}
+    .list{display:grid;gap:10px;margin-top:10px}.item{padding:12px;border:1px solid #ffffff16;border-radius:6px;background:#ffffff07;overflow-wrap:anywhere}
+    .item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.item p{margin:6px 0;white-space:pre-wrap}
+    .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.pill.assigned{color:#ffd88a}.pill.done{color:#9fd3ff}.pill.approved{color:var(--lime)}.pill.rejected,.pill.cancelled{color:var(--red)}
+    .invite-link{display:flex;gap:8px;margin-top:10px}.invite-link input{margin:0;flex:1;min-width:0}
+    .history{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+    .history figure{margin:0;border:1px solid #ffffff16;border-radius:6px;overflow:hidden;background:#000}.history img{display:block;width:100%;height:auto}
+    .history figcaption{padding:6px 8px;font-size:12px;color:var(--muted);background:var(--panel)}.history .missing{padding:24px 8px;text-align:center;font-size:13px;color:var(--muted)}
+    .wearer{margin-top:14px;padding:16px;border:1px solid #ffffff18;border-radius:8px}
+    .row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:0 12px}
+    @media(max-width:560px){body{padding:14px}.card{padding:19px 16px}.row{grid-template-columns:1fr}.actions .button{flex:1}.invite-link{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="page-top"><a class="button quiet" href="index.html" data-kh="← 回首頁">← 回首頁</a><div class="brand">lockspace<b>.</b></div><span class="spacer"></span><button id="logoutButton" class="button quiet hidden" type="button" data-kh="登出">登出</button></div>
+    <h1 data-kh="持鑰者">持鑰者</h1>
+    <p class="muted" data-kh="配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。">配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。</p>
+
+    <p id="pageStatus" class="status" role="status" aria-live="polite" data-no-translate>正在確認登入狀態…</p>
+
+    <!-- Invite preview, shown to anyone who opens an invite link. -->
+    <section id="inviteSection" class="panel hidden" aria-labelledby="inviteTitle" data-no-translate>
+      <h2 id="inviteTitle"></h2>
+      <p id="inviteText" class="muted"></p>
+      <p id="inviteStatus" class="status hidden" role="status" aria-live="polite"></p>
+      <div class="actions"><button id="acceptInviteButton" class="button primary hidden" type="button" data-kh="接受邀請，成為持鑰者">接受邀請，成為持鑰者</button></div>
+    </section>
+
+    <!-- Signed out: sign in or create a keyholder-only account. -->
+    <section id="signedOutSection" class="hidden">
+      <div class="tabs" role="tablist">
+        <button id="loginTab" class="button tab active" type="button" data-kh="登入">登入</button>
+        <button id="signupTab" class="button tab" type="button" data-kh="建立持鑰者帳號">建立持鑰者帳號</button>
+      </div>
+      <form id="loginForm">
+        <label><span data-kh="帳號">帳號</span><input name="account" autocomplete="username" pattern="[A-Za-z0-9._\-]{3,24}" minlength="3" maxlength="24" required></label>
+        <label><span data-kh="密碼">密碼</span><input name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+        <p id="loginError" class="status error hidden" role="alert" data-no-translate></p>
+        <div class="actions"><button class="button primary" type="submit" data-kh="登入">登入</button></div>
+      </form>
+      <form id="signupForm" class="hidden">
+        <p class="muted" data-kh="持鑰者帳號不需要提交驗證照片，也不會出現在驗證動態。若你也要配戴並提交驗證，請到首頁註冊會員。">持鑰者帳號不需要提交驗證照片，也不會出現在驗證動態。若你也要配戴並提交驗證，請到首頁註冊會員。</p>
+        <label><span data-kh="帳號（3–24 個英數字）">帳號（3–24 個英數字）</span><input name="account" autocomplete="username" pattern="[A-Za-z0-9._\-]{3,24}" minlength="3" maxlength="24" required></label>
+        <label><span data-kh="密碼（至少 6 個字元）">密碼（至少 6 個字元）</span><input name="password" type="password" autocomplete="new-password" minlength="6" required></label>
+        <label><span data-kh="顯示名稱">顯示名稱</span><input name="displayName" maxlength="40" required></label>
+        <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span data-kh="我已年滿 18 歲，並同意隱私權政策與平台使用須知。">我已年滿 18 歲，並同意隱私權政策與平台使用須知。</span></label>
+        <p id="signupError" class="status error hidden" role="alert" data-no-translate></p>
+        <div class="actions"><button class="button primary" type="submit" data-kh="建立帳號">建立帳號</button></div>
+      </form>
+    </section>
+
+    <!-- Signed in but neither a member nor a keyholder yet. -->
+    <section id="setupSection" class="panel hidden">
+      <h2 data-kh="完成持鑰者資料">完成持鑰者資料</h2>
+      <p class="muted" data-kh="這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。">這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。</p>
+      <form id="setupForm">
+        <label><span data-kh="顯示名稱">顯示名稱</span><input name="displayName" maxlength="40" required></label>
+        <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span data-kh="我已年滿 18 歲，並同意隱私權政策與平台使用須知。">我已年滿 18 歲，並同意隱私權政策與平台使用須知。</span></label>
+        <p id="setupError" class="status error hidden" role="alert" data-no-translate></p>
+        <div class="actions"><a class="button" href="index.html" data-kh="回首頁註冊會員">回首頁註冊會員</a><button class="button primary" type="submit" data-kh="建立持鑰者資料">建立持鑰者資料</button></div>
+      </form>
+    </section>
+
+    <!-- Wearer view: registered members manage their keyholder here. -->
+    <section id="wearerSection" class="panel hidden" aria-labelledby="wearerTitle">
+      <h2 id="wearerTitle" data-kh="我的持鑰者">我的持鑰者</h2>
+      <div id="wearerLink" data-no-translate></div>
+      <div id="wearerInvite" class="hidden">
+        <p class="muted" data-kh="建立邀請連結後傳給你信任的人。連結 7 天內有效、只能使用一次。對方接受後，可以查看你的驗證紀錄並指派任務。">建立邀請連結後傳給你信任的人。連結 7 天內有效、只能使用一次。對方接受後，可以查看你的驗證紀錄並指派任務。</p>
+        <div class="actions"><button id="createInviteButton" class="button primary" type="button" data-kh="建立邀請連結">建立邀請連結</button></div>
+        <div id="inviteList" class="list" data-no-translate></div>
+      </div>
+      <p id="wearerStatus" class="status hidden" role="status" aria-live="polite" data-no-translate></p>
+      <h2 style="margin-top:22px" data-kh="持鑰者指派的任務">持鑰者指派的任務</h2>
+      <div id="wearerTasks" class="list" data-no-translate></div>
+    </section>
+
+    <!-- Keyholder view: the wearers whose key this account holds. -->
+    <section id="keyholderSection" class="panel hidden" aria-labelledby="keyholderTitle">
+      <h2 id="keyholderTitle" data-kh="我持有鑰匙的配戴者">我持有鑰匙的配戴者</h2>
+      <p id="keyholderStatus" class="status hidden" role="status" aria-live="polite" data-no-translate></p>
+      <div id="wearerCards" data-no-translate></div>
+    </section>
+
+    <section id="accountSection" class="panel hidden">
+      <h2 data-kh="持鑰者帳號">持鑰者帳號</h2>
+      <p id="accountLabel" class="muted" data-no-translate></p>
+      <div class="actions"><button id="deleteKeyholderButton" class="button danger" type="button" data-kh="永久刪除持鑰者帳號">永久刪除持鑰者帳號</button></div>
+    </section>
+  </main>
+
+  <script src="i18n-runtime.js?v=ca97348fa1"></script>
+  <script>LockspaceI18n.init();</script>
+  <script type="module">
+    import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where } from "./vendor/firebase-12.3.0.min.js?v=2";
+    import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=0.28.1";
+
+    const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
+    const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
+    const $=id=>document.getElementById(id);
+    const HISTORY_DAYS=14,INVITE_DAYS=7;
+
+    // English copy for strings this page introduces; other languages fall
+    // back to the shared runtime, then to English. (Guess: full translations
+    // can be added to locales/ later.)
+    const EN={
+      "← 回首頁":"← Home","登出":"Sign out","持鑰者":"Keyholder",
+      "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。":"A wearer can invite one trusted keyholder. The keyholder can see the wearer's verification history and assign tasks.",
+      "接受邀請，成為持鑰者":"Accept and become keyholder","登入":"Sign in","建立持鑰者帳號":"Create keyholder account",
+      "帳號":"Account","密碼":"Password","帳號（3–24 個英數字）":"Account (3–24 letters or digits)","密碼（至少 6 個字元）":"Password (at least 6 characters)","顯示名稱":"Display name",
+      "持鑰者帳號不需要提交驗證照片，也不會出現在驗證動態。若你也要配戴並提交驗證，請到首頁註冊會員。":"A keyholder account does not submit verification photos and does not appear in the feed. To wear and submit verifications yourself, register as a member on the home page.",
+      "我已年滿 18 歲，並同意隱私權政策與平台使用須知。":"I am 18 or older and agree to the privacy policy and platform terms.",
+      "建立帳號":"Create account","完成持鑰者資料":"Finish keyholder profile",
+      "這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。":"This account has not finished member registration. Create a keyholder profile, or go home to register as a member.",
+      "回首頁註冊會員":"Register as member","建立持鑰者資料":"Create keyholder profile","我的持鑰者":"My keyholder",
+      "建立邀請連結後傳給你信任的人。連結 7 天內有效、只能使用一次。對方接受後，可以查看你的驗證紀錄並指派任務。":"Create an invite link and send it to someone you trust. It works once, for 7 days. Once accepted, they can see your verification history and assign tasks.",
+      "建立邀請連結":"Create invite link","持鑰者指派的任務":"Tasks from your keyholder","我持有鑰匙的配戴者":"Wearers whose key I hold",
+      "持鑰者帳號":"Keyholder account","永久刪除持鑰者帳號":"Delete keyholder account permanently",
+      "正在確認登入狀態…":"Checking sign-in…","無法讀取帳號資料，請檢查網路後重新整理。":"Could not load your account. Check your connection and reload.",
+      "{name} 邀請你成為持鑰者":"{name} invited you to be their keyholder","接受後，你可以查看 {name} 的驗證紀錄並指派任務。對方可以隨時解除。":"Once you accept, you can see {name}'s verification history and assign tasks. They can end this at any time.",
+      "請先登入或建立持鑰者帳號，再接受邀請。":"Sign in or create a keyholder account to accept.","這個邀請連結無效。":"This invite link is not valid.","這個邀請已被使用。":"This invite has already been used.","這個邀請已被撤回。":"This invite was withdrawn.","這個邀請已過期，請對方重新建立。":"This invite has expired. Ask for a new one.","這是你自己建立的邀請。請把連結傳給你的持鑰者。":"This is your own invite. Send the link to your keyholder.",
+      "正在接受邀請…":"Accepting invite…","已成為持鑰者。":"You are now the keyholder.","無法接受邀請。對方可能已經有持鑰者，或邀請已失效。":"Could not accept. They may already have a keyholder, or the invite is no longer valid.",
+      "目前沒有持鑰者。":"You have no keyholder yet.","持鑰者：{name}":"Keyholder: {name}","自 {date} 起":"Since {date}","解除持鑰關係":"End keyholder relationship","確定要解除與 {name} 的持鑰關係？對方將無法再查看你的紀錄。":"End the relationship with {name}? They will no longer see your history.",
+      "有效至 {date}":"Valid until {date}","複製":"Copy","已複製":"Copied","撤回":"Withdraw","正在建立邀請…":"Creating invite…","無法建立邀請，請稍後再試。":"Could not create the invite. Try again later.","操作失敗，請稍後再試。":"That did not work. Try again later.",
+      "目前沒有任務。":"No tasks yet.","期限 {date}":"Due {date}","回報完成":"Mark done","通過":"Approve","不通過":"Reject","取消任務":"Cancel task",
+      "待完成":"To do","已回報完成":"Reported done","已通過":"Approved","未通過":"Rejected","已取消":"Cancelled",
+      "你目前沒有持有任何人的鑰匙。請對方在「持鑰者」頁面建立邀請連結傳給你。":"You do not hold anyone's key yet. Ask the wearer to create an invite link on their Keyholder page.",
+      "近 {days} 天驗證紀錄":"Verification history, last {days} days","載入驗證紀錄":"Load history","載入更早的紀錄":"Load earlier","沒有提交":"No submission","正在讀取…":"Loading…","無法讀取驗證紀錄。":"Could not load the history.",
+      "指派任務":"Assign task","任務內容":"Task","期限":"Due date","送出任務":"Send task","任務已送出。":"Task sent.","請輸入至少 2 個字。":"Enter at least 2 characters.",
+      "解除":"End","任務碼":"Task code","持鑰者 · {name}":"Keyholder · {name}",
+      "確定永久刪除持鑰者帳號？所有持鑰關係與你指派的任務都會刪除。":"Delete this keyholder account permanently? All keyholder relationships and the tasks you assigned will be deleted.","請輸入目前密碼以確認刪除：":"Enter your current password to confirm:","密碼不正確，帳號未刪除。":"Wrong password; the account was not deleted.","帳號刪除未完成，請檢查網路後再試。":"Account deletion did not finish. Check your connection and try again.",
+      "帳號或密碼不正確。":"Wrong account or password.","這個帳號名稱已被使用。":"That account name is taken.","建立帳號失敗，請稍後再試。":"Could not create the account. Try again later.","登入失敗，請稍後再試。":"Sign-in failed. Try again later."
+    };
+    function copy(source,vars={}){
+      const language=window.LockspaceI18n?.language()||"zh-Hant";
+      let value=source;
+      if(language!=="zh-Hant"){
+        const shared=window.LockspaceI18n?.translate(source,language);
+        value=shared&&shared!==source?shared:(EN[source]||source);
+      }
+      return Object.entries(vars).reduce((text,[key,v])=>text.replaceAll(`{${key}}`,String(v)),value);
+    }
+    function syncCopy(){document.querySelectorAll("[data-kh]").forEach(el=>{el.textContent=copy(el.dataset.kh)});render()}
+    document.addEventListener("lockspace-language-updated",syncCopy);
+    document.addEventListener("change",event=>{if(event.target.closest("[data-global-language]"))syncCopy()});
+    function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c])}
+    function show(el,visible=true){el.classList.toggle("hidden",!visible)}
+    function notice(el,source,vars,error=false){el.textContent=copy(source,vars);el.classList.toggle("error",error);show(el)}
+    function formatDay(value){
+      const date=typeof value?.toDate==="function"?value.toDate():new Date(value);
+      if(!Number.isFinite(date.getTime()))return "";
+      return new Intl.DateTimeFormat(window.LockspaceI18n?.language()||"zh-Hant",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+    }
+    function accountEmail(username){return `${String(username).trim().toLowerCase()}@members.lockspace.app`}
+
+    const inviteCode=readInviteCode(location.search);
+    // Page state for the signed-in account; reset on every auth change.
+    const state={uid:null,member:null,keyholder:null,invite:null,inviteError:"",link:null,invites:[],wearerTasks:[],held:[],creatingAccount:false};
+    let revision=0;
+
+    $("loginTab").addEventListener("click",()=>switchTab("login"));
+    $("signupTab").addEventListener("click",()=>switchTab("signup"));
+    function switchTab(tab){$("loginTab").classList.toggle("active",tab==="login");$("signupTab").classList.toggle("active",tab==="signup");show($("loginForm"),tab==="login");show($("signupForm"),tab==="signup")}
+    if(inviteCode)switchTab("signup");
+    $("logoutButton").addEventListener("click",()=>signOut(auth));
+
+    $("loginForm").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const data=Object.fromEntries(new FormData(event.target));
+      show($("loginError"),false);
+      try{await signInWithEmailAndPassword(auth,accountEmail(data.account),data.password)}
+      catch(error){notice($("loginError"),error?.code==="auth/invalid-credential"?"帳號或密碼不正確。":"登入失敗，請稍後再試。",{},true)}
+    });
+    $("signupForm").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const data=Object.fromEntries(new FormData(event.target));
+      show($("signupError"),false);
+      state.creatingAccount=true;
+      try{
+        const credential=await createUserWithEmailAndPassword(auth,accountEmail(data.account),data.password);
+        await createKeyholderProfile(credential.user.uid,String(data.account).trim().toLowerCase(),data.displayName);
+      }catch(error){
+        notice($("signupError"),error?.code==="auth/email-already-in-use"?"這個帳號名稱已被使用。":"建立帳號失敗，請稍後再試。",{},true);
+      }finally{state.creatingAccount=false;void loadAccount(auth.currentUser)}
+    });
+    $("setupForm").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const user=auth.currentUser;if(!user)return;
+      const data=Object.fromEntries(new FormData(event.target));
+      try{await createKeyholderProfile(user.uid,user.email.split("@")[0],data.displayName);await loadAccount(user)}
+      catch{notice($("setupError"),"建立帳號失敗，請稍後再試。",{},true)}
+    });
+    function createKeyholderProfile(uid,username,displayName){
+      return setDoc(doc(db,"keyholders",uid),{username,displayName:String(displayName||username).trim().slice(0,40)||username,adultConfirmed:true,createdAt:new Date().toISOString()});
+    }
+
+    onAuthStateChanged(auth,user=>{if(!state.creatingAccount)void loadAccount(user)});
+
+    async function loadAccount(user){
+      const current=++revision;
+      Object.assign(state,{uid:user?.uid||null,member:null,keyholder:null,invite:null,inviteError:"",link:null,invites:[],wearerTasks:[],held:[]});
+      for(const id of ["inviteSection","signedOutSection","setupSection","wearerSection","keyholderSection","accountSection","logoutButton"])show($(id),false);
+      notice($("pageStatus"),"正在確認登入狀態…");
+      try{
+        if(inviteCode)await loadInvite();
+        if(!user){if(current!==revision)return;show($("pageStatus"),false);show($("signedOutSection"));render();return}
+        const [memberSnap,keyholderSnap]=await Promise.all([readMemberProfile(app,user.uid),getDoc(doc(db,"keyholders",user.uid))]);
+        if(current!==revision)return;
+        if(memberSnap.exists()&&memberSnap.data().deleted!==true)state.member={uid:user.uid,...memberSnap.data()};
+        if(keyholderSnap.exists())state.keyholder={uid:user.uid,...keyholderSnap.data()};
+        show($("logoutButton"));
+        if(!state.member&&!state.keyholder){show($("pageStatus"),false);show($("setupSection"));render();return}
+        await Promise.all([state.member?loadWearer():null,loadHeld()]);
+        if(current!==revision)return;
+        show($("pageStatus"),false);render();
+      }catch(error){
+        if(current!==revision)return;
+        console.warn("Keyholder page could not load.",error);
+        notice($("pageStatus"),"無法讀取帳號資料，請檢查網路後重新整理。",{},true);
+      }
+    }
+
+    async function loadInvite(){
+      try{
+        const snap=await getDoc(doc(db,"keyholderInvites",inviteCode));
+        state.invite=snap.exists()?{code:inviteCode,...snap.data()}:null;
+      }catch{state.invite=null}
+    }
+    async function loadWearer(){
+      const uid=state.uid;
+      const [linkSnap,inviteSnap,taskSnap]=await Promise.all([
+        getDoc(doc(db,"keyholderLinks",uid)),
+        getDocs(query(collection(db,"keyholderInvites"),where("wearerId","==",uid))),
+        getDocs(query(collection(db,"keyholderTasks"),where("wearerId","==",uid)))
+      ]);
+      state.link=linkSnap.exists()?linkSnap.data():null;
+      state.invites=inviteSnap.docs.map(d=>({code:d.id,...d.data()})).filter(item=>inviteState(item,Date.now())==="open");
+      state.wearerTasks=sortTasks(taskSnap.docs.map(d=>({id:d.id,...d.data()})));
+    }
+    async function loadHeld(){
+      const uid=state.uid;
+      const snap=await getDocs(query(collection(db,"keyholderLinks"),where("keyholderId","==",uid)));
+      const links=snap.docs.map(d=>d.data());
+      state.held=await Promise.all(links.map(async link=>{
+        const tasks=await getDocs(query(collection(db,"keyholderTasks"),where("wearerId","==",link.wearerId),where("keyholderId","==",uid)));
+        return {...link,tasks:sortTasks(tasks.docs.map(d=>({id:d.id,...d.data()}))),history:null,historyDays:HISTORY_DAYS,historyState:""};
+      }));
+    }
+    function sortTasks(tasks){return tasks.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))}
+    function myName(){return state.member?.profile?.displayName||state.member?.username||state.keyholder?.displayName||"持鑰者"}
+
+    function render(){
+      renderInvite();
+      if(state.member){show($("wearerSection"));renderWearer()}
+      if(state.member||state.keyholder){show($("keyholderSection"));renderHeld()}
+      if(state.keyholder&&!state.member){show($("accountSection"));$("accountLabel").textContent=copy("持鑰者 · {name}",{name:state.keyholder.displayName})}
+    }
+
+    function renderInvite(){
+      if(!inviteCode)return;
+      show($("inviteSection"));
+      const invite=state.invite,accept=$("acceptInviteButton"),status=$("inviteStatus");
+      show(accept,false);show(status,false);
+      if(!invite){$("inviteTitle").textContent=copy("這個邀請連結無效。");$("inviteText").textContent="";return}
+      $("inviteTitle").textContent=copy("{name} 邀請你成為持鑰者",{name:invite.wearerName});
+      $("inviteText").textContent=copy("接受後，你可以查看 {name} 的驗證紀錄並指派任務。對方可以隨時解除。",{name:invite.wearerName});
+      const stateName=inviteState(invite,Date.now());
+      if(state.inviteError)return notice(status,state.inviteError,{},true);
+      if(stateName==="accepted"&&invite.keyholderId===state.uid)return notice(status,"已成為持鑰者。");
+      const messages={accepted:"這個邀請已被使用。",revoked:"這個邀請已被撤回。",expired:"這個邀請已過期，請對方重新建立。"};
+      if(messages[stateName])return notice(status,messages[stateName],{},true);
+      if(!state.uid)return notice(status,"請先登入或建立持鑰者帳號，再接受邀請。");
+      if(invite.wearerId===state.uid)return notice(status,"這是你自己建立的邀請。請把連結傳給你的持鑰者。");
+      if(state.member||state.keyholder)show(accept);
+    }
+    $("acceptInviteButton").addEventListener("click",async()=>{
+      const invite=state.invite,uid=state.uid;if(!invite||!uid)return;
+      const button=$("acceptInviteButton");button.disabled=true;notice($("inviteStatus"),"正在接受邀請…");
+      try{
+        const now=new Date().toISOString(),batch=writeBatch(db);
+        batch.set(doc(db,"keyholderLinks",invite.wearerId),{wearerId:invite.wearerId,keyholderId:uid,wearerName:invite.wearerName,keyholderName:myName().slice(0,40),inviteCode:invite.code,createdAt:now});
+        batch.update(doc(db,"keyholderInvites",invite.code),{status:"accepted",keyholderId:uid,acceptedAt:now});
+        await batch.commit();
+        history.replaceState(null,"",location.pathname);
+        await loadAccount(auth.currentUser);
+        state.invite={...invite,status:"accepted",keyholderId:uid};show($("inviteSection"));renderInvite();
+      }catch(error){
+        console.warn("Invite acceptance failed.",error);
+        state.inviteError="無法接受邀請。對方可能已經有持鑰者，或邀請已失效。";renderInvite();
+      }finally{button.disabled=false}
+    });
+
+    function renderWearer(){
+      const link=state.link;
+      show($("wearerInvite"),!link);
+      $("wearerLink").innerHTML=link
+        ?`<div class="item"><div class="item-head"><div><h3>${esc(copy("持鑰者：{name}",{name:link.keyholderName}))}</h3><p class="muted">${esc(copy("自 {date} 起",{date:formatDay(link.createdAt)}))}</p></div><button class="button danger" type="button" data-action="end-own-link">${esc(copy("解除持鑰關係"))}</button></div></div>`
+        :`<p class="muted">${esc(copy("目前沒有持鑰者。"))}</p>`;
+      $("inviteList").innerHTML=state.invites.map(item=>{
+        const url=inviteUrl(location,item.code);
+        return `<div class="item"><p class="muted">${esc(copy("有效至 {date}",{date:formatDay(item.expiresAt)}))}</p><div class="invite-link"><input readonly value="${esc(url)}" aria-label="invite link"><button class="button" type="button" data-action="copy-invite" data-url="${esc(url)}">${esc(copy("複製"))}</button><button class="button quiet" type="button" data-action="revoke-invite" data-code="${esc(item.code)}">${esc(copy("撤回"))}</button></div></div>`;
+      }).join("");
+      $("wearerTasks").innerHTML=state.wearerTasks.length?state.wearerTasks.map(task=>taskItem(task,task.status==="assigned"?[["mark-done","回報完成","primary"]]:[])).join(""):`<p class="muted">${esc(copy("目前沒有任務。"))}</p>`;
+    }
+    function taskItem(task,actions){
+      const label=TASK_STATUS[task.status]||task.status;
+      const buttons=actions.map(([action,text,kind])=>`<button class="button ${kind||""}" type="button" data-action="${action}" data-task="${esc(task.id)}">${esc(copy(text))}</button>`).join("");
+      return `<div class="item"><div class="item-head"><span class="muted">${esc(copy("期限 {date}",{date:task.dueDate}))}</span><span class="pill ${esc(task.status)}">${esc(copy(label))}</span></div><p>${esc(task.instruction)}</p>${buttons?`<div class="actions">${buttons}</div>`:""}</div>`;
+    }
+
+    $("createInviteButton").addEventListener("click",async()=>{
+      const button=$("createInviteButton");button.disabled=true;
+      try{
+        const code=createInviteCode(crypto);
+        await setDoc(doc(db,"keyholderInvites",code),{wearerId:state.uid,wearerName:myName().slice(0,40),status:"open",createdAt:new Date().toISOString(),expiresAt:new Date(Date.now()+INVITE_DAYS*86400000)});
+        await loadWearer();renderWearer();show($("wearerStatus"),false);
+      }catch(error){console.warn(error);notice($("wearerStatus"),"無法建立邀請，請稍後再試。",{},true)}
+      finally{button.disabled=false}
+    });
+
+    function renderHeld(){
+      const cards=$("wearerCards");
+      if(!state.held.length){cards.innerHTML=`<p class="muted">${esc(copy("你目前沒有持有任何人的鑰匙。請對方在「持鑰者」頁面建立邀請連結傳給你。"))}</p>`;return}
+      cards.innerHTML=state.held.map((link,index)=>{
+        const history=link.history
+          ?`<div class="history">${link.history.map(day=>day.submission
+              ?`<figure>${safeImage(day.submission.imageDataUrl)?`<img src="${esc(day.submission.imageDataUrl)}" alt="${esc(day.date)}" loading="lazy">`:""}<figcaption>${esc(day.date)}${day.submission.taskCode?` · ${esc(copy("任務碼"))} ${esc(day.submission.taskCode)}`:""}<br>${esc(day.submission.taskInstruction||"")}</figcaption></figure>`
+              :`<figure><div class="missing">${esc(day.date)}<br>${esc(copy("沒有提交"))}</div></figure>`).join("")}</div>
+             <div class="actions"><button class="button" type="button" data-action="load-more-history" data-index="${index}">${esc(copy("載入更早的紀錄"))}</button></div>`
+          :`<div class="actions" style="justify-content:flex-start"><button class="button" type="button" data-action="load-history" data-index="${index}">${esc(copy("載入驗證紀錄"))}</button></div>`;
+        const tasks=link.tasks.length?link.tasks.map(task=>taskItem(task,task.status==="assigned"?[["cancel-task","取消任務","quiet"]]:task.status==="done"?[["approve-task","通過","primary"],["reject-task","不通過",""]]:[])).join(""):`<p class="muted">${esc(copy("目前沒有任務。"))}</p>`;
+        return `<article class="wearer"><div class="item-head"><h3>${esc(link.wearerName)}</h3><button class="button quiet" type="button" data-action="end-held-link" data-index="${index}">${esc(copy("解除"))}</button></div>
+          <h3 style="margin-top:14px">${esc(copy("近 {days} 天驗證紀錄",{days:link.historyDays}))}</h3>${link.historyState?`<p class="status ${link.historyState==="error"?"error":""}">${esc(copy(link.historyState==="error"?"無法讀取驗證紀錄。":"正在讀取…"))}</p>`:""}${history}
+          <h3 style="margin-top:18px">${esc(copy("指派任務"))}</h3>
+          <form data-assign="${index}"><div class="row"><label>${esc(copy("任務內容"))}<textarea name="instruction" maxlength="300" required></textarea></label><label>${esc(copy("期限"))}<input type="date" name="dueDate" value="${esc(taipeiDate(new Date()))}" required></label></div><p class="status hidden" role="status" data-assign-status></p><div class="actions"><button class="button primary" type="submit">${esc(copy("送出任務"))}</button></div></form>
+          <div class="list">${tasks}</div></article>`;
+      }).join("");
+    }
+
+    async function loadHistory(link,days){
+      link.historyState="loading";link.historyDays=days;renderHeld();
+      try{
+        const dates=historyDates(new Date(),days);
+        // One get per day by document id: the rules allow a keyholder to read
+        // a single submission, never to list the collection.
+        const snaps=await Promise.all(dates.map(date=>getDoc(doc(db,"submissions",`${link.wearerId}_${date}`))));
+        link.history=dates.map((date,i)=>({date,submission:snaps[i].exists()?snaps[i].data():null}));
+        link.historyState="";
+      }catch(error){console.warn(error);link.historyState="error"}
+      renderHeld();
+    }
+
+    document.addEventListener("submit",async event=>{
+      const form=event.target.closest("form[data-assign]");if(!form)return;
+      event.preventDefault();
+      const link=state.held[Number(form.dataset.assign)],status=form.querySelector("[data-assign-status]");
+      const data=Object.fromEntries(new FormData(form)),instruction=String(data.instruction||"").trim();
+      if(instruction.length<2)return notice(status,"請輸入至少 2 個字。",{},true);
+      const button=form.querySelector('[type="submit"]');button.disabled=true;
+      try{
+        const ref=doc(collection(db,"keyholderTasks"));
+        const task={wearerId:link.wearerId,keyholderId:state.uid,instruction,dueDate:data.dueDate,status:"assigned",createdAt:new Date().toISOString()};
+        await setDoc(ref,task);
+        link.tasks=sortTasks([{id:ref.id,...task},...link.tasks]);renderHeld();
+        const fresh=document.querySelector(`form[data-assign="${form.dataset.assign}"] [data-assign-status]`);if(fresh)notice(fresh,"任務已送出。");
+      }catch(error){console.warn(error);notice(status,"操作失敗，請稍後再試。",{},true);button.disabled=false}
+    });
+
+    document.addEventListener("click",async event=>{
+      const button=event.target.closest("[data-action]");if(!button)return;
+      const action=button.dataset.action,link=state.held[Number(button.dataset.index)];
+      const run=async work=>{button.disabled=true;try{await work()}catch(error){console.warn(error);alert(copy("操作失敗，請稍後再試。"))}finally{button.disabled=false}};
+      const updateTask=(id,fields)=>setDoc(doc(db,"keyholderTasks",id),fields,{merge:true});
+      const heldTask=id=>state.held.flatMap(item=>item.tasks).find(task=>task.id===id);
+      switch(action){
+        case "copy-invite":
+          try{await navigator.clipboard.writeText(button.dataset.url);button.textContent=copy("已複製")}catch{button.previousElementSibling.select()}
+          break;
+        case "revoke-invite":
+          await run(async()=>{await setDoc(doc(db,"keyholderInvites",button.dataset.code),{status:"revoked"},{merge:true});await loadWearer();renderWearer()});break;
+        case "end-own-link":
+          if(!confirm(copy("確定要解除與 {name} 的持鑰關係？對方將無法再查看你的紀錄。",{name:state.link.keyholderName})))return;
+          await run(async()=>{await deleteDoc(doc(db,"keyholderLinks",state.uid));await loadWearer();renderWearer()});break;
+        case "end-held-link":
+          if(!confirm(copy("解除持鑰關係")+"?"))return;
+          await run(async()=>{await deleteDoc(doc(db,"keyholderLinks",link.wearerId));await loadHeld();renderHeld()});break;
+        case "mark-done":
+          await run(async()=>{const fields={status:"done",completedAt:new Date().toISOString()};await updateTask(button.dataset.task,fields);Object.assign(state.wearerTasks.find(t=>t.id===button.dataset.task),fields);renderWearer()});break;
+        case "cancel-task": case "approve-task": case "reject-task":
+          await run(async()=>{const fields={status:{"cancel-task":"cancelled","approve-task":"approved","reject-task":"rejected"}[action],reviewedAt:new Date().toISOString()};await updateTask(button.dataset.task,fields);Object.assign(heldTask(button.dataset.task),fields);renderHeld()});break;
+        case "load-history": await loadHistory(link,HISTORY_DAYS);break;
+        case "load-more-history": await loadHistory(link,link.historyDays+HISTORY_DAYS);break;
+      }
+    });
+
+    $("deleteKeyholderButton").addEventListener("click",async()=>{
+      const user=auth.currentUser;if(!user||state.member)return;
+      if(!confirm(copy("確定永久刪除持鑰者帳號？所有持鑰關係與你指派的任務都會刪除。")))return;
+      const password=prompt(copy("請輸入目前密碼以確認刪除："));if(!password)return;
+      try{
+        await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,password));
+        const links=await getDocs(query(collection(db,"keyholderLinks"),where("keyholderId","==",user.uid)));
+        // A keyholder can read tasks only while the link exists, so remove
+        // each wearer's tasks before ending that link.
+        for(const link of links.docs){
+          const tasks=await getDocs(query(collection(db,"keyholderTasks"),where("wearerId","==",link.id),where("keyholderId","==",user.uid)));
+          await Promise.allSettled(tasks.docs.map(item=>deleteDoc(item.ref)));
+          await deleteDoc(link.ref);
+        }
+        await deleteDoc(doc(db,"keyholders",user.uid));
+        await deleteUser(user);
+      }catch(error){alert(copy(error?.code==="auth/invalid-credential"?"密碼不正確，帳號未刪除。":"帳號刪除未完成，請檢查網路後再試。"))}
+    });
+
+    syncCopy();
+  </script>
+</body>
+</html>
