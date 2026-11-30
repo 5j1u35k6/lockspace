@@ -24,7 +24,7 @@ test('daily task requests share an in-flight read and reuse same-day task',async
   const fn=html.slice(html.indexOf('    const pendingDailyTasks ='),html.indexOf('    async function createDailyTask'));
   let calls=0,resolve;
   const pending=new Promise(r=>{resolve=r;});
-  const ctx=vm.createContext({state:{member:{uid:'u'},dailyTask:null},taipeiDate:()=> '2026-11-27',normalizeTask:x=>x,createDailyTask:()=>{calls++;return pending;},Map,Promise});
+  const ctx=vm.createContext({state:{member:{uid:'u'},dailyTask:null},memberDate:()=> '2026-11-27',normalizeTask:x=>x,createDailyTask:()=>{calls++;return pending;},Map,Promise});
   vm.runInContext(fn+'\nthis.load=loadOrCreateDailyTask;',ctx);
   const a=ctx.load(),b=ctx.load();assert.equal(calls,1);resolve({ownerId:'u',taskDate:'2026-11-27'});ctx.state.dailyTask=await a;await b;await ctx.load();assert.equal(calls,1);
   ctx.state.member.uid='other';await ctx.load();assert.equal(calls,2);

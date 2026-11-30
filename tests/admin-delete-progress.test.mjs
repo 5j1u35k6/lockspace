@@ -31,7 +31,7 @@ test('member deletion signals pending immediately, deduplicates clicks, and quer
   resolveRead({exists:()=>true,data:()=>({username:'fixture'})});
   await removal;
   assert.equal(writes,1);
-  assert.equal(deleted,2);
+  assert.equal(deleted,4); // birth proof, preferences, streak, push subscription
   assert.equal(context.allMembers.length,0);
   assert.equal(context.operationLocks.size,0);
 });

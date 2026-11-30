@@ -1,3 +1,9 @@
+## 0.30.0 — 2026-11-30
+
+- Track daily streaks (current and best) per member and show them on the home page, with an at-risk warning when today is not submitted yet.
+- Add an installable web app manifest, a reminder-only service worker, and opt-in Web Push reminders sent hourly by a GitHub Actions job (off until configured).
+- Firestore rules: daily tasks and submissions must be dated today in Taipei time (UTC+8, 10-minute grace after midnight); streaks can only grow one submitted day at a time.
+
 ## 0.29.0 — 2026-11-30
 
 - Split registration into four steps (basic info and ID proof, body details, lock details, confirm) with a progress bar; each step checks its required fields before moving on. Profile editing still shows every section.

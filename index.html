@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.29.0">
+  <meta name="application-version" content="0.30.0">
   <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#090a09">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <script>
     try {
@@ -307,6 +310,19 @@
     .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .review-result { color: var(--muted); font-size: 13px; }
     .notification-list { display: grid; gap: 9px; }
+    .streak-card { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+    .streak-card.at-risk { border-color: #efd59e66; }
+    .streak-card.urgent { border-color: var(--red); background: #ff91a610; }
+    .streak-head { display: flex; align-items: center; gap: 12px; }
+    .streak-flame { font-size: 28px; line-height: 1; }
+    .streak-head strong { display: block; font-size: 20px; }
+    .streak-head small { color: var(--muted); font-size: 13px; }
+    .streak-message { margin: 10px 0 0; font-size: 14px; }
+    .streak-card.at-risk .streak-message { color: var(--amber); }
+    .streak-card.urgent .streak-message { color: var(--red); font-weight: 700; }
+    .streak-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .streak-actions .button:empty { display: none; }
+    .streak-zone { font-size: 12px; }
     .notification-item { padding: 12px 14px; border-left: 3px solid var(--lime); background: #ffffff08; }
     .notification-item p { margin: 4px 0 0; white-space: pre-wrap; }
     .notification-button { position: relative; }
@@ -365,7 +381,7 @@
       .option-menu { grid-template-columns: 1fr; }
     }
   </style>
-  <link rel="stylesheet" href="welcome.css?v=0.29.0">
+  <link rel="stylesheet" href="welcome.css?v=0.30.0">
 </head>
 <body>
   <button id="authLanguageButton" class="language-button auth-language-button" type="button" aria-label="選擇語言" title="選擇語言"><span class="globe-icon" aria-hidden="true"></span></button>
@@ -455,7 +471,7 @@
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v0.29.0</p>
+      <p class="version-stamp">Lockspace v0.30.0</p>
     </section>
   </main>
 
@@ -617,7 +633,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.29.0</p>
+      <p class="version-stamp">Lockspace v0.30.0</p>
     </form>
   </main>
 
@@ -649,6 +665,13 @@
           <button id="openTaskButton" class="member-action member-action-primary" type="button"><span class="member-action-icon" aria-hidden="true">↗</span><span><strong>抽選今日驗證</strong><small>開啟今天的任務並提交驗證</small></span></button>
           <button id="taskIdeaButton" class="member-action" type="button"><span class="member-action-icon" aria-hidden="true">＋</span><span><strong>提出任務點子</strong><small>分享你想拍攝的地點與驗證點子</small></span></button>
         </div>
+        <section id="streakCard" class="streak-card hidden" aria-live="polite" data-no-translate>
+          <div class="streak-head"><span class="streak-flame" aria-hidden="true">🔥</span><div><strong id="streakCount"></strong><small id="streakBest"></small></div></div>
+          <p id="streakMessage" class="streak-message"></p>
+          <div class="streak-actions"><button id="streakReminderButton" class="button secondary hidden" type="button"></button></div>
+          <p id="streakReminderNote" class="muted hidden" role="status"></p>
+          <p id="streakZone" class="muted streak-zone"></p>
+        </section>
         <div class="member-value-strip" aria-label="平台特色">
           <span><b>🎲 每日任務</b><small>每天都有新的挑戰</small></span>
           <span><b>💡 任務提案</b><small>分享拍攝地點與驗證點子</small></span>
@@ -670,7 +693,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.29.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.30.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -696,7 +719,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.29.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.30.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -785,11 +808,12 @@
     <div class="guide-content"><span class="guide-icon" data-guide-icon aria-hidden="true"></span><h2 id="guideTitle" data-guide-title tabindex="-1"></h2><p class="guide-entry" data-guide-entry></p><div class="guide-example" data-guide-example aria-hidden="true"></div><p data-guide-body></p></div>
     <div class="guide-actions"><button class="button secondary" type="button" data-guide-back>上一步</button><button class="button primary" type="button" data-guide-next>下一步</button></div>
   </dialog>
-  <script src="entry.js?v=0.29.0"></script>
+  <script src="entry.js?v=0.30.0"></script>
   <script type="module">
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=0.29.0";
+    import { createOnboarding } from "./onboarding.js?v=0.30.0";
     import { readReturnCache, writeReturnCache, clearReturnCache } from "./return-cache.js";
+    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { nextBadgeState, badgeStatus, newBadgeId } from "./badge-streak.js";
     import { badgeCopy, formatBadgeDate } from "./badge-copy.js";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -942,8 +966,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.29.0";
+    const APP_VERSION = "0.30.0";
     const RELEASE_NOTES = [
+      { version:"0.30.0", date:"2026-11-30", changes:["首頁新增連續紀錄，今天尚未提交時會提醒你連續紀錄即將中斷。","每日任務固定以台北時間（UTC+8）午夜換日，無法再提交過去或未來的日期。"] },
       { version:"0.29.0", date:"2026-11-30", changes:["註冊改成分頁填寫並顯示進度條，一次只填一個部分。","身高、體重與鎖具資料改為必填。","證件照片在查驗完成後立即刪除，只保留查驗結果。"] },
       { version:"0.28.1", date:"2026-11-30", changes:["註冊與儲存會即時顯示進度，減少送出後的等待。"] },
       { version:"0.28.0", date:"2026-11-30", changes:["每日新抽選改為隨機驗證碼或指定地點的鎖具外觀照片。"] },
@@ -1017,7 +1042,8 @@
       reviewSummaryCache: new Map(),
       members: new Map(),
       feedback: [],
-      dailyTask: null
+      dailyTask: null,
+      clock: null
     };
 
     const CODE_TASK = { type: "驗證任務碼", instruction: "將今日隨機任務碼寫在紙條上，與鎖具外觀同框拍照。" };
@@ -1092,6 +1118,8 @@
     document.getElementById("logoutButton").addEventListener("click", logout);
     document.getElementById("editProfileButton").addEventListener("click", editProfile);
     document.getElementById("openTaskButton").addEventListener("click", openTask);
+    document.getElementById("streakReminderButton").addEventListener("click", toggleReminders);
+    document.getElementById("languageSelect").addEventListener("change", renderStreakCard);
     document.getElementById("refreshFeedButton").addEventListener("click", () => void loadSubmissions());
     document.getElementById("loadMoreFeedButton").addEventListener("click", () => void loadSubmissions({ append: true }));
     document.getElementById("feedFilter").addEventListener("change", renderFeed);
@@ -1361,7 +1389,8 @@
       void loadOwnerBadges([state.member.uid]);
       homeNavigation.ready();
       onboarding.resume();
-      const results = await Promise.allSettled([checkAdmin(), feedLoadedAt && Date.now() - feedLoadedAt < 60000 ? Promise.resolve(renderFeed()) : loadSubmissions(), loadFeedbackNotifications()]);
+      renderStreakCard();
+      const results = await Promise.allSettled([ensureMemberClock(), checkAdmin(), feedLoadedAt && Date.now() - feedLoadedAt < 60000 ? Promise.resolve(renderFeed()) : loadSubmissions(), loadFeedbackNotifications()]);
       results.forEach(result => {
         if (result.status === "rejected") console.warn("Optional dashboard data could not be loaded.", result.reason);
       });
@@ -1375,13 +1404,6 @@
       if (!viewer || viewer !== auth.currentUser?.uid) return;
       const revision = ++taskViewRevision;
       const upload = document.getElementById("upload");
-      const date = taipeiDate();
-      const submissionId = viewer + "_" + date;
-      if (photoTaskId !== submissionId) {
-        clearPhotoDraft();
-        document.getElementById("upload").reset();
-        photoTaskId = submissionId;
-      }
       document.getElementById("taskSubmissionStatus").classList.add("hidden");
       retryDailyTask.classList.add("hidden");
       upload.classList.add("hidden");
@@ -1389,6 +1411,16 @@
       document.getElementById("taskType").textContent = "";
       document.getElementById("taskInstruction").textContent = "正在抽選今日驗證…";
       showOnly(taskPage);
+      // The member's time zone decides which day's task this is.
+      await withTimeout(ensureMemberClock(), 6000, "clock-load-timeout").catch(error => console.warn("Member time zone could not be loaded.", error));
+      if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
+      const date = memberDate();
+      const submissionId = viewer + "_" + date;
+      if (photoTaskId !== submissionId) {
+        clearPhotoDraft();
+        document.getElementById("upload").reset();
+        photoTaskId = submissionId;
+      }
       try {
         const submitted = state.posts.some(post => post.id === submissionId)
           ? true : getDoc(doc(db, "submissions", submissionId)).then(snapshot => snapshot.exists());
@@ -1398,11 +1430,185 @@
         renderDailyTask();
         upload.classList.toggle("hidden", alreadySubmitted);
         document.getElementById("taskSubmissionStatus").classList.toggle("hidden", !alreadySubmitted);
+        // Repairs a streak update that failed after an earlier submission.
+        if (alreadySubmitted) void recordStreak(viewer, date).catch(error => console.warn("Streak could not be updated.", error));
       } catch {
         if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
         document.getElementById("taskInstruction").textContent = "暫時無法取得今日驗證，請再試一次。";
         retryDailyTask.classList.remove("hidden");
       }
+    }
+
+    // Lockspace runs on Taipei time (UTC+8) for every member: daily tasks roll over at Taipei midnight.
+    function memberTimeZone() {
+      return DEFAULT_TIME_ZONE;
+    }
+    function memberDate() {
+      return localDate(memberTimeZone());
+    }
+
+    // Web Push public (VAPID) key. Leave empty to hide push reminders; see README "連續紀錄提醒".
+    const PUSH_PUBLIC_KEY = "";
+    const STREAK_TEXT = {
+      "zh-Hant":{count:"連續 {n} 天",none:"還沒有連續紀錄",best:"最佳紀錄 {n} 天",done:"今天已完成，明天記得回來。",atRisk:"今天還沒提交，連續紀錄將在 {time}後中斷。",broken:"連續紀錄已中斷（之前 {n} 天），今天提交即可重新開始。",start:"提交今日驗證，開始累積連續紀錄。",hours:"{n} 小時",minutes:"{n} 分鐘",zone:"每日任務以台北時間（UTC+8）午夜換日。",remindOn:"開啟每日推播提醒",remindOff:"關閉推播提醒",remindActive:"每天 {hour}:00 若尚未提交，會推播提醒你。",remindIos:"iPhone／iPad 請先用 Safari「加入主畫面」，再從主畫面開啟 Lockspace，才能開啟推播。",remindUnsupported:"這個瀏覽器不支援推播提醒。",remindDenied:"通知權限已被封鎖，請到瀏覽器設定允許 Lockspace 發送通知。",remindFailed:"推播提醒設定失敗，請稍後再試。",working:"處理中…"},
+      en:{count:"{n}-day streak",none:"No streak yet",best:"Best: {n} days",done:"Done for today. Come back tomorrow.",atRisk:"You haven't submitted today. Your streak ends in {time}.",broken:"Your {n}-day streak ended. Submit today to start again.",start:"Submit today's verification to start a streak.",hours:"{n} h",minutes:"{n} min",zone:"Daily tasks reset at midnight Taipei time (UTC+8).",remindOn:"Turn on daily push reminder",remindOff:"Turn off push reminder",remindActive:"If you haven't submitted by {hour}:00, we'll send a reminder.",remindIos:"On iPhone or iPad, add Lockspace to your Home Screen in Safari and open it from there to enable reminders.",remindUnsupported:"This browser does not support push reminders.",remindDenied:"Notifications are blocked. Allow them for Lockspace in your browser settings.",remindFailed:"Could not set up reminders. Please try again later.",working:"Working…"},
+      ja:{count:"{n}日連続",none:"連続記録はまだありません",best:"最高記録 {n}日",done:"今日は完了です。また明日。",atRisk:"今日はまだ提出していません。あと{time}で連続記録が途切れます。",broken:"{n}日の連続記録が途切れました。今日提出すると再スタートできます。",start:"今日の認証を提出して連続記録を始めましょう。",hours:"{n}時間",minutes:"{n}分",zone:"毎日のタスクは台北時間（UTC+8）の午前0時に切り替わります。",remindOn:"毎日のプッシュ通知をオン",remindOff:"プッシュ通知をオフ",remindActive:"{hour}:00までに未提出ならお知らせします。",remindIos:"iPhone／iPadではSafariで「ホーム画面に追加」し、ホーム画面から開くと通知を有効にできます。",remindUnsupported:"このブラウザはプッシュ通知に対応していません。",remindDenied:"通知がブロックされています。ブラウザ設定でLockspaceの通知を許可してください。",remindFailed:"通知を設定できませんでした。後でもう一度お試しください。",working:"処理中…"},
+      ko:{count:"{n}일 연속",none:"아직 연속 기록이 없습니다",best:"최고 기록 {n}일",done:"오늘은 완료했어요. 내일 또 만나요.",atRisk:"오늘 아직 제출하지 않았습니다. {time} 후 연속 기록이 끊깁니다.",broken:"{n}일 연속 기록이 끊겼습니다. 오늘 제출하면 다시 시작합니다.",start:"오늘의 인증을 제출하고 연속 기록을 시작하세요.",hours:"{n}시간",minutes:"{n}분",zone:"일일 작업은 타이베이 시간(UTC+8) 자정에 바뀝니다.",remindOn:"매일 푸시 알림 켜기",remindOff:"푸시 알림 끄기",remindActive:"{hour}:00까지 제출하지 않으면 알림을 보냅니다.",remindIos:"iPhone/iPad에서는 Safari에서 '홈 화면에 추가'한 뒤 홈 화면에서 열어야 알림을 켤 수 있습니다.",remindUnsupported:"이 브라우저는 푸시 알림을 지원하지 않습니다.",remindDenied:"알림이 차단되어 있습니다. 브라우저 설정에서 Lockspace 알림을 허용해 주세요.",remindFailed:"알림을 설정하지 못했습니다. 잠시 후 다시 시도해 주세요.",working:"처리 중…"},
+      vi:{count:"Chuỗi {n} ngày",none:"Chưa có chuỗi ngày",best:"Kỷ lục: {n} ngày",done:"Hôm nay đã xong. Hẹn bạn ngày mai.",atRisk:"Hôm nay bạn chưa gửi. Chuỗi sẽ kết thúc sau {time}.",broken:"Chuỗi {n} ngày đã kết thúc. Gửi hôm nay để bắt đầu lại.",start:"Gửi xác minh hôm nay để bắt đầu chuỗi.",hours:"{n} giờ",minutes:"{n} phút",zone:"Nhiệm vụ hằng ngày đổi lúc nửa đêm giờ Đài Bắc (UTC+8).",remindOn:"Bật nhắc nhở đẩy hằng ngày",remindOff:"Tắt nhắc nhở đẩy",remindActive:"Nếu đến {hour}:00 bạn chưa gửi, chúng tôi sẽ nhắc bạn.",remindIos:"Trên iPhone/iPad, hãy dùng Safari để “Thêm vào Màn hình chính” rồi mở Lockspace từ đó để bật nhắc nhở.",remindUnsupported:"Trình duyệt này không hỗ trợ nhắc nhở đẩy.",remindDenied:"Thông báo đang bị chặn. Hãy cho phép Lockspace trong cài đặt trình duyệt.",remindFailed:"Không thể bật nhắc nhở. Vui lòng thử lại sau.",working:"Đang xử lý…"},
+      ms:{count:"Berturut-turut {n} hari",none:"Belum ada rekod berturut-turut",best:"Terbaik: {n} hari",done:"Selesai untuk hari ini. Jumpa esok.",atRisk:"Anda belum menghantar hari ini. Rekod berturut-turut tamat dalam {time}.",broken:"Rekod {n} hari anda telah tamat. Hantar hari ini untuk bermula semula.",start:"Hantar pengesahan hari ini untuk memulakan rekod berturut-turut.",hours:"{n} jam",minutes:"{n} minit",zone:"Tugasan harian bertukar pada tengah malam waktu Taipei (UTC+8).",remindOn:"Hidupkan peringatan tolak harian",remindOff:"Matikan peringatan tolak",remindActive:"Jika anda belum menghantar sebelum {hour}:00, kami akan mengingatkan anda.",remindIos:"Pada iPhone/iPad, tambah Lockspace ke Skrin Utama melalui Safari dan buka dari situ untuk menghidupkan peringatan.",remindUnsupported:"Pelayar ini tidak menyokong peringatan tolak.",remindDenied:"Pemberitahuan disekat. Benarkan Lockspace dalam tetapan pelayar.",remindFailed:"Peringatan tidak dapat disediakan. Sila cuba lagi nanti.",working:"Sedang diproses…"},
+      fil:{count:"{n} araw na sunod-sunod",none:"Wala pang sunod-sunod na tala",best:"Pinakamahaba: {n} araw",done:"Tapos na para ngayong araw. Bumalik bukas.",atRisk:"Hindi ka pa nakakapagsumite ngayon. Matatapos ang streak mo sa loob ng {time}.",broken:"Natapos ang {n} araw mong streak. Magsumite ngayon para magsimula muli.",start:"Isumite ang verification ngayon para magsimula ng streak.",hours:"{n} oras",minutes:"{n} minuto",zone:"Nagre-reset ang daily task tuwing hatinggabi, oras ng Taipei (UTC+8).",remindOn:"I-on ang araw-araw na push reminder",remindOff:"I-off ang push reminder",remindActive:"Kung wala ka pang naisusumite pagsapit ng {hour}:00, padadalhan ka namin ng paalala.",remindIos:"Sa iPhone/iPad, idagdag ang Lockspace sa Home Screen gamit ang Safari at buksan ito mula roon para ma-on ang paalala.",remindUnsupported:"Hindi sinusuportahan ng browser na ito ang push reminder.",remindDenied:"Naka-block ang notifications. Payagan ang Lockspace sa settings ng browser.",remindFailed:"Hindi na-set up ang paalala. Pakisubukan muli mamaya.",working:"Pinoproseso…"}
+    };
+    function streakCopy(key, values = {}) {
+      const language = document.getElementById("languageSelect").value || "zh-Hant";
+      const template = STREAK_TEXT[language]?.[key] ?? STREAK_TEXT["zh-Hant"][key];
+      return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
+    }
+    const streakUi = { pushEnabled: false, busy: false, note: "" };
+    let clockLoad = null;
+    function streakRecord(streak) {
+      return { timeZone: streak.timeZone, current: streak.current, best: streak.best, lastDate: streak.lastDate, lastDay: streak.lastDay, updatedAt: serverTimestamp() };
+    }
+    function ensureMemberClock() {
+      const uid = state.member?.uid;
+      if (!uid) return Promise.resolve(null);
+      if (state.clock?.uid === uid) return Promise.resolve(state.clock);
+      if (clockLoad?.uid === uid) return clockLoad.promise;
+      const promise = (async () => {
+        const reference = doc(db, "memberStreaks", uid);
+        let streak;
+        try {
+          const snapshot = await getDoc(reference);
+          streak = snapshot.exists() ? snapshot.data() : null;
+          if (!streak || streak.timeZone !== DEFAULT_TIME_ZONE) {
+            streak = { ...emptyStreak(DEFAULT_TIME_ZONE), ...(streak || {}), timeZone: DEFAULT_TIME_ZONE };
+            await setDoc(reference, streakRecord(streak));
+          }
+        } catch (error) {
+          // Rules not deployed yet (or blocked): keep the previous Taipei rollover and hide the streak card.
+          if (error?.code !== "permission-denied") throw error;
+          streak = null;
+        }
+        if (state.member?.uid !== uid) throw new Error("session-changed");
+        state.clock = { uid, timeZone: DEFAULT_TIME_ZONE, streak, unavailable: !streak };
+        renderStreakCard();
+        void refreshPushState(uid);
+        return state.clock;
+      })().finally(() => { if (clockLoad?.promise === promise) clockLoad = null; });
+      clockLoad = { uid, promise };
+      return promise;
+    }
+    async function recordStreak(uid, date) {
+      const clock = await ensureMemberClock().catch(() => null);
+      if (!clock || clock.unavailable || clock.uid !== uid || state.member?.uid !== uid) return;
+      const next = recordSubmission(clock.streak, date);
+      if (next === clock.streak) return;
+      await setDoc(doc(db, "memberStreaks", uid), streakRecord(next));
+      if (state.clock?.uid === uid) { state.clock.streak = next; renderStreakCard(); }
+    }
+    function streakTimeLeft(minutes) {
+      return minutes >= 60 ? streakCopy("hours", { n: Math.floor(minutes / 60) }) : streakCopy("minutes", { n: Math.max(1, minutes) });
+    }
+    function isIosDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+    function isStandaloneApp() {
+      return window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+    }
+    function pushSupport() {
+      if (!PUSH_PUBLIC_KEY) return "off";
+      if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) return "ok";
+      return isIosDevice() && !isStandaloneApp() ? "ios" : "unsupported";
+    }
+    function renderStreakCard() {
+      const card = document.getElementById("streakCard");
+      const clock = state.clock?.uid === state.member?.uid ? state.clock : null;
+      card.classList.toggle("hidden", !clock || clock.unavailable);
+      if (!clock || clock.unavailable) return;
+      const zone = clock.timeZone, today = localDate(zone), status = streakStatus(clock.streak, today);
+      document.getElementById("streakCount").textContent = status.current ? streakCopy("count", { n: status.current }) : streakCopy("none");
+      document.getElementById("streakBest").textContent = status.best ? streakCopy("best", { n: status.best }) : "";
+      const message = status.state === "done" ? streakCopy("done")
+        : status.state === "at-risk" ? streakCopy("atRisk", { time: streakTimeLeft(minutesUntilMidnight(zone)) })
+        : status.state === "broken" ? streakCopy("broken", { n: status.lost })
+        : streakCopy("start");
+      const messageElement = document.getElementById("streakMessage");
+      messageElement.textContent = message;
+      card.classList.toggle("at-risk", status.state === "at-risk");
+      card.classList.toggle("urgent", status.state === "at-risk" && localHour(zone) >= DEFAULT_REMINDER_HOUR);
+      document.getElementById("streakZone").textContent = streakCopy("zone");
+      const support = pushSupport(), reminderButton = document.getElementById("streakReminderButton");
+      reminderButton.classList.toggle("hidden", support !== "ok");
+      reminderButton.disabled = streakUi.busy;
+      reminderButton.textContent = streakUi.busy ? streakCopy("working") : streakCopy(streakUi.pushEnabled ? "remindOff" : "remindOn");
+      const note = streakUi.note ? streakCopy(streakUi.note) : support === "ios" ? streakCopy("remindIos")
+        : support === "ok" && streakUi.pushEnabled ? streakCopy("remindActive", { hour: DEFAULT_REMINDER_HOUR }) : "";
+      const noteElement = document.getElementById("streakReminderNote");
+      noteElement.textContent = note;
+      noteElement.classList.toggle("hidden", !note);
+    }
+    async function pushRegistration() {
+      return navigator.serviceWorker.getRegistration("./");
+    }
+    async function refreshPushState(uid) {
+      if (pushSupport() !== "ok") return;
+      try {
+        const registration = await pushRegistration();
+        const subscription = await registration?.pushManager.getSubscription();
+        let enabled = false;
+        if (subscription && Notification.permission === "granted") {
+          const stored = await getDoc(doc(db, "pushSubscriptions", uid));
+          enabled = stored.exists() && stored.data().endpoint === subscription.endpoint;
+        }
+        if (state.member?.uid !== uid) return;
+        streakUi.pushEnabled = enabled;
+        renderStreakCard();
+      } catch (error) { console.warn("Push reminder state could not be read.", error); }
+    }
+    function pushKeyBytes(base64) {
+      const padded = (base64 + "=".repeat((4 - base64.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+      return Uint8Array.from(atob(padded), character => character.charCodeAt(0));
+    }
+    async function toggleReminders() {
+      const uid = state.member?.uid, clock = state.clock;
+      if (!uid || streakUi.busy || !clock || clock.uid !== uid || pushSupport() !== "ok") return;
+      streakUi.busy = true; streakUi.note = ""; renderStreakCard();
+      try {
+        if (streakUi.pushEnabled) {
+          const subscription = await (await pushRegistration())?.pushManager.getSubscription();
+          await deleteDoc(doc(db, "pushSubscriptions", uid));
+          await subscription?.unsubscribe().catch(() => {});
+          streakUi.pushEnabled = false;
+        } else {
+          const permission = await Notification.requestPermission();
+          if (permission !== "granted") { streakUi.note = "remindDenied"; return; }
+          await navigator.serviceWorker.register("sw.js", { scope: "./" });
+          const registration = await navigator.serviceWorker.ready;
+          const subscription = await registration.pushManager.getSubscription()
+            || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(PUSH_PUBLIC_KEY) });
+          const json = subscription.toJSON();
+          if (state.member?.uid !== uid) return;
+          await setDoc(doc(db, "pushSubscriptions", uid), {
+            endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth,
+            timeZone: clock.timeZone, reminderHour: DEFAULT_REMINDER_HOUR,
+            language: document.getElementById("languageSelect").value || "zh-Hant",
+            lastSentDate: "", updatedAt: serverTimestamp()
+          });
+          streakUi.pushEnabled = true;
+        }
+      } catch (error) {
+        console.warn("Push reminder could not be changed.", error);
+        if (state.member?.uid === uid) streakUi.note = "remindFailed";
+      } finally {
+        streakUi.busy = false;
+        if (state.member?.uid === uid) renderStreakCard();
+      }
+    }
+    // Stop pushes for this device before the session ends, so a shared device is not reminded for another member.
+    async function removeDeviceReminders(uid) {
+      if (!streakUi.pushEnabled || pushSupport() !== "ok") return;
+      const subscription = await (await pushRegistration())?.pushManager.getSubscription();
+      await deleteDoc(doc(db, "pushSubscriptions", uid));
+      await subscription?.unsubscribe();
     }
 
     // Public verification badge: a signed-out page (badge.html?b=<id>) showing only the streak and dates.
@@ -1634,7 +1840,7 @@
 
     const pendingDailyTasks = new Map();
     function loadOrCreateDailyTask() {
-      const uid = state.member.uid, date = taipeiDate(), key = `${uid}_${date}`;
+      const uid = state.member.uid, date = memberDate(), key = `${uid}_${date}`;
       if (state.dailyTask?.ownerId === uid && state.dailyTask.taskDate === date) return Promise.resolve(normalizeTask(state.dailyTask));
       if (!pendingDailyTasks.has(key)) pendingDailyTasks.set(key, createDailyTask(uid, date).finally(() => pendingDailyTasks.delete(key)));
       return pendingDailyTasks.get(key);
@@ -1705,7 +1911,7 @@
     function taskIdeaDate(value){
       const date=value?new Date(value):null;
       if(!date||!Number.isFinite(date.getTime()))return escapeHtml(taskIdeaCopy("noDate"));
-      let label;const options={timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"};
+      let label;const options={timeZone:memberTimeZone(),year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"};
       try{label=new Intl.DateTimeFormat(document.getElementById("languageSelect").value||"zh-Hant",options).format(date)}catch{label=new Intl.DateTimeFormat("en",options).format(date)}
       return `<time datetime="${date.toISOString()}">${escapeHtml(label)}</time>`;
     }
@@ -2067,6 +2273,8 @@
       if (button.disabled) return;
       button.disabled = true;
       button.textContent = "正在登出…";
+      const uid = state.member?.uid;
+      if (uid) await withTimeout(removeDeviceReminders(uid), 5000, "reminder-cleanup-timeout").catch(error => console.warn("Push reminder could not be removed.", error));
       try { await signOut(auth); }
       catch { alert("暫時無法登出，請檢查連線後重試。"); }
       finally { button.disabled = false; button.textContent = "登出"; }
@@ -2099,6 +2307,8 @@
         await deleteDoc(doc(db, "keyholderLinks", user.uid));
         await deleteDoc(doc(db, "birthProofs", user.uid));
         await deleteDoc(doc(db, "memberPreferences", user.uid));
+        await removeDeviceReminders(user.uid).catch(() => {});
+        await Promise.allSettled([deleteDoc(doc(db, "memberStreaks", user.uid)), deleteDoc(doc(db, "pushSubscriptions", user.uid))]);
         await deleteDoc(doc(db, "members", user.uid));
         await deleteUser(user);
       } catch (error) {
@@ -2154,7 +2364,7 @@
 
     async function submitPreview(event) {
       event.preventDefault();
-      const uid = state.member?.uid, date = taipeiDate(), task = state.dailyTask;
+      const uid = state.member?.uid, date = memberDate(), task = state.dailyTask;
       if (uploadAttempt || !sameViewer(uid)) return;
       if (!task || task.ownerId !== uid || task.taskDate !== date || photoTaskId !== uid + "_" + date) {
         await openTask();
@@ -2182,6 +2392,8 @@
           createdAt: new Date().toISOString(),
           updatedAt: serverTimestamp()
         });
+        if (uploadAttempt !== attempt || !sameViewer(uid)) return;
+        await recordStreak(uid, date).catch(error => console.warn("Streak could not be updated.", error));
         if (uploadAttempt !== attempt || !sameViewer(uid)) return;
         void syncBadge(uid, date);
         clearPhotoDraft();
@@ -2412,7 +2624,7 @@
         return `<article class="submission-card">
           <div class="submission-meta">
             <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="查看 ${escapeHtml(post.displayName || "會員")} 的資料"><span class="member-avatar" data-no-translate>${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong data-no-translate>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
-            <span class="muted">${new Date(post.createdAt).toLocaleString(memberLocale(), { timeZone: "Asia/Taipei" })}</span>
+            <span class="muted">${new Date(post.createdAt).toLocaleString(memberLocale(), { timeZone: memberTimeZone() })}</span>
           </div>
           <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span>${badgeChipHtml(post.ownerId)}</div>
           ${taskInstruction ? `<p class="task-summary">${escapeHtml(taskInstruction)}</p>` : ""}
@@ -2644,7 +2856,7 @@
     function formatDate(value) {
       if (!value) return "";
       const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString(memberLocale(), { timeZone: "Asia/Taipei" });
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString(memberLocale(), { timeZone: memberTimeZone() });
     }
 
     function escapeHtml(value) {
@@ -2683,6 +2895,10 @@
         feedHasSnapshot = false;
         state.member = null;
         state.dailyTask = null;
+        state.clock = null;
+        clockLoad = null;
+        streakUi.pushEnabled = false; streakUi.busy = false; streakUi.note = "";
+        document.getElementById("streakCard").classList.add("hidden");
         reviewReady.clear();
         feedLoadedAt = 0;
         state.registrationDraftUid = null;

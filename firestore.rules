@@ -38,9 +38,13 @@ service cloud.firestore {
     }
 
     // Daily tasks use the Asia/Taipei calendar day (UTC+8, no daylight saving).
+    // A 10-minute grace after midnight covers uploads that cross into the next day.
     function isTaipeiToday(value) {
       return isIsoDate(value)
-        && isoDay(value) == (request.time + duration.value(8, "h")).date();
+        && (
+          isoDay(value) == (request.time + duration.value(8, "h")).date()
+          || isoDay(value) == (request.time + duration.value(8, "h") - duration.value(10, "m")).date()
+        );
     }
 
     function submittedOn(memberId, date) {
@@ -75,6 +79,18 @@ service cloud.firestore {
           !exists(/databases/$(database)/documents/members/$(memberId))
           || memberIsActive(memberId)
         );
+    }
+
+    function pad2(value) {
+      return value < 10 ? "0" + string(value) : string(value);
+    }
+
+    function ymd(moment) {
+      return string(moment.year()) + "-" + pad2(moment.month()) + "-" + pad2(moment.day());
+    }
+
+    function dateOfDay(day) {
+      return ymd(timestamp.value(day * 86400000));
     }
 
     match /admins/{adminId} {
@@ -192,6 +208,7 @@ service cloud.firestore {
       allow create: if isRegistered()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.submittedDate is string
+        && isTaipeiToday(request.resource.data.submittedDate)
         && submissionId == request.auth.uid + "_" + request.resource.data.submittedDate
         && request.resource.data.keys().hasAll([
           "ownerId",
@@ -364,6 +381,7 @@ service cloud.firestore {
         && request.resource.data.taskCode is string
         && request.resource.data.taskCode.size() == 6
         && taskId == request.auth.uid + "_" + request.resource.data.taskDate
+        && isTaipeiToday(request.resource.data.taskDate)
         && request.resource.data.type in [
           "驗證任務碼", "鎖具外觀", "指定動作", "用戶提供"
         ]
@@ -374,6 +392,105 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if isAdmin()
         || (isRegistered() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // Daily streak (time zone fixed to Taipei). A streak can only grow by one day at a time,
+    // and only for a day that has a submission and is "today" somewhere.
+    match /memberStreaks/{memberId} {
+      allow read: if signedIn() && (request.auth.uid == memberId || isAdmin());
+
+      allow create, update: if isRegistered()
+        && request.auth.uid == memberId
+        && request.resource.data.keys().hasOnly([
+          "timeZone", "current", "best", "lastDate", "lastDay", "updatedAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "timeZone", "current", "best", "lastDate", "lastDay"
+        ])
+        && request.resource.data.timeZone == "Asia/Taipei"
+        && request.resource.data.current is int
+        && request.resource.data.best is int
+        && request.resource.data.lastDay is int
+        && request.resource.data.lastDate is string
+        && request.resource.data.current >= 0
+        && request.resource.data.best >= request.resource.data.current
+        && (
+          // New record without a streak yet.
+          (
+            resource == null
+            && request.resource.data.current == 0
+            && request.resource.data.best == 0
+            && request.resource.data.lastDate == ""
+            && request.resource.data.lastDay == 0
+          )
+          // Time-zone change: the streak itself is untouched.
+          || (
+            resource != null
+            && request.resource.data.current == resource.data.current
+            && request.resource.data.best == resource.data.best
+            && request.resource.data.lastDate == resource.data.lastDate
+            && request.resource.data.lastDay == resource.data.lastDay
+          )
+          // A new submitted day: restart at 1, or continue from the day before.
+          || (
+            isTaipeiToday(request.resource.data.lastDate)
+            && dateOfDay(request.resource.data.lastDay) == request.resource.data.lastDate
+            && existsAfter(/databases/$(database)/documents/submissions/$(memberId + "_" + request.resource.data.lastDate))
+            && (
+              (
+                resource == null
+                && request.resource.data.current == 1
+                && request.resource.data.best == 1
+              )
+              || (
+                resource != null
+                && request.resource.data.lastDay > resource.data.lastDay
+                && (
+                  request.resource.data.current == 1
+                  || (
+                    request.resource.data.current == resource.data.current + 1
+                    && request.resource.data.lastDay == resource.data.lastDay + 1
+                  )
+                )
+                && request.resource.data.best == (
+                  resource.data.best > request.resource.data.current
+                    ? resource.data.best
+                    : request.resource.data.current
+                )
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == memberId);
+    }
+
+    // One Web Push subscription per member, read by the reminder job (admin SDK).
+    match /pushSubscriptions/{memberId} {
+      allow read: if signedIn() && (request.auth.uid == memberId || isAdmin());
+
+      allow create, update: if isRegistered()
+        && request.auth.uid == memberId
+        && request.resource.data.keys().hasOnly([
+          "endpoint", "p256dh", "auth", "timeZone", "reminderHour",
+          "language", "lastSentDate", "updatedAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "endpoint", "p256dh", "auth", "timeZone", "reminderHour"
+        ])
+        && request.resource.data.endpoint is string
+        && request.resource.data.endpoint.matches("https://.+")
+        && request.resource.data.endpoint.size() <= 1000
+        && request.resource.data.p256dh is string
+        && request.resource.data.p256dh.size() <= 200
+        && request.resource.data.auth is string
+        && request.resource.data.auth.size() <= 100
+        && request.resource.data.timeZone == "Asia/Taipei"
+        && request.resource.data.reminderHour is int
+        && request.resource.data.reminderHour >= 0
+        && request.resource.data.reminderHour <= 23;
+
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == memberId);
     }
 
     match /taskIdeas/{ideaId} {

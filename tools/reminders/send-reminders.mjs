@@ -1,0 +1,57 @@
+// Sends the daily "task not submitted yet" push to members whose local reminder hour is now.
+// Runs hourly from .github/workflows/streak-reminders.yml.
+// Env: FIREBASE_SERVICE_ACCOUNT (JSON), VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: or https:).
+import { initializeApp, cert } from "firebase-admin/app";
+import { getFirestore, FieldPath } from "firebase-admin/firestore";
+import webpush from "web-push";
+import { reminderDue, isValidTimeZone } from "../../streak.js";
+import { reminderMessage } from "./reminder-copy.mjs";
+
+const required = ["FIREBASE_SERVICE_ACCOUNT", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"];
+const missing = required.filter(name => !process.env[name]);
+if (missing.length) {
+  console.error(`Missing configuration: ${missing.join(", ")}`);
+  process.exit(1);
+}
+
+initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+const db = getFirestore();
+webpush.setVapidDetails(process.env.VAPID_SUBJECT, process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+
+const now = new Date();
+const subscriptions = await db.collection("pushSubscriptions").get();
+let sent = 0, skipped = 0, removed = 0, failed = 0;
+
+for (const item of subscriptions.docs) {
+  const uid = item.id, subscription = item.data();
+  try {
+    const streakSnapshot = await db.collection("memberStreaks").doc(uid).get();
+    const streak = streakSnapshot.exists ? streakSnapshot.data() : null;
+    // The streak record holds the authoritative time zone.
+    const timeZone = isValidTimeZone(streak?.timeZone) ? streak.timeZone : subscription.timeZone;
+    const due = reminderDue({ ...subscription, timeZone }, streak, now);
+    if (!due) { skipped++; continue; }
+    // The streak write is best-effort on the client, so confirm against the submission itself.
+    // select() keeps the photo out of the read.
+    const submitted = await db.collection("submissions")
+      .where(FieldPath.documentId(), "==", `${uid}_${due.today}`).select("ownerId").limit(1).get();
+    if (!submitted.empty) { skipped++; continue; }
+    await webpush.sendNotification(
+      { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
+      JSON.stringify(reminderMessage(subscription.language, due.status)),
+      { TTL: 3 * 60 * 60, urgency: "normal" }
+    );
+    await item.ref.update({ lastSentDate: due.today });
+    sent++;
+  } catch (error) {
+    if (error?.statusCode === 404 || error?.statusCode === 410) {
+      await item.ref.delete();
+      removed++;
+    } else {
+      failed++;
+      console.error(`Reminder failed for one subscription: ${error?.statusCode || ""} ${error?.message || error}`);
+    }
+  }
+}
+
+console.log(JSON.stringify({ at: now.toISOString(), total: subscriptions.size, sent, skipped, removed, failed }));

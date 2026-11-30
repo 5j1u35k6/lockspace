@@ -1,0 +1,33 @@
+name: Streak reminders
+on:
+  schedule:
+    # Hourly; each member is reminded at their own local reminder hour.
+    - cron: '7 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: streak-reminders
+  cancel-in-progress: false
+jobs:
+  send:
+    # Stays off until the repository variable REMINDERS_ENABLED is set to "true" (see README).
+    if: ${{ vars.REMINDERS_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: tools/reminders
+        run: npm install --no-audit --no-fund --no-package-lock
+      - name: Send reminders
+        working-directory: tools/reminders
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+        run: npm run send
