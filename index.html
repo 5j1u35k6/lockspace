@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.28.0">
+  <meta name="application-version" content="0.28.1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
-  <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
+  <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=3">
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v2"))
@@ -436,7 +436,7 @@
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v0.28.0</p>
+      <p class="version-stamp">Lockspace v0.28.1</p>
     </section>
   </main>
 
@@ -572,9 +572,10 @@
       <div class="callout warning">標示公開的資料會顯示給已登入會員。</div>
       <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span>我已年滿 18 歲，並確認會員帳號由我本人使用。</span></label>
       <label class="check-row"><input type="checkbox" name="publicDataConsent" required><span>我已閱讀並同意<a href="privacy.html" target="_blank">隱私權政策</a>及<a href="terms.html" target="_blank">平台使用須知、條款與懲處規範</a>；我同意標示為「公開」的已填資料顯示給平台會員。</span></label>
+      <p id="profileProgress" class="muted hidden" role="status" aria-live="polite" data-no-translate></p>
       <p id="profileError" class="error hidden" role="alert" tabindex="-1"></p>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.28.0</p>
+      <p class="version-stamp">Lockspace v0.28.1</p>
     </form>
   </main>
 
@@ -624,7 +625,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.28.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.28.1</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -650,7 +651,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.28.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.28.1</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -722,14 +723,14 @@
     <div class="guide-content"><span class="guide-icon" data-guide-icon aria-hidden="true"></span><h2 id="guideTitle" data-guide-title tabindex="-1"></h2><p class="guide-entry" data-guide-entry></p><div class="guide-example" data-guide-example aria-hidden="true"></div><p data-guide-body></p></div>
     <div class="guide-actions"><button class="button secondary" type="button" data-guide-back>上一步</button><button class="button primary" type="button" data-guide-next>下一步</button></div>
   </dialog>
-  <script src="entry.js?v=0.28.0"></script>
+  <script src="entry.js?v=0.28.1"></script>
   <script type="module">
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=0.28.0";
+    import { createOnboarding } from "./onboarding.js?v=0.28.1";
     import { readReturnCache, writeReturnCache, clearReturnCache } from "./return-cache.js";
-    import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=2";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=2";
-    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
+    import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=3";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=3";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=3";
 
     const LANGUAGE_KEY = "lockspace-language-v1";
     const TRANSLATIONS = {
@@ -970,8 +971,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.28.0";
+    const APP_VERSION = "0.28.1";
     const RELEASE_NOTES = [
+      { version:"0.28.1", date:"2026-11-30", changes:["註冊與儲存會即時顯示進度，減少送出後的等待。"] },
       { version:"0.28.0", date:"2026-11-30", changes:["每日新抽選改為隨機驗證碼或指定地點的鎖具外觀照片。"] },
       { version:"0.27.3", date:"2026-11-30", changes:["簡化註冊與會員資料編輯，改善照片選取與當日完成狀態。"] },
       { version: "0.27.2", date: "2026-11-29", changes: ["重新整理後可直接操作首頁，點開頭像會先看到會員名稱。"] },
@@ -1211,6 +1213,13 @@
       }
       const submitButton = profileForm.querySelector('button[type="submit"]');
       submitButton.disabled = true;
+      const progress = document.getElementById("profileProgress");
+      progress.classList.remove("hidden");
+      const setProgress = message => { progress.textContent = message; submitButton.textContent = message; };
+      setProgress(completingRegistration ? "正在建立帳號…" : "正在儲存資料…");
+      const slowTimer = setTimeout(() => {
+        progress.textContent = "連線較慢，仍在處理中，請稍候。";
+      }, 8000);
       const attempt = { uid:auth.currentUser?.uid, email:state.pendingCredentials && accountEmail(state.pendingCredentials.account) };
       state.registrationSaving = attempt;
       const stillEditing = () => state.registrationSaving === attempt && (!attempt.uid || auth.currentUser?.uid === attempt.uid);
@@ -1226,6 +1235,7 @@
         let proofDataUrl = null;
         if (proofFile) {
           try {
+            setProgress("正在處理圖片…");
             proofDataUrl = await compressProof(proofFile);
           } catch {
             throw new Error("invalid-proof");
@@ -1234,6 +1244,7 @@
         if (!stillEditing()) return;
         let user = auth.currentUser;
         if (pendingCredentials) {
+          setProgress("正在建立帳號…");
           const credential = await createUserWithEmailAndPassword(auth, accountEmail(pendingCredentials.account), pendingCredentials.password);
           user = credential.user;
           attempt.uid = user.uid;
@@ -1243,20 +1254,19 @@
         }
         if (!user) throw new Error("not-authenticated");
         if (!state.member) state.registrationDraftUid = user.uid;
-        let proofReady = Boolean(state.member?.verification?.proofReady);
-        if (proofFile) {
-          await setDoc(doc(db, "birthProofs", user.uid), { dataUrl: proofDataUrl, updatedAt: serverTimestamp() });
-          if (!stillEditing()) return;
-          proofReady = true;
-        }
+        const proofReady = Boolean(proofFile || state.member?.verification?.proofReady);
+        setProgress("正在儲存資料…");
+        const batch = writeBatch(db);
+        if (proofFile) batch.set(doc(db, "birthProofs", user.uid), { dataUrl:proofDataUrl, updatedAt:serverTimestamp() });
         delete profile.birthProof;
         delete profile.proofRedacted;
-        await setDoc(doc(db, "members", user.uid), {
+        batch.set(doc(db, "members", user.uid), {
           username: account,
           profile,
           ...(proofFile && { verification: { status: "pending", proofReady, submittedAt: new Date().toISOString() } }),
           updatedAt: serverTimestamp()
         }, { merge: true });
+        await batch.commit();
         if (!stillEditing()) return;
         state.member = { uid:user.uid, account, profile,
           verification:proofFile ? { status:"pending", proofReady } : state.member?.verification };
@@ -1281,10 +1291,13 @@
           document.getElementById("profileError").focus();
         }
       } finally {
+        clearTimeout(slowTimer);
         if (state.registrationSaving === attempt) state.registrationSaving = null;
         if (!state.registrationSaving) {
           profileForm.removeAttribute("aria-busy");
           submitButton.disabled = false;
+          progress.classList.add("hidden");
+          submitButton.textContent = completingRegistration ? "完成註冊並進入任務" : "儲存";
         }
       }
     });
@@ -1800,7 +1813,13 @@
     }
 
     async function logout() {
-      await signOut(auth);
+      const button = document.getElementById("logoutButton");
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = "正在登出…";
+      try { await signOut(auth); }
+      catch { alert("暫時無法登出，請檢查連線後重試。"); }
+      finally { button.disabled = false; button.textContent = "登出"; }
     }
 
     async function deleteAccount() {
@@ -2432,6 +2451,7 @@
         loginForm.reset();
         quickSignupForm.reset();
         profileForm.reset();
+        document.getElementById("profileProgress").classList.add("hidden");
         profileForm.removeAttribute("aria-busy");
         profileForm.querySelector('[type="submit"]').disabled = false;
         document.getElementById("upload").reset();

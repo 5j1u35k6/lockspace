@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-version" content="0.28.0">
+  <meta name="application-version" content="0.28.1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=2">
   <title>lockspace. 後台管理</title>
@@ -29,11 +29,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v0.28.0</p>
+    <p class="version-stamp">Lockspace Admin v0.28.1</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.28.0</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v0.28.1</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -71,7 +71,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=2";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="0.28.0";
+    const APP_VERSION="0.28.1";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -381,12 +381,73 @@
         return `<tr><td data-no-translate>${esc(member.username || "—")}</td><td data-no-translate>${esc(profile.displayName || "—")}</td><td><span class="status ${state}" data-admin-copy="${state}" data-no-translate>${esc(adminCopy(state))}</span></td><td data-no-translate>${esc(profile.birthDate || "—")}</td><td>${esc(profile.skinTone || "—")}</td><td>${esc(profile.bodyType || "—")}</td><td><div class="row-actions"><button class="button" type="button" data-view="${esc(member.id)}" data-operation-key="proof:${esc(member.id)}" data-admin-copy="verificationView" data-no-translate>${esc(adminCopy("verificationView"))}</button><button class="button danger" type="button" data-delete-member="${esc(member.id)}">刪除</button></div></td></tr>`;
       }).join("");
       rows.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => viewProof(allMembers.find(member => member.id === button.dataset.view))));
-      rows.querySelectorAll("[data-delete-member]").forEach(button => button.addEventListener("click", () => deleteMember(button.dataset.deleteMember)));
+      rows.querySelectorAll("[data-delete-member]").forEach(button => button.addEventListener("click", () => deleteMember(button.dataset.deleteMember, button)));
       window.LockspaceI18n?.translateDocument(document);
       enhanceTable(rows);
       updateOperationButtons();
     }
-    async function deleteMember(id){if(!confirm("確定刪除這位會員的個人資料與相關內容，並停用其會員資格？此操作無法復原。"))return;const memberSnapshot=await getDoc(doc(db,"members",id));const username=memberSnapshot.exists()?memberSnapshot.data().username||"已刪除會員":"已刪除會員";const [submissionSnapshot,reviewSnapshot,reportSnapshot,feedbackSnapshot,taskSnapshot,ideaSnapshot]=await Promise.all([getDocs(collection(db,"submissions")),getDocs(collection(db,"reviews")),getDocs(collection(db,"reports")),getDocs(collection(db,"feedback")),getDocs(collection(db,"dailyMemberTasks")),getDocs(collection(db,"taskIdeas"))]);const ownedSubmissionIds=new Set(submissionSnapshot.docs.filter(item=>item.data().ownerId===id).map(item=>item.id));const relatedReviews=reviewSnapshot.docs.filter(item=>item.data().reviewerId===id||ownedSubmissionIds.has(item.data().submissionId));const relatedReports=reportSnapshot.docs.filter(item=>item.data().reporterId===id||ownedSubmissionIds.has(item.data().submissionId));const relatedFeedback=feedbackSnapshot.docs.filter(item=>item.data().userId===id);const relatedTasks=taskSnapshot.docs.filter(item=>item.data().ownerId===id);const relatedIdeas=ideaSnapshot.docs.filter(item=>item.data().ownerId===id);await setDoc(doc(db,"members",id),{username,deleted:true,deletedAt:new Date().toISOString()});await loadMembers();const cleanup=await Promise.allSettled([deleteDoc(doc(db,"birthProofs",id)),deleteDoc(doc(db,"memberPreferences",id)),...submissionSnapshot.docs.filter(item=>ownedSubmissionIds.has(item.id)).map(item=>deleteDoc(item.ref)),...relatedReviews.map(item=>deleteDoc(item.ref)),...relatedReports.map(item=>deleteDoc(item.ref)),...relatedFeedback.map(item=>deleteDoc(item.ref)),...relatedTasks.map(item=>deleteDoc(item.ref)),...relatedIdeas.map(item=>deleteDoc(item.ref))]);await Promise.all([loadTasks(),loadTaskIdeas(),loadFeedback()]);if(cleanup.some(result=>result.status==="rejected"))alert("會員已停用並從清單移除，但部分關聯資料清理失敗，請稍後再試。")}
+    async function deleteMember(id, button) {
+      const key = `delete-member:${id}`;
+      if (operationLocks.has(key) || !confirm("確定刪除這位會員的個人資料與相關內容，並停用其會員資格？此操作無法復原。")) return;
+      operationLocks.add(key);
+      button.disabled = true;
+      button.textContent = "刪除中…";
+      button.setAttribute("aria-busy", "true");
+      adminMessage("actionError", "");
+      adminMessage("actionStatus", "operationBusy");
+      const slowTimer = setTimeout(() => { if (button.isConnected) button.textContent = "仍在清理資料…"; }, 8000);
+      try {
+        const owned = (name, field) => getDocs(query(collection(db, name), where(field, "==", id)));
+        const [member, submissions, reviews, reports, feedback, tasks, ideas] = await Promise.all([
+          getDoc(doc(db, "members", id)), owned("submissions", "ownerId"),
+          owned("reviews", "reviewerId"), owned("reports", "reporterId"),
+          owned("feedback", "userId"), owned("dailyMemberTasks", "ownerId"), owned("taskIdeas", "ownerId")
+        ]);
+        const related = [];
+        const ids = submissions.docs.map(item => item.id);
+        for (let i = 0; i < ids.length; i += 30) {
+          const group = ids.slice(i, i + 30);
+          related.push(getDocs(query(collection(db, "reviews"), where("submissionId", "in", group))),
+            getDocs(query(collection(db, "reports"), where("submissionId", "in", group))));
+        }
+        const associated = await Promise.all(related);
+        const documents = new Map([submissions, reviews, reports, feedback, tasks, ideas, ...associated]
+          .flatMap(snapshot => snapshot.docs).map(item => [item.ref.path, item.ref]));
+        await setDoc(doc(db, "members", id), {
+          username:member.exists() ? member.data().username || "已刪除會員" : "已刪除會員",
+          deleted:true, deletedAt:new Date().toISOString()
+        });
+        button.textContent = "正在清理資料…";
+        const refs = [doc(db, "birthProofs", id), doc(db, "memberPreferences", id), ...documents.values()];
+        const results = await Promise.allSettled(refs.map(ref => deleteDoc(ref)));
+        if (results.some(result => result.status === "rejected")) {
+          throw new Error("cleanup-incomplete");
+        }
+        allMembers = allMembers.filter(member => member.id !== id);
+        updateMemberSummary();
+        renderMembers();
+        adminMessage("actionStatus", "operationDone");
+        // Refresh related panels together after the member operation is acknowledged.
+        await Promise.allSettled(["tasks", "ideas", "feedback"].map(name => loadSection(name)));
+      } catch (error) {
+        adminMessage("actionStatus", "");
+        const message = error.message === "cleanup-incomplete"
+          ? "會員已停用，部分資料尚未清理完成。請再按刪除重試。"
+          : "刪除未完成，請檢查連線後重試。";
+        const status = document.getElementById("actionError");
+        status.textContent = message;
+        status.removeAttribute("data-admin-message");
+        status.classList.remove("hidden");
+        alert(message);
+      } finally {
+        clearTimeout(slowTimer);
+        operationLocks.delete(key);
+        button.disabled = false;
+        button.textContent = "刪除";
+        button.removeAttribute("aria-busy");
+        updateOperationButtons();
+      }
+    }
     function proofContextMatches(revision, memberId, adminUid) {
       return proofViewer.kind === "member" && proofViewer.revision === revision && proofViewer.memberId === memberId && proofViewer.adminUid === adminUid && auth.currentUser?.uid === adminUid;
     }
@@ -669,7 +730,7 @@
         return `<tr><td data-no-translate>${esc(item.displayName || "會員")}</td><td><div class="feedback-copy" data-no-translate>${esc(item.content || "—")}</div></td><td data-no-translate>${esc(formatDate(item.createdAt))}</td><td><span class="status ${state}" data-admin-copy="${statusKey}" data-no-translate>${esc(adminCopy(statusKey))}</span></td><td><div class="row-actions">${approve}${reject}<button class="button danger" type="button" data-delete-idea="${esc(item.id)}">刪除</button></div></td></tr>`;
       }).join("");
       ideaRows.querySelectorAll("[data-idea-action]").forEach(button => button.addEventListener("click", () => reviewTaskIdea(button.dataset.ideaId, button.dataset.ideaAction)));
-      ideaRows.querySelectorAll("[data-delete-idea]").forEach(button => button.addEventListener("click", () => deleteTaskIdea(button.dataset.deleteIdea)));
+      ideaRows.querySelectorAll("[data-delete-idea]").forEach(button => button.addEventListener("click", () => deleteTaskIdea(button.dataset.deleteIdea, button)));
       window.LockspaceI18n?.translateDocument(document);
       enhanceTable(ideaRows);
       updateOperationButtons();
@@ -680,7 +741,20 @@
         return "ideaDone";
       }, () => loadSection("ideas"), "ideaError");
     }
-    async function deleteTaskIdea(id){if(!confirm("確定刪除這筆任務提案？"))return;await deleteDoc(doc(db,"taskIdeas",id));await loadTaskIdeas()}
+    async function deleteTaskIdea(id, button) {
+      if (operationLocks.has(`idea:${id}`) || !confirm("確定刪除這筆任務提案？")) return;
+      button.textContent = "刪除中…";
+      button.disabled = true;
+      try {
+        await runAdminAction(`idea:${id}`, async () => {
+          await deleteDoc(doc(db, "taskIdeas", id));
+          return "operationDone";
+        }, () => loadSection("ideas"), "ideaError");
+      } finally {
+        button.textContent = "刪除";
+        button.disabled = false;
+      }
+    }
     async function loadFeedback() {
       const snapshot = await getDocs(collection(db, "feedback"));
       allFeedback = snapshot.docs.map(item => ({ id:item.id, ...item.data() })).sort((a, b) => String(b.createdAtIso || "").localeCompare(String(a.createdAtIso || "")));

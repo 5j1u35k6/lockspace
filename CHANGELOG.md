@@ -1,3 +1,8 @@
+## 0.28.1 — 2026-11-30
+
+- Show immediate registration progress and atomically save proof and member data in one request.
+- Restrict admin member cleanup reads to related records; lock deletion actions and display processing, failure, and completion feedback.
+
 ## 0.28.0 — 2026-11-30
 
 - Newly assigned daily tasks now choose between a random verification code and a device-only photo at a specified private location.
