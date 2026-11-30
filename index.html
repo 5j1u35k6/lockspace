@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="application-version" content="0.28.1">
+  <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <script>
@@ -748,7 +749,7 @@
       if (!inlineTranslationsLoad) {
         inlineTranslationsLoad = new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          const version = document.querySelector('meta[name="application-version"]')?.content || "";
+          const version = document.querySelector('meta[name="translations-version"]')?.content || document.querySelector('meta[name="application-version"]')?.content || "";
           script.src = `inline-translations.js?v=${encodeURIComponent(version)}`;
           script.onload = () => { Object.assign(TRANSLATIONS, window.LOCKSPACE_INLINE_TRANSLATIONS || {}); resolve(); };
           script.onerror = () => { script.remove(); inlineTranslationsLoad = null; reject(new Error("inline-translations-load-failed")); };
@@ -763,7 +764,7 @@
       if (language === "zh-Hant") return Promise.resolve();
       if (!languageLoads.has(language)) {
         languageLoads.set(language, (async () => {
-          const localeVersion = (typeof document !== "undefined" && document.querySelector('meta[name="application-version"]')?.content) || "0.27.2";
+          const localeVersion = (typeof document !== "undefined" && (document.querySelector('meta[name="translations-version"]') || document.querySelector('meta[name="application-version"]'))?.content) || "0.27.2";
           const response = await fetch(`locales/${encodeURIComponent(language)}.json?v=${encodeURIComponent(localeVersion)}`, { signal: AbortSignal.timeout(10000) });
           if (!response.ok) throw new Error("language-load-failed");
           const data = await response.json();

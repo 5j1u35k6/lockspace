@@ -30,7 +30,7 @@
   function ensureLocale(language) {
     if (!language || language === "zh-Hant") return Promise.resolve({});
     if (!loadedLocales.has(language)) {
-      const version = document.querySelector('meta[name="application-version"]')?.content || "0.27.2";
+      const version = (document.querySelector('meta[name="translations-version"]') || document.querySelector('meta[name="application-version"]'))?.content || "0.27.2";
       const promise = fetch(`locales/${encodeURIComponent(language)}.json?v=${encodeURIComponent(version)}`, {
         signal: AbortSignal.timeout(10000)
       })
