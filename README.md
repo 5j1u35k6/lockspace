@@ -42,7 +42,7 @@ The static Firebase SDK bundle uses the existing Firebase 12.3.0 APIs. Rebuild w
 
 ### 連續紀錄提醒 (streaks, time zones and push reminders)
 
-- Each member's time zone and streak live in `memberStreaks/{uid}` (helpers in `streak.js`). Daily tasks roll over at local midnight; on first visit the device time zone is stored, and the home card offers to switch when the device moves. Until the new `firestore.rules` are deployed the site keeps Taipei time and hides the card.
+- Each member's time zone and streak live in `memberStreaks/{uid}` (helpers in `streak.js`). Daily tasks roll over at midnight in that zone; every member starts on Taipei (UTC+8), and the home card offers to switch to the device's zone (and back to Taipei). Until the new `firestore.rules` are deployed the site keeps Taipei time and hides the card.
 - Deploy rules after merging: `firebase deploy --only firestore:rules`.
 - Push reminders are off until configured:
   1. `npx web-push generate-vapid-keys`.
