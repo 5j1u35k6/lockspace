@@ -4,6 +4,7 @@
 - Height, weight and all lock details (including foreskin status, unworn length/girth and the public note) are now required.
 - Delete the ID birth-date photo as soon as an admin approves or rejects it; the admin console can also purge photos left from earlier reviews. Only the review result is kept.
 - State the ID-photo retention policy on the landing page and the registration form.
+- Add keyholder accounts: a wearer creates a single-use, 7-day invite link; the keyholder (a member or a keyholder-only account) can view the wearer's recent verification history and assign tasks that the wearer reports done and the keyholder approves or rejects. Either side can end the relationship.
 
 ## 0.28.1 — 2026-11-30
 
