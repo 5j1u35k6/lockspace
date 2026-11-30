@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="Lockspace 驗證徽章">
+  <meta property="og:description" content="連續驗證天數與日期，由 Lockspace 每日隨機任務驗證。">
+  <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+  <title>Lockspace 驗證徽章</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090a09;--panel:#121412;--line:#30352f;--text:#f5f4f7;--muted:#afacba;--lime:#b6ff70;--cyan:#86e8ff;--red:#ff91a6;--amber:#ffd27a}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .page{width:min(560px,calc(100% - 32px));margin:28px auto 56px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #ffffff18}
+    .brand{font-size:22px;font-weight:800;text-decoration:none;color:var(--text)}.brand b{color:var(--lime)}
+    .lang{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#101017;color:var(--text)}
+    .badge{margin-top:22px;padding:26px 22px;border:1px solid #b6ff704d;border-radius:12px;background:linear-gradient(160deg,#151a12 0%,var(--panel) 60%);text-align:center}
+    .kicker{margin:0;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.12em}
+    .count{margin:14px 0 0;font-size:clamp(64px,22vw,104px);line-height:1;font-weight:900;color:var(--lime);font-variant-numeric:tabular-nums}
+    .count small{font-size:20px;font-weight:700;color:var(--muted);margin-left:6px}
+    .label{margin:6px 0 0;color:var(--muted);font-weight:700}
+    .pill{display:inline-block;margin-top:16px;padding:5px 12px;border:1px solid #ffffff24;border-radius:999px;font-size:14px;font-weight:700}
+    .pill.active{color:var(--lime);border-color:#b6ff7055;background:#b6ff7012}
+    .pill.pending{color:var(--amber);border-color:#ffd27a55;background:#ffd27a10}
+    .pill.ended,.pill.none{color:var(--muted)}
+    .dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 0}
+    .dates div{padding:10px;border:1px solid #ffffff14;border-radius:8px}
+    .dates dt{color:var(--muted);font-size:12px}.dates dd{margin:2px 0 0;font-weight:700}
+    .notes{margin-top:18px;padding:16px;border:1px solid #ffffff14;border-radius:8px;background:var(--panel)}
+    .notes p{margin:0 0 8px;color:#d9d6e1;font-size:14px}.notes p:last-child{margin:0}
+    .notes .ok{color:var(--cyan);font-weight:700}
+    .status{margin-top:22px;padding:18px;border:1px solid #ffffff18;border-radius:8px;color:var(--muted);text-align:center}
+    .status.error{color:#ffb0bf;border-color:#ff617538}
+    .cta{display:inline-block;margin-top:18px;padding:10px 16px;border:1px solid var(--line);border-radius:6px;color:var(--text);text-decoration:none;font-weight:700}
+    .hidden{display:none!important}
+    @media(max-width:380px){.dates{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <a class="brand" href="index.html">lockspace<b>.</b></a>
+      <select id="lang" class="lang" aria-label="Language"><option value="zh-Hant">繁體中文</option><option value="en">English</option></select>
+    </header>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <section id="badge" class="badge hidden" aria-labelledby="badgeDays">
+      <p class="kicker" data-copy="kicker"></p>
+      <p class="count"><span id="badgeCount">0</span><small data-copy="dayUnit"></small></p>
+      <p id="badgeDays" class="label" data-copy="days"></p>
+      <span id="badgePill" class="pill"></span>
+      <dl class="dates">
+        <div><dt data-copy="started"></dt><dd id="badgeStart">—</dd></div>
+        <div><dt data-copy="latest"></dt><dd id="badgeLast">—</dd></div>
+      </dl>
+    </section>
+    <section id="notes" class="notes hidden">
+      <p class="ok" data-copy="approvedNote"></p>
+      <p data-copy="howNote"></p>
+      <p data-copy="privacyNote"></p>
+    </section>
+    <p style="text-align:center"><a class="cta" href="index.html" data-copy="join"></a></p>
+  </main>
+  <script type="module">
+    import { badgeStatus, taipeiDate } from "./badge-streak.js";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js";
+
+    // Public, signed-out read through the Firestore REST API (no SDK needed).
+    // firestore.rules only allows this get for an existing badge of an active, approved member.
+    const PROJECT = "lockspace-19edc";
+    const API_KEY = "AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI";
+    const LANGUAGE_KEY = "lockspace-language-v1";
+    const id = new URLSearchParams(location.search).get("b") || "";
+    const select = document.getElementById("lang");
+    let language = "zh-Hant", badge = null, phase = "loading";
+
+    try {
+      const saved = localStorage.getItem(LANGUAGE_KEY);
+      if (saved) language = saved === "zh-Hant" ? "zh-Hant" : "en";
+      else if (!(navigator.languages || [navigator.language]).some(tag => /^zh|-(tw|hk|mo)$|hant/i.test(String(tag)))) language = "en";
+    } catch {}
+    select.value = language;
+    select.addEventListener("change", () => {
+      language = select.value;
+      try { localStorage.setItem(LANGUAGE_KEY, language); } catch {}
+      render();
+    });
+
+    function t(key) { return badgeCopy(language, key); }
+
+    function render() {
+      document.documentElement.lang = language;
+      document.title = t("pageTitle");
+      document.querySelectorAll("[data-copy]").forEach(node => { node.textContent = t(node.dataset.copy); });
+      const status = document.getElementById("status");
+      status.classList.toggle("hidden", phase === "ready");
+      status.classList.toggle("error", phase === "missing" || phase === "failed");
+      status.textContent = phase === "ready" ? "" : t(phase);
+      document.getElementById("badge").classList.toggle("hidden", phase !== "ready");
+      document.getElementById("notes").classList.toggle("hidden", phase !== "ready");
+      if (phase !== "ready") return;
+      const view = badgeStatus(badge, taipeiDate());
+      document.getElementById("badgeCount").textContent = String(view.streak);
+      document.getElementById("badgeDays").textContent = view.state === "ended" ? t("lastRun") : t("days");
+      const pill = document.getElementById("badgePill");
+      pill.className = `pill ${view.state}`;
+      pill.textContent = t(view.state);
+      document.getElementById("badgeStart").textContent = formatBadgeDate(view.startDate, language);
+      document.getElementById("badgeLast").textContent = formatBadgeDate(view.lastDate, language);
+    }
+
+    function field(fields, name) {
+      const value = fields?.[name];
+      if (!value) return undefined;
+      if ("integerValue" in value) return Number(value.integerValue);
+      if ("stringValue" in value) return value.stringValue;
+      return undefined;
+    }
+
+    async function load() {
+      render();
+      if (!/^[A-Za-z0-9_-]{24,40}$/.test(id)) { phase = "missing"; render(); return; }
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/publicBadges/${id}?key=${API_KEY}&mask.fieldPaths=streak&mask.fieldPaths=startDate&mask.fieldPaths=lastDate`;
+        const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
+        if (response.status === 404 || response.status === 403) { phase = "missing"; render(); return; }
+        if (!response.ok) throw new Error(`badge ${response.status}`);
+        const data = await response.json();
+        badge = { streak: field(data.fields, "streak") || 0, startDate: field(data.fields, "startDate") || "", lastDate: field(data.fields, "lastDate") || "" };
+        phase = "ready";
+      } catch (error) {
+        console.warn("Badge could not be loaded.", error);
+        phase = "failed";
+      }
+      render();
+    }
+    load();
+  </script>
+</body>
+</html>

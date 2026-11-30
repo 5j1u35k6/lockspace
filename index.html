@@ -321,6 +321,12 @@
     #reportMessage { min-height: 22px; }
     #taskIdeaDialog{max-height:min(88vh,900px);max-height:min(88dvh,900px);overflow:auto;overscroll-behavior:contain}#taskIdeaDialog>.modal-head{position:sticky;top:0;z-index:1;background:var(--panel)}.task-idea-history{padding:18px;border-top:1px solid #ffffff16}.task-idea-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.task-idea-history-head h2{margin:0;font-size:18px}.own-task-idea-list{display:grid;gap:10px}.own-task-idea{padding:13px;border:1px solid #ffffff16;border-radius:6px;overflow-wrap:anywhere}.own-task-idea-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.own-task-idea p{margin:10px 0 0;white-space:pre-wrap;font-size:14px}.own-task-idea-state{padding:4px 8px;border:1px solid #ffffff20;border-radius:999px;color:var(--muted)}.own-task-idea-state.approved{color:var(--lime);border-color:#b6ff7040;background:#b6ff7010}.own-task-idea-state.rejected{color:var(--red);border-color:#ff91a640;background:#ff91a610}.task-idea-history-status{padding:10px 12px;border:1px solid #ffffff16;border-radius:6px;color:var(--muted);font-size:13px}.task-idea-history-status.error{border-color:#ff617538;color:#ffb0bf}#taskIdeaMessage.error{color:#ffb0bf}#taskIdeaDialog button:disabled{opacity:.6;cursor:wait}@media(max-width:420px){.task-idea-history-head{align-items:flex-start;flex-wrap:wrap}.task-idea-history{padding:16px}.task-idea-history-head .button{min-height:44px}}
     .modal-dialog::backdrop { background: #000d; }
+    .badge-summary { display: flex; align-items: center; gap: 14px; margin: 14px 0; padding: 14px; border: 1px solid #b6ff7040; border-radius: 8px; background: #b6ff700d; }
+    .badge-summary-count { min-width: 56px; color: var(--lime); font-size: 40px; font-weight: 900; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+    .badge-summary small { display: block; }
+    #badgeLink { width: 100%; margin-top: 6px; }
+    .badge-actions { flex-wrap: wrap; }
+    #badgeMessage.error { color: #ffb0bf; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid #ffffff16; }
     .modal-body { padding: 18px; }
     .modal-body h2 { color: var(--red); font-size: 24px; }
@@ -585,6 +591,7 @@
         <button id="notificationsButton" class="button secondary notification-button" type="button">通知<span id="notificationsBadge" class="notification-badge hidden">1</span></button>
         <a class="button secondary" href="feedback.html">問題回饋</a>
         <button id="editProfileButton" class="button secondary" type="button">編輯公開檔案</button>
+        <button id="badgeButton" class="button secondary" type="button" data-no-translate>分享驗證徽章</button>
         <button id="onboardingButton" class="button secondary" type="button">新手引導</button>
         <button id="logoutButton" class="button quiet" type="button">登出</button>
       </div></details>
@@ -707,6 +714,23 @@
     </section>
   </dialog>
 
+  <dialog id="badgeDialog" class="modal-dialog" aria-labelledby="badgeDialogTitle" data-no-translate>
+    <div class="modal-head"><strong id="badgeDialogTitle">公開驗證徽章</strong><button id="closeBadge" class="button quiet" type="button">關閉</button></div>
+    <div class="modal-body">
+      <p id="badgeIntro" class="muted"></p>
+      <div id="badgeSummary" class="badge-summary hidden"><span id="badgeSummaryCount" class="badge-summary-count"></span><span><strong id="badgeSummaryLabel"></strong><small id="badgeSummaryState" class="muted"></small></span></div>
+      <label id="badgeLinkField" class="field-label hidden"><span id="badgeLinkLabel"></span><input id="badgeLink" type="url" readonly></label>
+      <p id="badgeMessage" class="muted" role="status" aria-live="polite"></p>
+    </div>
+    <div class="modal-actions badge-actions">
+      <button id="badgeRevoke" class="button danger hidden" type="button"></button>
+      <a id="badgePreview" class="button hidden" target="_blank" rel="noopener"></a>
+      <button id="badgeShare" class="button hidden" type="button"></button>
+      <button id="badgeCopy" class="button primary hidden" type="button"></button>
+      <button id="badgeEnable" class="button primary hidden" type="button"></button>
+    </div>
+  </dialog>
+
   <dialog id="birthDateDialog" class="calendar-dialog">
     <div class="calendar-head"><button id="calendarPrev" class="button" type="button" aria-label="上個月">‹</button><input id="calendarMonth" aria-label="年份與月份"><button id="calendarNext" class="button" type="button" aria-label="下個月">›</button></div>
     <div class="calendar-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -724,6 +748,8 @@
     import { createWriteTracker } from "./confirmed-actions.js";
     import { createOnboarding } from "./onboarding.js?v=0.28.1";
     import { readReturnCache, writeReturnCache, clearReturnCache } from "./return-cache.js";
+    import { nextBadgeState, badgeStatus, newBadgeId } from "./badge-streak.js";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -1027,6 +1053,12 @@
     document.getElementById("loadMoreFeedButton").addEventListener("click", () => void loadSubmissions({ append: true }));
     document.getElementById("feedFilter").addEventListener("change", renderFeed);
     document.getElementById("taskIdeaButton").addEventListener("click", openTaskIdeas);
+    document.getElementById("badgeButton").addEventListener("click", openBadge);
+    document.getElementById("closeBadge").addEventListener("click", () => document.getElementById("badgeDialog").close());
+    document.getElementById("badgeEnable").addEventListener("click", enableBadge);
+    document.getElementById("badgeRevoke").addEventListener("click", revokeBadge);
+    document.getElementById("badgeCopy").addEventListener("click", copyBadgeLink);
+    document.getElementById("badgeShare").addEventListener("click", shareBadgeLink);
     document.getElementById("profileBackButton").addEventListener("click", renderDashboard);
     document.getElementById("taskBackButton").addEventListener("click", renderDashboard);
     document.getElementById("photoInput").addEventListener("change", event => choosePhoto(event.target.files[0]));
@@ -1326,6 +1358,147 @@
         retryDailyTask.classList.remove("hidden");
       }
     }
+
+    // Public verification badge: a signed-out page (badge.html?b=<id>) showing only the streak and dates.
+    const badgeState = { uid: null, request: 0, loaded: false, badges: [], busy: "", message: "", error: false };
+    function badgeLanguage() { return document.getElementById("languageSelect")?.value || "zh-Hant"; }
+    function badgeText(key) { return badgeCopy(badgeLanguage(), key); }
+    function badgeUrl(id) { return new URL(`badge.html?b=${encodeURIComponent(id)}`, location.href).href; }
+    function memberBadgeApproved() { return state.member?.verification?.status === "approved"; }
+    function resetBadgeState(uid) {
+      ++badgeState.request;
+      Object.assign(badgeState, { uid, loaded: false, badges: [], busy: "", message: "", error: false });
+    }
+    async function loadBadges(uid) {
+      const snapshot = await getDocs(query(collection(db, "publicBadges"), where("ownerId", "==", uid)));
+      return snapshot.docs.map(item => ({ id: item.id, ref: item.ref, ...item.data() }));
+    }
+    // Record today's submission on the badge. Firestore rules verify the submission exists and is today's.
+    async function syncBadge(uid, date, badges) {
+      try {
+        const list = badges || await loadBadges(uid);
+        await Promise.all(list.map(async badge => {
+          const next = nextBadgeState(badge, date);
+          if (!next) return;
+          await setDoc(badge.ref, { ...next, updatedAt: serverTimestamp() }, { merge: true });
+          Object.assign(badge, next);
+        }));
+        return true;
+      } catch (error) {
+        console.warn("Badge streak could not be updated.", error);
+        if (badgeState.uid === uid) { badgeState.message = badgeText("syncFailed"); badgeState.error = true; renderBadge(); }
+        return false;
+      }
+    }
+    function renderBadge() {
+      const dialog = document.getElementById("badgeDialog");
+      const badge = badgeState.badges[0];
+      const busy = Boolean(badgeState.busy);
+      document.getElementById("badgeDialogTitle").textContent = badgeText("dialogTitle");
+      document.getElementById("closeBadge").textContent = badgeLanguage() === "zh-Hant" ? "關閉" : "Close";
+      document.getElementById("badgeButton").textContent = badgeText("menu");
+      document.getElementById("badgeIntro").textContent = badgeText("intro");
+      const message = document.getElementById("badgeMessage");
+      message.textContent = badgeState.busy ? badgeText(badgeState.busy) : badgeState.message || (!badgeState.loaded ? badgeText("loading") : !badge && !memberBadgeApproved() ? badgeText("needApproval") : "");
+      message.classList.toggle("error", badgeState.error && !busy);
+      const showBadge = badgeState.loaded && Boolean(badge);
+      document.getElementById("badgeSummary").classList.toggle("hidden", !showBadge);
+      document.getElementById("badgeLinkField").classList.toggle("hidden", !showBadge);
+      for (const id of ["badgeRevoke", "badgePreview", "badgeCopy"]) document.getElementById(id).classList.toggle("hidden", !showBadge);
+      document.getElementById("badgeShare").classList.toggle("hidden", !showBadge || typeof navigator.share !== "function");
+      document.getElementById("badgeEnable").classList.toggle("hidden", !badgeState.loaded || Boolean(badge) || !memberBadgeApproved());
+      document.getElementById("badgeEnable").textContent = badgeText("enable");
+      document.getElementById("badgeRevoke").textContent = badgeText("revoke");
+      document.getElementById("badgePreview").textContent = badgeText("preview");
+      document.getElementById("badgeShare").textContent = badgeText("share");
+      document.getElementById("badgeCopy").textContent = badgeText("copy");
+      document.getElementById("badgeLinkLabel").textContent = badgeText("linkLabel");
+      dialog.querySelectorAll(".modal-actions button").forEach(button => { button.disabled = busy; });
+      if (!showBadge) return;
+      const view = badgeStatus(badge, taipeiDate());
+      const language = badgeLanguage();
+      document.getElementById("badgeSummaryCount").textContent = String(view.streak);
+      document.getElementById("badgeSummaryLabel").textContent = `${view.state === "ended" ? badgeText("lastRun") : badgeText("days")} · ${badgeText(view.state)}`;
+      document.getElementById("badgeSummaryState").textContent = view.streak ? `${badgeText("started")} ${formatBadgeDate(view.startDate, language)} · ${badgeText("latest")} ${formatBadgeDate(view.lastDate, language)}` : "";
+      const url = badgeUrl(badge.id);
+      document.getElementById("badgeLink").value = url;
+      document.getElementById("badgePreview").href = url;
+    }
+    async function openBadge() {
+      const uid = state.member?.uid;
+      if (!uid || auth.currentUser?.uid !== uid) return;
+      if (badgeState.uid !== uid) resetBadgeState(uid);
+      badgeState.message = ""; badgeState.error = false;
+      const dialog = document.getElementById("badgeDialog");
+      renderBadge();
+      if (!dialog.open) dialog.showModal();
+      const request = ++badgeState.request;
+      try {
+        const badges = await loadBadges(uid);
+        if (request !== badgeState.request || badgeState.uid !== uid) return;
+        badgeState.badges = badges; badgeState.loaded = true;
+        renderBadge();
+        // Catch up if today's submission exists but the badge write after it did not go through.
+        const date = taipeiDate();
+        const pending = badges.filter(badge => nextBadgeState(badge, date));
+        if (pending.length && memberBadgeApproved()) {
+          const submitted = await getDoc(doc(db, "submissions", `${uid}_${date}`)).then(snapshot => snapshot.exists(), () => false);
+          if (submitted && request === badgeState.request && await syncBadge(uid, date, pending) && request === badgeState.request) renderBadge();
+        }
+      } catch (error) {
+        console.warn("Badge settings could not be loaded.", error);
+        if (request !== badgeState.request) return;
+        badgeState.loaded = true; badgeState.message = badgeText("loadFailed"); badgeState.error = true;
+        renderBadge();
+      }
+    }
+    async function enableBadge() {
+      const uid = state.member?.uid;
+      if (!uid || badgeState.uid !== uid || badgeState.busy || badgeState.badges.length) return;
+      badgeState.busy = "enabling"; badgeState.message = ""; badgeState.error = false; renderBadge();
+      const date = taipeiDate();
+      const reference = doc(db, "publicBadges", newBadgeId());
+      try {
+        const submitted = await getDoc(doc(db, "submissions", `${uid}_${date}`)).then(snapshot => snapshot.exists(), () => false);
+        const fields = submitted ? { streak: 1, startDate: date, lastDate: date } : { streak: 0, startDate: "", lastDate: "" };
+        await setDoc(reference, { ownerId: uid, ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        if (badgeState.uid !== uid) return;
+        badgeState.badges = [{ id: reference.id, ref: reference, ownerId: uid, ...fields }];
+      } catch (error) {
+        console.warn("Badge could not be created.", error);
+        if (badgeState.uid === uid) { badgeState.message = badgeText("writeFailed"); badgeState.error = true; }
+      } finally {
+        if (badgeState.uid === uid) { badgeState.busy = ""; renderBadge(); }
+      }
+    }
+    async function revokeBadge() {
+      const uid = state.member?.uid;
+      if (!uid || badgeState.uid !== uid || badgeState.busy || !badgeState.badges.length) return;
+      if (!confirm(badgeText("revokeConfirm"))) return;
+      badgeState.busy = "revoking"; badgeState.message = ""; badgeState.error = false; renderBadge();
+      try {
+        await Promise.all(badgeState.badges.map(badge => deleteDoc(badge.ref)));
+        if (badgeState.uid !== uid) return;
+        badgeState.badges = []; badgeState.message = badgeText("revoked");
+      } catch (error) {
+        console.warn("Badge could not be removed.", error);
+        if (badgeState.uid === uid) { badgeState.message = badgeText("writeFailed"); badgeState.error = true; }
+      } finally {
+        if (badgeState.uid === uid) { badgeState.busy = ""; renderBadge(); }
+      }
+    }
+    async function copyBadgeLink() {
+      const input = document.getElementById("badgeLink");
+      try { await navigator.clipboard.writeText(input.value); }
+      catch { input.select(); document.execCommand?.("copy"); }
+      badgeState.message = badgeText("copied"); badgeState.error = false; renderBadge();
+    }
+    async function shareBadgeLink() {
+      const url = document.getElementById("badgeLink").value;
+      try { await navigator.share({ title: badgeText("pageTitle"), url }); } catch {}
+    }
+    document.getElementById("badgeButton").textContent = badgeText("menu");
+    document.getElementById("languageSelect")?.addEventListener("change", () => { if (document.getElementById("badgeDialog").open) renderBadge(); else document.getElementById("badgeButton").textContent = badgeText("menu"); });
 
     function taipeiDate() {
       return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
@@ -1754,7 +1927,8 @@
           getDocs(query(collection(db, "reports"), where("reporterId", "==", user.uid))),
           getDocs(query(collection(db, "feedback"), where("userId", "==", user.uid))),
           getDocs(query(collection(db, "dailyMemberTasks"), where("ownerId", "==", user.uid))),
-          getDocs(query(collection(db, "taskIdeas"), where("ownerId", "==", user.uid)))
+          getDocs(query(collection(db, "taskIdeas"), where("ownerId", "==", user.uid))),
+          getDocs(query(collection(db, "publicBadges"), where("ownerId", "==", user.uid)))
         ]);
         const ownedDocuments = ownedQueries
           .filter(result => result.status === "fulfilled")
@@ -1846,6 +2020,7 @@
           updatedAt: serverTimestamp()
         });
         if (uploadAttempt !== attempt || !sameViewer(uid)) return;
+        void syncBadge(uid, date);
         clearPhotoDraft();
         document.getElementById("upload").reset();
         feedLoadedAt = 0;
@@ -2349,8 +2524,9 @@
         feedCursor = null; feedHasMore = false; feedLoading = false;
         reviewLocks.clear(); acknowledgedReviews.clear(); reviewWriteEpoch = 0;
         state.feedback = [];
-        for (const id of ["memberProfileDialog", "notificationsDialog", "taskIdeaDialog", "reportDialog"]) { const dialog = document.getElementById(id); if (dialog.open) dialog.close(); }
+        for (const id of ["memberProfileDialog", "notificationsDialog", "taskIdeaDialog", "reportDialog", "badgeDialog"]) { const dialog = document.getElementById(id); if (dialog.open) dialog.close(); }
         reportComposer.submissionId = null; reportComposer.reporterUid = null; reportComposer.pendingKey = null;
+        resetBadgeState(null);
         document.getElementById("memberProfileTitle").textContent = "";
         document.getElementById("memberProfileContent").innerHTML = "";
         document.getElementById("notificationsList").innerHTML = "";
