@@ -75,7 +75,8 @@ export function streakStatus(streak, today) {
 export function reminderDue(subscription, streak, now = new Date()) {
   const zone = isValidTimeZone(subscription?.timeZone) ? subscription.timeZone : DEFAULT_TIME_ZONE;
   const hour = Number.isInteger(subscription?.reminderHour) ? subscription.reminderHour : DEFAULT_REMINDER_HOUR;
-  if (localHour(zone, now) !== hour) return null;
+  // Due from the reminder hour until midnight, so a late or skipped scheduled run still sends it once.
+  if (localHour(zone, now) < hour) return null;
   const today = localDate(zone, now);
   if (subscription.lastSentDate === today) return null;
   const status = streakStatus(streak, today);

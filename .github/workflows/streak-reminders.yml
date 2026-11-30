@@ -1,8 +1,9 @@
 name: Streak reminders
 on:
   schedule:
-    # Hourly; each member is reminded at their own local reminder hour.
-    - cron: '7 * * * *'
+    # Every 15 minutes. GitHub may delay or drop scheduled runs, so a member is
+    # reminded by the first run at or after their reminder hour (once per day).
+    - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
 permissions:
   contents: read

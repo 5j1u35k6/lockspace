@@ -1,3 +1,7 @@
+## 0.36.1 — 2026-11-30
+
+- Fix: the 21:00 streak reminder never went out. GitHub had not run the scheduled workflow even once since it was added (only the manual test run), and the sender only sent during the exact 21:00 hour, so any late or skipped run lost that day's reminder. The workflow now runs every 15 minutes (re-registering its schedule), and a member is reminded by the first run from 21:00 Taipei time until midnight, still only once per day and only if today's task is not submitted.
+
 ## 0.36.0 — 2026-11-30
 
 - Invite friends: members get a personal link (`?ref=CODE`) from 我的帳號 → 邀請好友, with copy and share buttons. A visitor who opens it sees a short invite note; if they register within 30 days, the referral is recorded with their registration. The dialog shows how many friends joined and passed the 18+ review, with milestones at 1, 3 and 10 verified friends. Copy in all seven languages.
