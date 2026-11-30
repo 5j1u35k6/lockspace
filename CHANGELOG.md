@@ -1,3 +1,8 @@
+## 0.28.0 — 2026-11-30
+
+- Newly assigned daily tasks now choose between a random verification code and a device-only photo at a specified private location.
+- Remove pose generation and proposal selection from new daily assignments; preserve existing assignments and historical submissions.
+
 ## 0.27.3 — 2026-11-30
 
 - Simplify member registration and profile editing. Remove private equipment selection and preference-based task generation.

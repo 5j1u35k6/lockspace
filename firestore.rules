@@ -313,7 +313,7 @@ service cloud.firestore {
         && request.resource.data.taskCode.size() == 6
         && taskId == request.auth.uid + "_" + request.resource.data.taskDate
         && request.resource.data.type in [
-          "驗證任務碼", "指定動作", "用戶提供"
+          "驗證任務碼", "鎖具外觀", "指定動作", "用戶提供"
         ]
         && request.resource.data.instruction is string
         && request.resource.data.sourceIdeaId is string
