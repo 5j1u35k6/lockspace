@@ -29,7 +29,7 @@ test('restored page appears before member read, keeps navigation available durin
  const dashboard={inert:false},boot={};let renders=0,cleared=false;
  const ctx=vm.createContext({state:{},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'}},posts:[{id:'p'}],reviewSummaries:[]}),
  clearReturnCache:()=>cleared=true,reviewReady:new Set(),feedHasSnapshot:false,feedLoadedAt:0,dashboardPage:dashboard,bootPage:boot,
- showOnly:p=>shown.push(p),renderFeed:()=>renders++,document:{getElementById:id=>nodes[id]},db:{},doc(){},app:{},readMemberProfile:()=>pending,withTimeout:p=>p,
+ showOnly:p=>shown.push(p),renderFeed:()=>renders++,setGreeting:(id,name,suffix)=>{nodes[id].textContent=name+suffix;},document:{getElementById:id=>nodes[id]},db:{},doc(){},app:{},readMemberProfile:()=>pending,withTimeout:p=>p,
  auth:{},signOut:async()=>{},});
  vm.runInContext(fn+'\nthis.handle=handleAuthState;',ctx);
  const result=ctx.handle({uid:'u'});
