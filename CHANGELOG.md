@@ -1,3 +1,7 @@
+## 0.35.0 — 2026-11-30
+
+- The keyholder page and the public badge page (and the badge dialog) are now fully translated into all seven site languages: Traditional Chinese, English, Japanese, Korean, Vietnamese, Malay and Filipino. Keyholder copy moved to `keyholder-copy.js`; the badge page's language menu lists all seven and picks the device language like the rest of the site.
+
 ## 0.34.0 — 2026-11-30
 
 - Remove the unused Next.js / Cloudflare (D1, R2, ChatGPT sign-in) app under `app/` and its config (`db/`, `drizzle/`, `lib/`, `build/`, Next/Vite/TypeScript/ESLint config, `.openai/hosting.json`, Sites install scripts) and its security review. `package.json` now only holds test scripts; there is nothing to install for the site itself.
