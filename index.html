@@ -3,13 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="0.30.0">
+  <meta name="application-version" content="0.30.1">
   <meta name="translations-version" content="ca97348fa1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
+  <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
+  <link rel="modulepreload" href="confirmed-actions.js">
+  <link rel="modulepreload" href="onboarding.js?v=0.30.0">
+  <link rel="modulepreload" href="return-cache.js">
+  <link rel="modulepreload" href="streak.js?v=0.30.0">
+  <link rel="modulepreload" href="badge-streak.js">
+  <link rel="modulepreload" href="badge-copy.js">
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v2"))
@@ -42,6 +49,8 @@
         const label = button.querySelector("strong")?.textContent || button.getAttribute("aria-label") || button.textContent.trim();
         document.getElementById("homeActionNotice").textContent = button.id === "openTaskButton" ? "" : "即將開啟：" + label;
       }, true);
+      // iOS Safari only shows :active pressed states when a touch listener exists.
+      document.addEventListener("touchstart", () => {}, { passive: true });
       function replay() {
         const action = pending;
         clear();
@@ -380,6 +389,12 @@
       .field-row.cols-4, .field-row.cols-3 { grid-template-columns: 1fr; }
       .option-menu { grid-template-columns: 1fr; }
     }
+    /* Instant tap feedback: every control reacts on touch, before any network work. */
+    html { -webkit-tap-highlight-color: transparent; }
+    button, a, summary, label, [role="button"] { touch-action: manipulation; }
+    button:not(:disabled):active, a:active, summary:active, .language-option:active { transform: scale(.97); filter: brightness(1.18); transition: transform 0s, filter 0s; }
+    button[aria-busy="true"], form[aria-busy="true"] button[type="submit"] { cursor: progress; }
+    @media (prefers-reduced-motion: reduce) { button:not(:disabled):active, a:active, summary:active { transform: none; } }
   </style>
   <link rel="stylesheet" href="welcome.css?v=0.30.0">
 </head>
@@ -471,7 +486,7 @@
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v0.30.0</p>
+      <p class="version-stamp">Lockspace v0.30.1</p>
     </section>
   </main>
 
@@ -633,7 +648,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v0.30.0</p>
+      <p class="version-stamp">Lockspace v0.30.1</p>
     </form>
   </main>
 
@@ -693,7 +708,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.30.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.30.1</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -719,7 +734,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.30.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v0.30.1</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -812,7 +827,7 @@
   <script type="module">
     import { createWriteTracker } from "./confirmed-actions.js";
     import { createOnboarding } from "./onboarding.js?v=0.30.0";
-    import { readReturnCache, writeReturnCache, clearReturnCache } from "./return-cache.js";
+    import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { nextBadgeState, badgeStatus, newBadgeId } from "./badge-streak.js";
     import { badgeCopy, formatBadgeDate } from "./badge-copy.js";
@@ -966,8 +981,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.30.0";
+    const APP_VERSION = "0.30.1";
     const RELEASE_NOTES = [
+      { version:"0.30.1", date:"2026-11-30", changes:["按鈕點下立即有反應：投票、開啟今日任務、驗證徽章與持鑰任務會先顯示結果，再在背景完成儲存。","減少每次操作的連線次數，並避免每次更新都重新解碼動態裡的照片，手機上更順。"] },
       { version:"0.30.0", date:"2026-11-30", changes:["首頁新增連續紀錄，今天尚未提交時會提醒你連續紀錄即將中斷。","每日任務固定以台北時間（UTC+8）午夜換日，無法再提交過去或未來的日期。"] },
       { version:"0.29.0", date:"2026-11-30", changes:["註冊改成分頁填寫並顯示進度條，一次只填一個部分。","身高、體重與鎖具資料改為必填。","證件照片在查驗完成後立即刪除，只保留查驗結果。"] },
       { version:"0.28.1", date:"2026-11-30", changes:["註冊與儲存會即時顯示進度，減少送出後的等待。"] },
@@ -1030,6 +1046,19 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    // Saving the return cache serializes photos (up to ~2 MB); never do it inside a tap.
+    let returnCacheTimer = 0, returnCacheArgs = null;
+    function writeReturnCache(member, posts, reviews) {
+      returnCacheArgs = [member, posts, reviews];
+      if (returnCacheTimer) return;
+      const run = () => { returnCacheTimer = 0; const args = returnCacheArgs; returnCacheArgs = null; if (args && state.member?.uid === args[0]?.uid) saveReturnCache(...args); };
+      returnCacheTimer = window.requestIdleCallback ? requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 1500);
+    }
+    function clearReturnCache() {
+      if (returnCacheTimer) (window.cancelIdleCallback && window.requestIdleCallback ? cancelIdleCallback : clearTimeout)(returnCacheTimer);
+      returnCacheTimer = 0; returnCacheArgs = null;
+      dropReturnCache();
+    }
     const state = {
       member: null,
       pendingCredentials: null,
@@ -1390,6 +1419,7 @@
       homeNavigation.ready();
       onboarding.resume();
       renderStreakCard();
+      setTimeout(prefetchTodayTask, 0);
       const results = await Promise.allSettled([ensureMemberClock(), checkAdmin(), feedLoadedAt && Date.now() - feedLoadedAt < 60000 ? Promise.resolve(renderFeed()) : loadSubmissions(), loadFeedbackNotifications()]);
       results.forEach(result => {
         if (result.status === "rejected") console.warn("Optional dashboard data could not be loaded.", result.reason);
@@ -1399,41 +1429,84 @@
     const retryDailyTask = document.getElementById("retryDailyTask");
     retryDailyTask.addEventListener("click", openTask);
     let taskViewRevision = 0;
+    // Today's task and whether it was submitted, read ahead of the tap (read-only: no task is drawn early).
+    const submittedToday = new Set();
+    function knownSubmitted(submissionId) {
+      return submittedToday.has(submissionId) || state.posts.some(post => post.id === submissionId);
+    }
+    function prefetchTodayTask() {
+      const uid = state.member?.uid;
+      if (!uid) return;
+      const date = memberDate(), key = `${uid}_${date}`;
+      const reads = [];
+      if (!(state.dailyTask?.ownerId === uid && state.dailyTask.taskDate === date) && !pendingDailyTasks.has(key))
+        reads.push(getDoc(doc(db, "dailyMemberTasks", key)).then(snapshot => {
+          if (state.member?.uid !== uid || (state.dailyTask?.ownerId === uid && state.dailyTask.taskDate === date)) return;
+          if (snapshot.exists()) state.dailyTask = normalizeTask(snapshot.data());
+          else if (!pendingDailyTasks.has(key)) missingDailyTasks.add(key);
+        }));
+      if (!knownSubmitted(key))
+        reads.push(getDoc(doc(db, "submissions", key)).then(snapshot => { if (snapshot.exists() && state.member?.uid === uid) submittedToday.add(key); }));
+      Promise.allSettled(reads);
+    }
     async function openTask() {
       const viewer = state.member?.uid;
       if (!viewer || viewer !== auth.currentUser?.uid) return;
       const revision = ++taskViewRevision;
       const upload = document.getElementById("upload");
-      document.getElementById("taskSubmissionStatus").classList.add("hidden");
-      retryDailyTask.classList.add("hidden");
-      upload.classList.add("hidden");
-      document.getElementById("taskCode").classList.add("hidden");
-      document.getElementById("taskType").textContent = "";
-      document.getElementById("taskInstruction").textContent = "正在抽選今日驗證…";
-      showOnly(taskPage);
-      // The member's time zone decides which day's task this is.
-      await withTimeout(ensureMemberClock(), 6000, "clock-load-timeout").catch(error => console.warn("Member time zone could not be loaded.", error));
-      if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
       const date = memberDate();
       const submissionId = viewer + "_" + date;
       if (photoTaskId !== submissionId) {
         clearPhotoDraft();
-        document.getElementById("upload").reset();
+        upload.reset();
         photoTaskId = submissionId;
       }
-      try {
-        const submitted = state.posts.some(post => post.id === submissionId)
-          ? true : getDoc(doc(db, "submissions", submissionId)).then(snapshot => snapshot.exists());
-        const [task, alreadySubmitted] = await withTimeout(Promise.all([loadOrCreateDailyTask(), submitted]), 12000, "task-load-timeout");
-        if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
-        state.dailyTask = task;
+      const ready = state.dailyTask?.ownerId === viewer && state.dailyTask.taskDate === date;
+      const submittedKnown = knownSubmitted(submissionId);
+      retryDailyTask.classList.add("hidden");
+      if (ready) {
+        // Already known: show today's task in the same frame as the tap.
         renderDailyTask();
+        upload.classList.toggle("hidden", submittedKnown);
+        document.getElementById("taskSubmissionStatus").classList.toggle("hidden", !submittedKnown);
+      } else {
+        document.getElementById("taskSubmissionStatus").classList.add("hidden");
+        upload.classList.add("hidden");
+        document.getElementById("taskCode").classList.add("hidden");
+        document.getElementById("taskType").textContent = "";
+        document.getElementById("taskInstruction").textContent = "正在抽選今日驗證…";
+      }
+      showOnly(taskPage);
+      // The streak card loads on its own; the task date is fixed to Taipei time and does not wait for it.
+      void ensureMemberClock().catch(error => console.warn("Member time zone could not be loaded.", error));
+      try {
+        const submitted = submittedKnown
+          ? true : getDoc(doc(db, "submissions", submissionId)).then(snapshot => snapshot.exists());
+        const fresh = missingDailyTasks.has(submissionId);
+        const drawn = loadOrCreateDailyTask({ onDraw: task => {
+          if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer || state.dailyTask?.taskDate === date) return;
+          state.dailyTask = task;
+          renderDailyTask();
+          // No task existed a moment ago, so nothing was submitted today either.
+          if (fresh && !submittedKnown) { upload.classList.remove("hidden"); document.getElementById("taskSubmissionStatus").classList.add("hidden"); }
+        } });
+        const [task, alreadySubmitted] = await withTimeout(Promise.all([drawn, submitted]), 12000, "task-load-timeout");
+        if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
+        if (alreadySubmitted) submittedToday.add(submissionId);
+        const shown = state.dailyTask;
+        state.dailyTask = task;
+        if (!ready && (shown?.taskCode !== task.taskCode || shown?.instruction !== task.instruction || shown?.taskDate !== task.taskDate)) renderDailyTask();
         upload.classList.toggle("hidden", alreadySubmitted);
         document.getElementById("taskSubmissionStatus").classList.toggle("hidden", !alreadySubmitted);
         // Repairs a streak update that failed after an earlier submission.
         if (alreadySubmitted) void recordStreak(viewer, date).catch(error => console.warn("Streak could not be updated.", error));
       } catch {
         if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
+        if (ready) return;
+        // A drawn task that could not be saved is dropped, so a retry draws and saves again.
+        if (state.dailyTask?.ownerId === viewer && state.dailyTask.taskDate === date) state.dailyTask = null;
+        upload.classList.add("hidden");
+        document.getElementById("taskCode").classList.add("hidden");
         document.getElementById("taskInstruction").textContent = "暫時無法取得今日驗證，請再試一次。";
         retryDailyTask.classList.remove("hidden");
       }
@@ -1500,10 +1573,12 @@
     async function recordStreak(uid, date) {
       const clock = await ensureMemberClock().catch(() => null);
       if (!clock || clock.unavailable || clock.uid !== uid || state.member?.uid !== uid) return;
-      const next = recordSubmission(clock.streak, date);
-      if (next === clock.streak) return;
-      await setDoc(doc(db, "memberStreaks", uid), streakRecord(next));
+      const previous = clock.streak, next = recordSubmission(previous, date);
+      if (next === previous) return;
+      // Show the new streak now; put the old one back if the write is refused.
       if (state.clock?.uid === uid) { state.clock.streak = next; renderStreakCard(); }
+      try { await setDoc(doc(db, "memberStreaks", uid), streakRecord(next)); }
+      catch (error) { if (state.clock?.uid === uid && state.clock.streak === next) { state.clock.streak = previous; renderStreakCard(); } throw error; }
     }
     function streakTimeLeft(minutes) {
       return minutes >= 60 ? streakCopy("hours", { n: Math.floor(minutes / 60) }) : streakCopy("minutes", { n: Math.max(1, minutes) });
@@ -1682,6 +1757,12 @@
       if (!uid || auth.currentUser?.uid !== uid) return;
       if (badgeState.uid !== uid) resetBadgeState(uid);
       badgeState.message = ""; badgeState.error = false;
+      // The dashboard already read this member's badge: show it at once, then confirm in the background.
+      const known = ownerBadges.get(uid);
+      if (!badgeState.loaded && known) {
+        badgeState.badges = known.badge ? [{ ...known.badge, ownerId: uid, ref: doc(db, "publicBadges", known.badge.id) }] : [];
+        badgeState.loaded = true;
+      }
       const dialog = document.getElementById("badgeDialog");
       renderBadge();
       if (!dialog.open) dialog.showModal();
@@ -1709,11 +1790,11 @@
     async function enableBadge() {
       const uid = state.member?.uid;
       if (!uid || badgeState.uid !== uid || badgeState.busy || badgeState.badges.length) return;
-      badgeState.busy = "enabling"; badgeState.message = ""; badgeState.error = false; renderBadge();
+      badgeState.busy = "enabling"; ++badgeState.request; badgeState.message = ""; badgeState.error = false; renderBadge();
       const date = taipeiDate();
       const reference = doc(db, "publicBadges", newBadgeId());
       try {
-        const submitted = await getDoc(doc(db, "submissions", `${uid}_${date}`)).then(snapshot => snapshot.exists(), () => false);
+        const submitted = knownSubmitted(`${uid}_${date}`) || await getDoc(doc(db, "submissions", `${uid}_${date}`)).then(snapshot => snapshot.exists(), () => false);
         const fields = submitted ? { streak: 1, startDate: date, lastDate: date } : { streak: 0, startDate: "", lastDate: "" };
         await setDoc(reference, { ownerId: uid, ...fields, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
         if (badgeState.uid !== uid) return;
@@ -1730,7 +1811,7 @@
       const uid = state.member?.uid;
       if (!uid || badgeState.uid !== uid || badgeState.busy || !badgeState.badges.length) return;
       if (!confirm(badgeText("revokeConfirm"))) return;
-      badgeState.busy = "revoking"; badgeState.message = ""; badgeState.error = false; renderBadge();
+      badgeState.busy = "revoking"; ++badgeState.request; badgeState.message = ""; badgeState.error = false; renderBadge();
       try {
         await Promise.all(badgeState.badges.map(badge => deleteDoc(badge.ref)));
         if (badgeState.uid !== uid) return;
@@ -1839,21 +1920,30 @@
     }
 
     const pendingDailyTasks = new Map();
-    function loadOrCreateDailyTask() {
+    // Days for which a read just now found no task yet, so the draw can skip a second read.
+    const missingDailyTasks = new Set();
+    function loadOrCreateDailyTask(options = {}) {
       const uid = state.member.uid, date = memberDate(), key = `${uid}_${date}`;
       if (state.dailyTask?.ownerId === uid && state.dailyTask.taskDate === date) return Promise.resolve(normalizeTask(state.dailyTask));
-      if (!pendingDailyTasks.has(key)) pendingDailyTasks.set(key, createDailyTask(uid, date).finally(() => pendingDailyTasks.delete(key)));
+      if (!pendingDailyTasks.has(key)) {
+        const knownMissing = missingDailyTasks.delete(key);
+        pendingDailyTasks.set(key, createDailyTask(uid, date, { ...options, knownMissing }).finally(() => pendingDailyTasks.delete(key)));
+      }
       return pendingDailyTasks.get(key);
     }
-    async function createDailyTask(uid, date) {
+    async function createDailyTask(uid, date, { knownMissing = false, onDraw } = {}) {
       const reference = doc(db, "dailyMemberTasks", `${uid}_${date}`);
-      const existing = await getDoc(reference);
-      if (existing.exists()) return normalizeTask(existing.data());
+      if (!knownMissing) {
+        const existing = await getDoc(reference);
+        if (existing.exists()) return normalizeTask(existing.data());
+      }
       const randomValue = new Uint32Array(1);
       crypto.getRandomValues(randomValue);
       const selected = randomValue[0] % 2 === 0 ? CODE_TASK : generateLockPhotoTask();
       if (state.member?.uid !== uid) throw new Error("session-changed");
       const task = { ownerId: uid, taskDate: date, taskCode: randomTaskCode(), type: selected.type, instruction: selected.instruction, sourceIdeaId: selected.sourceIdeaId || "", createdAt: new Date().toISOString() };
+      // Show the drawn task while it is being saved; a refused save means another tab drew first.
+      onDraw?.(normalizeTask(task));
       try {
         await setDoc(reference, task);
       } catch (error) {
@@ -1925,7 +2015,7 @@
       document.getElementById("myTaskIdeasTitle").textContent=taskIdeaCopy("mine");
       const reload=document.getElementById("refreshTaskIdeas"),list=document.getElementById("myTaskIdeasList"),status=document.getElementById("taskIdeaHistoryStatus");
       reload.textContent=taskIdeaCopy("reload");reload.disabled=ownTaskIdeas.status==="loading"||!taskIdeaUid();list.setAttribute("aria-busy",String(ownTaskIdeas.status==="loading"));
-      const statusKey=ownTaskIdeas.status==="loading"?"loading":ownTaskIdeas.status==="error"?(ownTaskIdeas.loaded&&ownTaskIdeas.items.length?"saved":"failed"):ownTaskIdeas.loaded&&!ownTaskIdeas.items.length?"empty":"";
+      const statusKey=ownTaskIdeas.status==="loading"?(ownTaskIdeas.loaded?"":"loading"):ownTaskIdeas.status==="error"?(ownTaskIdeas.loaded&&ownTaskIdeas.items.length?"saved":"failed"):ownTaskIdeas.loaded&&!ownTaskIdeas.items.length?"empty":"";
       status.classList.toggle("hidden",!statusKey);status.classList.toggle("error",ownTaskIdeas.status==="error");status.textContent=statusKey?taskIdeaCopy(statusKey):"";
       list.innerHTML=ownTaskIdeas.items.map(item=>{const kind=["approved","rejected"].includes(item.status)?item.status:"pending";return `<article class="own-task-idea"><div class="own-task-idea-head"><span class="own-task-idea-state ${kind}">${escapeHtml(taskIdeaCopy(kind))}</span><span>${escapeHtml(taskIdeaCopy("submitted"))} · ${taskIdeaDate(item.createdAt)}</span></div><p>${escapeHtml(item.content||"")}</p></article>`}).join("");
       const form=document.getElementById("taskIdeaForm"),submit=document.getElementById("submitTaskIdeaButton"),message=document.getElementById("taskIdeaMessage");
@@ -1964,16 +2054,19 @@
       if(content.length<6||content.length>180){ownTaskIdeas.message=content.length<6?"short":"long";renderTaskIdeaCopy();field.focus();return}
       const writer=state.member,writeRequest=++ownTaskIdeas.writeRequest;ownTaskIdeas.submitting=true;ownTaskIdeas.message="sending";button.disabled=true;renderTaskIdeaCopy();let saved=false;
       try{
-        await addDoc(collection(db,"taskIdeas"),{ownerId:uid,displayName:writer.profile?.displayName||writer.account||writer.username||"會員",content,status:"pending",createdAt:new Date().toISOString(),updatedAt:serverTimestamp()});
+        const idea={ownerId:uid,displayName:writer.profile?.displayName||writer.account||writer.username||"會員",content,status:"pending",createdAt:new Date().toISOString()};
+        const added=await addDoc(collection(db,"taskIdeas"),{...idea,updatedAt:serverTimestamp()});
         saved=true;
+        // Show the saved idea right away instead of re-reading the whole list.
+        if(writeRequest===ownTaskIdeas.writeRequest&&ownTaskIdeas.ownerUid===uid)ownTaskIdeas.items=[{id:added.id,...idea},...ownTaskIdeas.items.filter(item=>item.id!==added.id)];
         if(writeRequest===ownTaskIdeas.writeRequest&&ownTaskIdeas.ownerUid===uid&&taskIdeaUid()===uid){form.reset();ownTaskIdeas.message="success"}
       }catch{
         if(writeRequest===ownTaskIdeas.writeRequest&&ownTaskIdeas.ownerUid===uid&&taskIdeaUid()===uid)ownTaskIdeas.message="writeFailed";
       }finally{
         if(writeRequest===ownTaskIdeas.writeRequest&&ownTaskIdeas.ownerUid===uid&&taskIdeaUid()===uid){ownTaskIdeas.submitting=false;renderTaskIdeaCopy()}
       }
-      // Keep the acknowledged submission visible even when reloading its history fails.
-      if(saved&&writeRequest===ownTaskIdeas.writeRequest&&ownTaskIdeas.ownerUid===uid&&taskIdeaUid()===uid)await loadOwnTaskIdeas();
+      // The saved idea is already listed; reading the full history again is only needed if it never loaded.
+      if(saved&&!ownTaskIdeas.loaded&&writeRequest===ownTaskIdeas.writeRequest&&ownTaskIdeas.ownerUid===uid&&taskIdeaUid()===uid)await loadOwnTaskIdeas();
     }
 
     function editProfile() {
@@ -2380,25 +2473,25 @@
       lockPhotoForm(true);
       hideError("uploadError");
       const reference = doc(db, "submissions", photoTaskId);
+      const submission = {
+        ownerId: uid,
+        displayName: state.member.profile.displayName || state.member.account,
+        imageDataUrl: state.previewUrl,
+        taskCode: formatTaskCode(task.taskCode),
+        taskType: task.type,
+        taskInstruction: task.instruction,
+        submittedDate: date,
+        createdAt: new Date().toISOString(),
+      };
       try {
-        await setDoc(reference, {
-          ownerId: uid,
-          displayName: state.member.profile.displayName || state.member.account,
-          imageDataUrl: state.previewUrl,
-          taskCode: formatTaskCode(task.taskCode),
-          taskType: task.type,
-          taskInstruction: task.instruction,
-          submittedDate: date,
-          createdAt: new Date().toISOString(),
-          updatedAt: serverTimestamp()
-        });
+        await setDoc(reference, { ...submission, updatedAt: serverTimestamp() });
         if (uploadAttempt !== attempt || !sameViewer(uid)) return;
-        await recordStreak(uid, date).catch(error => console.warn("Streak could not be updated.", error));
-        if (uploadAttempt !== attempt || !sameViewer(uid)) return;
+        // The photo is saved. Streak and badge updates finish in the background.
+        void recordStreak(uid, date).catch(error => console.warn("Streak could not be updated.", error));
         void syncBadge(uid, date);
+        rememberOwnSubmission(submission);
         clearPhotoDraft();
         document.getElementById("upload").reset();
-        feedLoadedAt = 0;
         await renderDashboard();
       } catch (error) {
         if (uploadAttempt !== attempt || !sameViewer(uid)) return;
@@ -2418,6 +2511,14 @@
     }
 
     const FEED_PAGE_SIZE = 5;
+    // Put a just-saved submission at the top of the feed without downloading every photo again.
+    function rememberOwnSubmission(submission) {
+      const id = `${submission.ownerId}_${submission.submittedDate}`;
+      submittedToday.add(id);
+      state.posts = [{ id, ...submission }, ...state.posts.filter(post => post.id !== id)];
+      reviewReady.add(id);
+      writeReturnCache(state.member, state.posts, state.reviews);
+    }
     const reviewReady = new Set();
     const REPORT_REASON_LABELS = { code_mismatch:"驗證碼不符", action_mismatch:"動作不符", ai_generated:"疑似使用人工智慧工具", unauthorized_content:"未經同意或其他違規內容", other:"其他原因" };
     const REPORT_UI_COPY = {
@@ -2604,7 +2705,7 @@
         feed.innerHTML = feedHasSnapshot ? '<div class="panel"><p class="muted">目前還沒有驗證紀錄。</p></div>' : '';
         return;
       }
-      feed.innerHTML = posts.map(post => {
+      const cards = posts.map(post => {
         const isLegacyCodeTask = !post.taskType && Boolean(post.taskCode);
         const rawTaskType = post.taskType || (isLegacyCodeTask ? "驗證任務碼" : "驗證任務");
         const taskType = displayTaskType(rawTaskType);
@@ -2621,22 +2722,47 @@
           : mine
             ? `<span class="review-result">你已選擇${mine.decision === "approved" ? "符合條件" : "不符合條件"} · 符合率 ${matchRate}% · ${totalReviews} 人驗證</span>`
             : `<button class="button primary" type="button" data-review="approved" data-submission="${escapeHtml(post.id)}">符合條件</button><button class="button danger" type="button" data-review="rejected" data-submission="${escapeHtml(post.id)}">不符合條件</button>`;
-        return `<article class="submission-card">
+        const card = `<article class="submission-card">
           <div class="submission-meta">
             <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="查看 ${escapeHtml(post.displayName || "會員")} 的資料"><span class="member-avatar" data-no-translate>${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong data-no-translate>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
             <span class="muted">${new Date(post.createdAt).toLocaleString(memberLocale(), { timeZone: memberTimeZone() })}</span>
           </div>
           <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span>${badgeChipHtml(post.ownerId)}</div>
           ${taskInstruction ? `<p class="task-summary">${escapeHtml(taskInstruction)}</p>` : ""}
-          <figure class="preview-frame"><img src="${escapeHtml(post.imageDataUrl || "")}" alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" loading="lazy" decoding="async"></figure>
+          <figure class="preview-frame"><img alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" loading="lazy" decoding="async"></figure>
           <div class="review-actions">${reviewControls}${post.ownerId !== state.member.uid ? `<button class="button quiet" type="button" data-report="${escapeHtml(post.id)}">檢舉此任務</button>` : ""}</div>
         </article>`;
-      }).join("");
-      feed.querySelectorAll("[data-review]").forEach(button => { button.disabled = reviewLocks.has(button.dataset.submission); button.addEventListener("click", () => reviewSubmission(button)); });
-      feed.querySelectorAll("[data-report]").forEach(button => button.addEventListener("click", () => openReportComposer(button.dataset.report)));
-      feed.querySelectorAll("[data-member-profile]").forEach(button => button.addEventListener("click", () => openMemberProfile(button.dataset.memberProfile)));
+        return { post, html: card };
+      });
+      // Reuse unchanged cards so photos are not decoded again on every vote or badge update.
+      const nodes = cards.map(({ post, html }) => {
+        const key = post.id + "\n" + (post.imageDataUrl || "").length;
+        const cached = feedCardCache.get(key);
+        if (cached && cached.html === html) return cached.node;
+        const holder = document.createElement("template");
+        holder.innerHTML = html.trim();
+        const node = holder.content.firstElementChild;
+        const image = cached?.node.querySelector(".preview-frame img");
+        const frame = node.querySelector(".preview-frame");
+        if (image && image.src) frame.replaceChildren(image); else frame.querySelector("img").src = post.imageDataUrl || "";
+        feedCardCache.set(key, { html, node });
+        return node;
+      });
+      const live = new Set(nodes);
+      for (const [key, entry] of feedCardCache) if (!live.has(entry.node) && !state.posts.some(post => key.startsWith(post.id + "\n"))) feedCardCache.delete(key);
+      if (nodes.length !== feed.children.length || nodes.some((node, index) => feed.children[index] !== node)) feed.replaceChildren(...nodes);
+      feed.querySelectorAll("[data-review]").forEach(button => { button.disabled = reviewLocks.has(button.dataset.submission); });
       updateFeedActionStates();
     }
+    const feedCardCache = new Map();
+    // One delegated listener, so re-rendered cards never need new handlers.
+    document.getElementById("feed").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || !state.member) return;
+      if (button.dataset.review) reviewSubmission(button);
+      else if (button.dataset.report) openReportComposer(button.dataset.report);
+      else if (button.dataset.memberProfile) openMemberProfile(button.dataset.memberProfile);
+    });
 
     async function openMemberProfile(memberId) {
       const revision = ++profileLoadRevision, viewer = state.member?.uid;
@@ -2727,6 +2853,10 @@
       reviewLocks.add(submissionId);
       const review = { submissionId, reviewerId: uid, decision: button.dataset.review, createdAt: new Date().toISOString() };
       const id = `${submissionId}_${uid}`;
+      // Optimistic: the vote and the new totals show at once; undone below if the write fails.
+      const optimistic = { id, ...review, optimistic: true };
+      state.reviews = [...state.reviews.filter(item => item.id !== id), optimistic];
+      renderFeed();
       const result = await feedWrites.run(`review:${uid}:${submissionId}`, () => setDoc(doc(db, "reviews", id), review), { decision: review.decision });
       if (state.member?.uid !== uid || revision !== authRevision) return;
       if (result.ok) {
@@ -2734,6 +2864,8 @@
         acknowledgedReviews.set(id, { epoch: ++reviewWriteEpoch, review: confirmedReview });
         state.reviews = [...state.reviews.filter(item => item.id !== id), confirmedReview];
         writeReturnCache(state.member, state.posts, state.reviews);
+      } else {
+        state.reviews = state.reviews.filter(item => item !== optimistic);
       }
       reviewLocks.delete(submissionId);
       renderFeed();
@@ -2793,12 +2925,17 @@
       document.getElementById("reportMessage").textContent = reportCopy("sending");
       updateReportComposerForm();
       const result = await feedWrites.run(key, async () => {
-        const existing = await getDocs(query(collection(db, "reports"), where("submissionId", "==", submissionId), where("reporterId", "==", uid), limit(1)));
-        if (!existing.empty) return { duplicate:true };
-        await setDoc(doc(db, "reports", `${submissionId}_${uid}`), {
-          submissionId, reporterId:uid, createdAt:new Date().toISOString(), status:"open",
-          reason, details
-        });
+        // One write instead of read-then-write: the report id is fixed per member, and rules refuse a second create.
+        const reference = doc(db, "reports", `${submissionId}_${uid}`);
+        try {
+          await setDoc(reference, {
+            submissionId, reporterId:uid, createdAt:new Date().toISOString(), status:"open",
+            reason, details
+          });
+        } catch (error) {
+          if (error?.code === "permission-denied" && await getDoc(reference).then(snapshot => snapshot.exists(), () => false)) return { duplicate:true };
+          throw error;
+        }
         return { duplicate:false };
       }, { reason });
       if (reportComposer.pendingKey === key) reportComposer.pendingKey = null;
