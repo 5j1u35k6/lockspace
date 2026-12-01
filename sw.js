@@ -1,4 +1,4 @@
-// Lockspace service worker: only shows daily streak reminders. It does not cache pages,
+// Lockspace service worker: only shows push notifications (daily reminders and admin announcements). It does not cache pages,
 // so site updates keep loading exactly as before.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
@@ -8,7 +8,7 @@ self.addEventListener("push", event => {
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data?.text() || "" }; }
   event.waitUntil(self.registration.showNotification(data.title || "Lockspace", {
     body: data.body || "",
-    tag: "lockspace-daily-reminder",
+    tag: typeof data.tag === "string" && data.tag.startsWith("lockspace-") ? data.tag : "lockspace-daily-reminder",
     renotify: true,
     icon: "public/icon-192.png",
     badge: "public/favicon.svg",

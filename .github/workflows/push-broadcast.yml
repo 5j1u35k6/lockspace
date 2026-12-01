@@ -1,0 +1,50 @@
+name: Push broadcast
+# Started from the admin console (發送推播). Not scheduled.
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Notification title
+        required: false
+        default: Lockspace
+      body:
+        description: Notification text
+        required: true
+      audience:
+        description: all = every member with reminders on, self = only the sending admin (test)
+        required: true
+        default: self
+        type: choice
+        options: [self, all]
+      uid:
+        description: The sending admin's uid
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: push-broadcast
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: tools/reminders
+        run: npm install --no-audit --no-fund --no-package-lock
+      - name: Send broadcast
+        working-directory: tools/reminders
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          BROADCAST_TITLE: ${{ inputs.title }}
+          BROADCAST_BODY: ${{ inputs.body }}
+          BROADCAST_AUDIENCE: ${{ inputs.audience }}
+          BROADCAST_UID: ${{ inputs.uid }}
+        run: npm run broadcast

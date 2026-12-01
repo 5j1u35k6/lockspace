@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "send": "node send-reminders.mjs"
+    "send": "node send-reminders.mjs",
+    "broadcast": "node send-broadcast.mjs"
   },
   "dependencies": {
     "firebase-admin": "13.10.0",
