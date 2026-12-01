@@ -1,18 +1,29 @@
-## 0.40.0 — 2026-12-01
+# Changelog
+
+Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
+
+## 4.0.1 — 2026-12-01
+
+- Version numbers now follow Major.Minor.Patch on purpose (rules in README → Versioning, also in CLAUDE.md/AGENTS.md): a big redesign or incompatible change bumps Major, a new feature bumps Minor, a bug fix or small tweak bumps Patch.
+- Every earlier release was renumbered under that rule, here and in the in-app release notes: the first release (old 0.7.2) is 1.0.0 and the old 0.40.0 is now 4.0.0. Each heading below keeps its original number as "(was x.y.z)". The admin and feedback pages now show the same version as the member site.
+- `node scripts/bump-version.mjs patch|minor|major` updates every place the version appears and adds CHANGELOG / release-note stubs; `tests/version.test.mjs` fails if the numbers disagree, a stub is left as TODO, or versions go backwards.
+- Fix: the in-app release notes listed 邀請好友 under the release after the one it shipped in.
+
+## 4.0.0 — 2026-12-01 (was 0.40.0)
 
 - Member home is one phone screen: the single most relevant reminder on top (18+ review status, then 設定救援碼, then turning on push reminders, or the iPhone 加入主畫面 hint), the 連續紀錄 card as one compact row (count, today's message, best and badge), and two large side-by-side tiles for 抽選今日驗證 and 提出任務點子 that fill the remaining height (`100dvh`). The task tile's middle shows a ring of today's time left before the Taipei midnight rollover with 還沒提交 / 今天完成了 (✓); the idea tile shows sample idea kinds (拍攝地點, 任務碼, 驗證方式) and that accepted ideas join the daily pool (7 languages). The feed follows below. The push nudge can be dismissed for a week (`lockspace-push-nudge-{uid}`); turning reminders off stays in the streak card.
 - Subtle ambient background (three slow-drifting lime glows) and a soft light sweep across the tiles, transform-only and disabled under `prefers-reduced-motion`.
 - Onboarding tour steps follow the new order: review status, streak, draw task, suggest task, feed, account menu.
 
-## 0.39.0 — 2026-12-01
+## 3.1.0 — 2026-12-01 (was 0.39.0)
 
 - Onboarding (新手引導) is now a coach-mark tour on the real interface instead of a dialog of text and icons: the page dims, the actual control lights up (抽選今日驗證, 提出任務點子, streak and reminders, the feed's avatar and vote buttons, 我的帳號 and its tiles), and a short card next to it explains it. 下一步 or a tap on the lit control moves on; 略過 / Esc ends it. Controls that a member can't see yet are skipped (e.g. the daily task while the 18+ review is pending), and once that member is approved the steps they missed are shown once. Runs after signup and from 我的帳號 → 新手引導. Copy in all seven languages; progress is stored per member (`lockspace-guide-v2-{uid}`).
 
-## 0.38.1 — 2026-12-01
+## 3.0.1 — 2026-12-01 (was 0.38.1)
 
 - Account menu (我的帳號) is now a two-column grid of icon tiles (icon on top, short label below) instead of a list of full-width buttons; sign-out is a separate full-width row at the bottom. Icons are CSS masks, so the translated labels that scripts set keep working in all seven languages. Link tiles (持鑰者, 問題回饋) no longer show browser link colours.
 
-## 0.38.0 — 2026-12-01
+## 3.0.0 — 2026-12-01 (was 0.38.0)
 
 - Age gate enforced: members whose 18+ birth proof is pending or rejected can no longer read other members' profiles, the photo feed, full photos or votes, and cannot submit photos, vote, report or hold a keyholder link. The dashboard shows a "review in progress" / "not approved" panel with a re-check button (or a re-upload button) instead of the feed and the daily task. Firestore rules: new `isApproved()`.
 - Private birth dates: the birth date moves from `members/{uid}.profile.birthDate` (readable by every member) to `memberPrivate/{uid}` (member and admins only). Rules refuse a profile that still contains it. Existing profiles move on the member's next sign-in, and the admin console moves any remaining ones when it loads the member list.
@@ -23,47 +34,47 @@
 - Adult-content labels: RTA and `rating=adult` meta tags on every page, `robots.txt` that keeps member, keyholder and admin pages out of search (share cards stay crawlable), `noindex` on the admin page.
 - Cleanup: removed the unused shadcn/Tailwind stylesheet, the stale `tools/firebase-bundle/package-lock.json`, and Next.js/Vercel/Wrangler leftovers in `.gitignore`.
 
-## 0.37.0 — 2026-12-01
+## 2.8.0 — 2026-12-01 (was 0.37.0)
 
 - Daily X post: a GitHub Actions job posts one of 30 rotating Traditional Chinese promos to X every day from 19:00 Taipei time (once per day, even if a scheduled run is late). Off until X API keys and `X_POSTING_ENABLED=true` are added; setup in `tools/x-poster/README.md`.
 - Share previews: the home page now has Open Graph / X card tags, and 30 share pages `s/01.html`–`s/30.html` each show their own 1200×675 promo card (`s/img/`) when linked on X, then redirect to the site.
 
-## 0.36.1 — 2026-11-30
+## 2.7.1 — 2026-11-30 (was 0.36.1)
 
 - Fix: the 21:00 streak reminder never went out. GitHub had not run the scheduled workflow even once since it was added (only the manual test run), and the sender only sent during the exact 21:00 hour, so any late or skipped run lost that day's reminder. The workflow now runs every 15 minutes (re-registering its schedule), and a member is reminded by the first run from 21:00 Taipei time until midnight, still only once per day and only if today's task is not submitted.
 
-## 0.36.0 — 2026-11-30
+## 2.7.0 — 2026-11-30 (was 0.36.0)
 
 - Invite friends: members get a personal link (`?ref=CODE`) from 我的帳號 → 邀請好友, with copy and share buttons. A visitor who opens it sees a short invite note; if they register within 30 days, the referral is recorded with their registration. The dialog shows how many friends joined and passed the 18+ review, with milestones at 1, 3 and 10 verified friends. Copy in all seven languages.
 - Firestore rules: new `referralCodes`, `memberReferrals` and `referrals` collections. A referral can only be written in the same batch that first creates the new member, with a code that belongs to the named inviter; only the inviter and invitee can read it. Account deletion (self and admin) removes these records.
 
-## 0.35.0 — 2026-11-30
+## 2.6.4 — 2026-11-30 (was 0.35.0)
 
 - The keyholder page and the public badge page (and the badge dialog) are now fully translated into all seven site languages: Traditional Chinese, English, Japanese, Korean, Vietnamese, Malay and Filipino. Keyholder copy moved to `keyholder-copy.js`; the badge page's language menu lists all seven and picks the device language like the rest of the site.
 
-## 0.34.0 — 2026-11-30
+## 2.6.3 — 2026-11-30 (was 0.34.0)
 
 - Remove the unused Next.js / Cloudflare (D1, R2, ChatGPT sign-in) app under `app/` and its config (`db/`, `drizzle/`, `lib/`, `build/`, Next/Vite/TypeScript/ESLint config, `.openai/hosting.json`, Sites install scripts) and its security review. `package.json` now only holds test scripts; there is nothing to install for the site itself.
 - README now describes the live static site (GitHub Pages + Firebase).
 
-## 0.33.0 — 2026-11-30
+## 2.6.2 — 2026-11-30 (was 0.33.0)
 
 - One streak: the public badge now copies the home-page streak record (`memberStreaks`) instead of keeping its own count from when the badge was turned on. Both are written in one batch, so they can no longer disagree; existing badges resync on the member's next visit.
 - Firestore rules: a badge's streak, start date and last date must equal the member's streak record after the write.
 
-## 0.32.0 — 2026-11-30
+## 2.6.1 — 2026-11-30 (was 0.32.0)
 
 - Store each verification photo twice: a small preview (max 720 px, about 50–110 KB) inside the submission, which is all the feed and keyholder history load, and the full photo (max 1280 px, at most about 380 KB, WebP where the browser supports it) in a new `submissionPhotos` document read only when someone taps the photo.
 - Feed pages now download roughly 85% less, and each new photo uses about half the Firestore storage it did.
 - Firestore rules: new `submissionPhotos` collection; submissions accept the preview + full-photo pair (the old single-image shape is still accepted for open tabs from before this release).
 
-## 0.31.0 — 2026-11-30
+## 2.6.0 — 2026-11-30 (was 0.31.0)
 
 - Keyholder-only accounts now pass the same 18+ check as members: a date of birth plus an ID photo showing it, reviewed by an admin (the photo is deleted right after the decision). Until approved, a keyholder cannot accept invites, see a wearer's history or assign tasks; older checkbox-only keyholder accounts are asked to submit a proof.
 - Admin console lists keyholder accounts alongside members for the same review, and can delete them.
 - Firestore rules: keyholder access requires an approved review; keyholders cannot approve themselves.
 
-## 0.30.1 — 2026-11-30
+## 2.5.1 — 2026-11-30 (was 0.30.1)
 
 - Make taps feel instant on phones: every button shows a pressed state on touch, and votes, today's task, the badge dialog, keyholder task updates and admin task-idea decisions update on screen first, then save in the background (undone with a retry prompt if the save fails).
 - Read today's task and submission status ahead of the tap; drawing a new task no longer waits for the streak read or a second task read.
@@ -71,13 +82,13 @@
 - Feed updates reuse existing cards so photos are not decoded again on every vote or badge update, and the return cache is written when the phone is idle instead of during a tap.
 - Preload the app's own modules alongside Firebase on page load.
 
-## 0.30.0 — 2026-11-30
+## 2.5.0 — 2026-11-30 (was 0.30.0)
 
 - Track daily streaks (current and best) per member and show them on the home page, with an at-risk warning when today is not submitted yet.
 - Add an installable web app manifest, a reminder-only service worker, and opt-in Web Push reminders sent hourly by a GitHub Actions job (off until configured).
 - Firestore rules: daily tasks and submissions must be dated today in Taipei time (UTC+8, 10-minute grace after midnight); streaks can only grow one submitted day at a time.
 
-## 0.29.0 — 2026-11-30
+## 2.4.0 — 2026-11-30 (was 0.29.0)
 
 - Split registration into four steps (basic info and ID proof, body details, lock details, confirm) with a progress bar; each step checks its required fields before moving on. Profile editing still shows every section.
 - Height, weight and all lock details (including foreskin status, unworn length/girth and the public note) are now required.
@@ -85,39 +96,39 @@
 - State the ID-photo retention policy on the landing page and the registration form.
 - Add keyholder accounts: a wearer creates a single-use, 7-day invite link; the keyholder (a member or a keyholder-only account) can view the wearer's recent verification history and assign tasks that the wearer reports done and the keyholder approves or rejects. Either side can end the relationship.
 
-## 0.28.1 — 2026-11-30
+## 2.3.1 — 2026-11-30 (was 0.28.1)
 
 - Show immediate registration progress and atomically save proof and member data in one request.
 - Restrict admin member cleanup reads to related records; lock deletion actions and display processing, failure, and completion feedback.
 
-## 0.28.0 — 2026-11-30
+## 2.3.0 — 2026-11-30 (was 0.28.0)
 
 - Newly assigned daily tasks now choose between a random verification code and a device-only photo at a specified private location.
 - Remove pose generation and proposal selection from new daily assignments; preserve existing assignments and historical submissions.
 
-## 0.27.3 — 2026-11-30
+## 2.2.3 — 2026-11-30 (was 0.27.3)
 
 - Simplify member registration and profile editing. Remove private equipment selection and preference-based task generation.
 - Fix photo replacement and same-day submission feedback, admin report loading, account changes, and policy navigation.
 
-## 0.27.2 — 2026-11-29
+## 2.2.2 — 2026-11-29 (was 0.27.2)
 
 - Keep home navigation responsive during session restoration and show the publisher when a profile opens.
 - Refresh verification records silently and distinguish pending report decisions from closed results.
 
-## 0.27.1 — 2026-11-29
+## 2.2.1 — 2026-11-29 (was 0.27.1)
 
 - Restore the member home on refresh, fetch the signed-in profile directly, and open daily verification immediately while the assignment loads.
 - Repair admin startup and cover both shipped Firebase bundles with import checks.
 
-## 0.27.0 — 2026-11-29
+## 2.2.0 — 2026-11-29 (was 0.27.0)
 
 - Load submission cards and their review results together, avoiding an intermediate per-card “reading results” message.
 - Cache only aggregate review totals with the recent feed; display those totals immediately on return and refresh them in the background.
 - Add reason categories and optional report details; require a moderator to view the task image and report reasons before deciding on each report.
 - Restrict new report reasons to the defined categories and allow admins to record only an open report's accepted or rejected decision.
 
-## 0.26.0 — 2026-11-28
+## 2.1.0 — 2026-11-28 (was 0.26.0)
 
 - Bind admin login before optional language downloads; bundle the admin Firebase APIs locally and expose startup, sign-in, permission-check and retry states.
 - Retain admin sessions on network errors, bound database reads, and prevent duplicate in-flight sign-in requests.
@@ -125,24 +136,24 @@
 - Add a five-step guide after registration, per-account progress on this device, skip/back/next controls, and a My Account entry for reopening it.
 - Validate with 25 automated tests plus mobile browser registration, onboarding, write delay/failure/retry and admin access recovery simulations.
 
-## 0.25.2 — 2026-11-27
+## 2.0.5 — 2026-11-27 (was 0.25.2)
 
 - Replace nine remaining native profile selects with platform menus, preserving every option value and the private-field empty state.
 - Synchronize displayed labels, expanded state and keyboard navigation across all profile menus.
 
-## 0.25.1 — 2026-11-27
+## 2.0.4 — 2026-11-27 (was 0.25.1)
 
 - Compact phone registration: pair short fields, reduce spacing and heading size, and keep notes full-width.
 - Use two-column option menus bounded within narrow screens with 44px targets.
 
-## 0.25.0 — 2026-11-27
+## 2.0.3 — 2026-11-27 (was 0.25.0)
 
 - Restore the last five feed records and display name after Firebase restores the same account, while checking membership in the background.
 - Keep the restored dashboard read-only until the member check succeeds; review controls still require fresh review results.
 - Limit the on-device cache to six hours and 2 million characters; clear it on logout, account mismatch, disabled/deleted membership and invalid storage. Do not cache private profile fields, birth proof, credentials or review decisions.
 - Refresh an existing feed without a blocking loading banner, including empty feeds.
 
-## 0.24.0 — 2026-11-27
+## 2.0.2 — 2026-11-27 (was 0.24.0)
 
 - Public entry renders before login initialization; first-time and returning visitors get distinct entry modes.
 - Bundle only the used Firebase APIs on the same origin (182 KB to 116 KB gzip in the build comparison).
@@ -150,16 +161,14 @@
 - Show feed photos before reviews; keep voting unavailable until reviews arrive. Reuse the recent feed and same-day task in memory.
 - Coalesce in-flight daily task requests and discard results after an account change.
 
-## 0.23.0 — 2026-11-27
+## 2.0.1 — 2026-11-27 (was 0.23.0)
 
 - 手機優先：今日任務與提案入口、帳號選單、可點擊尺寸與安全邊界。
 - 會員首頁減少裝飾與重複介紹，保留黑綠品牌。
 - 入口語言資料改為按需載入；動態每批五筆並阻止重複讀取。
 - 修正開啟任務後按鈕圖示與文字遭覆寫的問題。
 
-# Changelog
-
-## 0.22.0 - 2026-11-03
+## 2.0.0 — 2026-11-03 (was 0.22.0)
 
 ### Changed
 
@@ -168,14 +177,14 @@
 - Standardized Traditional Chinese member-facing terminology around common Taiwan usage, including 使用者, 帳號, 搜尋, and 回上一頁.
 - Member release notifications now omit operational and administrator-only changes.
 
-## 0.21.1 - 2026-10-31
+## 1.11.0 — 2026-10-31 (was 0.21.1)
 
 - Add explicit member verification decisions to the administrator proof viewer: approve, request resubmission, or return to pending.
 - Bind the viewer to the member and administrator, clear private photo context on close/sign-out, and isolate task photos from verification actions.
 - Use a Firestore transaction to reject changed member/photo/status snapshots and update only the verification status, retaining proof metadata.
 - Lock duplicate actions, refresh member counts and filters after acknowledged writes, and distinguish a saved decision from a failed list refresh.
 
-## 0.21.0 - 2026-10-31
+## 1.10.0 — 2026-10-31 (was 0.21.0)
 
 - Page community submissions with a 10-record Firestore cursor and query only reviews for the loaded page. Fetch member profiles on demand and defer image decoding.
 - Filter loaded records by all, own, or awaiting personal review; remove self-report controls and preserve loaded pages after a review.
@@ -185,7 +194,7 @@
 - Prevent unchanged replies from triggering writes and notifications; distinguish acknowledged replies from failed list refreshes.
 - Preserve votes acknowledged during an older pending refresh and clear private dialogs when authentication ends.
 
-## 0.20.0 - 2026-10-30
+## 1.9.0 — 2026-10-30 (was 0.20.0)
 
 - Added member search, verification-status filters, responsive table cards, and per-section reload controls to the administrator interface.
 - Added visible progress, action locks, and recoverable error messages for verification-photo reads, report handling, and proposal review.
@@ -193,13 +202,13 @@
 - Separated feedback write acknowledgments from list refreshes; retained drafts on failed writes and surfaced whitespace validation.
 - Validated proof images before account creation and preserved registration drafts when later profile writes fail.
 
-## 0.19.0 - 2026-10-30
+## 1.8.0 — 2026-10-30 (was 0.19.0)
 
 - Added a Traditional Chinese welcome introduction beside the existing member access forms, with an official X link and registration shortcut.
 - Explained daily tasks, member verification, reviewed task ideas, and photo-sharing expectations without exposing member content.
 - Kept member access first on narrow screens and retained the existing entry layout in other languages.
 
-## 0.14.2 - 2026-09-25
+## 1.3.7 — 2026-09-25 (was 0.14.2)
 
 - Prevent feedback and admin pages from appearing stuck when Firestore reads fail.
 - Remove member preferences, daily tasks, and task ideas during administrator account cleanup.
@@ -209,7 +218,7 @@
 - Restrict private task-prop values and cap encoded image sizes in Firestore rules.
 - Restore a clean lint run for the Sites application.
 
-## 0.11.0 - 2026-09-24
+## 1.2.4 — 2026-09-24 (was 0.11.0)
 
 ### Changed
 
@@ -222,14 +231,14 @@
 - Added an 18+ / voluntary participation / private-space warning to the verification task page.
 - Reminds members to stop immediately if they experience pain, dizziness, loss of balance, or other discomfort.
 
-## 0.10.1 - 2026-09-24
+## 1.2.3 — 2026-09-24 (was 0.10.1)
 
 ### Changed
 
 - Browser tab titles now follow the current Lockspace page, including member home, verification task, feedback, admin, privacy, and terms pages.
 - Synchronized visible page-version metadata across the static pages.
 
-## 0.10.0 - 2026-09-24
+## 1.2.2 — 2026-09-24 (was 0.10.0)
 
 ### Added
 
@@ -241,7 +250,7 @@
 - Reworked action-task instructions around private-space chastity-lock verification with clearer body-position and photo requirements.
 - Excluded public exposure, dangerous restraint, breathing restriction, and other high-risk tasks.
 
-## 0.9.1 - 2026-09-24
+## 1.2.1 — 2026-09-24 (was 0.9.1)
 
 ### Fixed
 
@@ -254,7 +263,7 @@
 - Moved member task-idea submission to the signed-in home page.
 - Expanded the built-in action task pool.
 
-## 0.9.0 - 2026-09-24
+## 1.2.0 — 2026-09-24 (was 0.9.0)
 
 - Added per-member daily task selection across verification codes, built-in actions, and approved member ideas.
 - Added alphanumeric six-character codes that remain fixed for each member for the day.
@@ -267,7 +276,7 @@ Lockspace uses semantic versioning: `major.minor.patch`.
 - Minor: backward-compatible feature additions.
 - Patch: backward-compatible fixes.
 
-## 0.8.0 - 2026-09-24
+## 1.1.0 — 2026-09-24 (was 0.8.0)
 
 ### Added
 
@@ -279,7 +288,7 @@ Lockspace uses semantic versioning: `major.minor.patch`.
 
 - Moved the feedback page's home link to the upper-left corner.
 
-## 0.7.2 - 2026-09-24
+## 1.0.0 — 2026-09-24 (was 0.7.2)
 
 ### Added
 

@@ -10,6 +10,22 @@ The member site is `index.html` (markup) + `app.js` (application module) + `app.
 
 The static Firebase SDK bundle uses the existing Firebase 12.3.0 APIs. Rebuild with `npm install --no-package-lock --prefix tools/firebase-bundle` then `npm run build --prefix tools/firebase-bundle` (package.json pins exact versions), or let `.github/workflows/build-firebase-bundle.yml` rebuild it; the versioned bundle retains license notices and avoids a second asset origin. Run all static tests with `npm test` (no install needed). Firestore rules tests (age-verification gate, private birth dates, password recovery, keyholder invites, links and tasks; streaks and push subscriptions) run against the emulator: `npm i --prefix tools/rules-test` then `npm test --prefix tools/rules-test` (needs Java). Public entry content renders before SDK readiness; forms become active only after initialization. Feed photos render before review reads, with voting withheld until the corresponding reviews are available. Recent feed state is memory-only (60 seconds) and clears on logout.
 
+### Versioning (版本號規則)
+
+Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before the change and bump exactly one number:
+
+| Part | 中文 | Bump when | Example |
+| --- | --- | --- | --- |
+| **Major** | 主版本號 | 重大改版、架構調整或不相容的變更 (big redesign, architecture change, anything incompatible: old data, links or app versions stop working). The first public release was `1.0.0`. | `4.0.1 → 5.0.0` |
+| **Minor** | 次版本號 | 新增功能但維持向下相容 (a new feature or a new visible capability; existing data and links keep working). Resets Patch to 0. | `4.0.1 → 4.1.0` |
+| **Patch** | 修訂版本號 (Hotfix) | 僅修復錯誤或微調，不影響相容性與新功能 (bug fix, copy/translation fix, styling tweak, performance or cleanup with no new feature). | `4.0.1 → 4.0.2` |
+
+- One merged PR that changes the live site = one version. If it contains both a feature and fixes, it is a Minor bump. Layout, copy, translation and speed tweaks are Patch; a complete redesign of a main screen (重大改版), or a change that takes away access or moves stored data so old behaviour stops working, is Major.
+- PRs that change nothing members see or use (README, tests, CI, scripts) keep the current version.
+- History was renumbered under these rules on 2026-12-01 (first release = 1.0.0, old 0.40.0 = 4.0.0); CHANGELOG headings keep the original number as "(was x.y.z)".
+- Bump with `node scripts/bump-version.mjs patch|minor|major`. It updates `package.json`, `APP_VERSION` and the `?v=` stamps in `app.js`, and the version in `index.html`, `admin.html` and `feedback.html`, and adds a dated TODO entry (Taipei date) to `CHANGELOG.md` (details for maintainers) and `RELEASE_NOTES` in `app.js` (short Traditional Chinese note shown to members). Replace both TODOs. `npm test` (`tests/version.test.mjs`) fails if the numbers disagree, a TODO is left, or versions go backwards.
+- Put the version in the PR title, e.g. `Fix the streak reminder time (v4.0.2)`.
+
 ### 連續紀錄提醒 (streaks, time zones and push reminders)
 
 - Lockspace runs on Taipei time (UTC+8) for every member. Streaks live in `memberStreaks/{uid}` (helpers in `streak.js`); the `timeZone` field is fixed to `Asia/Taipei` by the rules. Until the new `firestore.rules` are deployed the streak card stays hidden.
