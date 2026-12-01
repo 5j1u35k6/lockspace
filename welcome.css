@@ -453,15 +453,19 @@ html.touring { overflow-anchor: none; }
 .tile-pool { margin-top: 4px; }
 .tile-pool i { border-color: var(--lime); background: var(--lime); box-shadow: 0 0 18px #b6ff7040; }
 .tile-pool small { color: var(--muted); font-size: 12px; line-height: 1.45; }
-/* Pending review: the idea tile is full width, so the kinds become a 2×2 grid of cards that fills it. */
-.verification-locked .tile-ideas { flex: 1 1 auto; margin: 4px 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 1fr; gap: 10px; padding: 0; }
+.tile-or { display: none; }
+/* Pending review: the idea tile is full width, so the three kinds sit in a row ("OR" between them) above the pool. */
+.verification-locked .tile-ideas { flex: 1 1 auto; margin: 0; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); grid-template-rows: auto auto; align-content: space-evenly; align-items: center; gap: 0 6px; padding: 0; }
 .verification-locked .tile-ideas::before { display: none; }
-.verification-locked .tile-idea { flex-direction: column; justify-content: center; gap: 10px; padding: 14px 10px; border: 1px solid #b6ff7024; border-radius: 16px; background: #b6ff7008; text-align: center; }
-.verification-locked .tile-idea i { width: 52px; height: 52px; border-radius: 16px; font-size: 24px; }
-.verification-locked .tile-idea span { font-size: 15px; }
-.verification-locked .tile-pool { margin: 0; border-color: #b6ff7055; background: #b6ff7012; }
-.verification-locked .tile-pool small { font-size: 12px; }
-@media (max-height: 640px) { .tile-ideas .tile-idea:nth-child(3), .tile-pool { display: none; } }
+.verification-locked .tile-idea { flex-direction: column; gap: 10px; text-align: center; }
+.verification-locked .tile-idea i { width: 76px; height: 76px; border-radius: 50%; font-size: 32px; }
+.verification-locked .tile-idea span { font-size: 16px; }
+.verification-locked .tile-or { display: block; align-self: center; margin-bottom: 34px; color: var(--lime); font: 800 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; font-style: normal; letter-spacing: .12em; opacity: .75; }
+.verification-locked .tile-pool { grid-column: 1 / -1; flex-direction: column; justify-content: center; gap: 10px; margin: 0; text-align: center; }
+.verification-locked .tile-pool::before { content: "↓"; color: var(--lime); font-size: 22px; line-height: 1; opacity: .6; margin-bottom: 4px; }
+.verification-locked .tile-pool i { width: 64px; height: 64px; border-radius: 20px; font-size: 28px; }
+.verification-locked .tile-pool small { font-size: 13px; }
+@media (max-height: 640px) { .tile-ideas .tile-idea:nth-child(5), .tile-ideas .tile-or:nth-child(4), .tile-pool { display: none; } }
 /* Soft light sweep on the tiles: transform-only, never touches layout. */
 .member-action::after { content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; background: linear-gradient(100deg, transparent, #ffffff26, transparent); transform: translateX(-120%) skewX(-12deg); animation: tile-sheen 7s ease-in-out infinite; pointer-events: none; }
 .member-action:not(.member-action-primary)::after { background: linear-gradient(100deg, transparent, #b6ff7014, transparent); animation-delay: 3.5s; }
