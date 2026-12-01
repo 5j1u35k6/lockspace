@@ -400,6 +400,7 @@ html.touring { overflow-anchor: none; }
 .home-reminder-icon { font-size: 22px; line-height: 1; }
 .home-reminder .button { min-height: 40px; padding: 8px 12px; border-color: #b6ff7055; color: var(--lime); font-size: 13px; white-space: nowrap; }
 .home-reminder .button.hidden { display: none; }
+.home-reminder .button.primary { border-color: var(--lime); color: #151711; }
 .home-reminder-dismiss { width: 32px; height: 32px; margin-right: -4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .home-reminder.verification-gate { margin: 0; padding: 14px; border-radius: 14px; }
 .home-reminder.verification-gate p { font-size: 13px; line-height: 1.55; }
