@@ -495,3 +495,10 @@ html.touring { overflow-anchor: none; }
 }
 @media (min-width: 781px) { .member-action { min-height: 240px; } }
 @media (prefers-reduced-motion: reduce) { .home-ambient span, .member-action::after { animation: none; } .member-action::after { display: none; } }
+/* Hover on the home tiles (4.0.2): keep each tile's own background; an older .member-action:hover rule turned the lime tile dark. */
+@media (hover: hover) {
+  .member-action { transition: transform .15s ease, filter .15s ease, border-color .15s ease, background-color .15s ease; }
+  .member-action.member-action-primary:hover { transform: translateY(-2px); border-color: var(--lime); background: var(--lime); filter: brightness(1.06); box-shadow: 0 10px 28px #b6ff7026; }
+  .member-action:not(.member-action-primary):hover { transform: translateY(-2px); border-color: #b6ff7080; background: #151a14; }
+}
+@media (prefers-reduced-motion: reduce) { .member-action:hover { transform: none !important; } }
