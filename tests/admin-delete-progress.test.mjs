@@ -53,3 +53,9 @@ test('deactivated rows explain how and why, and offer a typed-name permanent del
   assert.match(html, /setDoc\(doc\(db, "accountDeletions", id\), request\)/);
   assert.match(html, /typed\.trim\(\)\.toLowerCase\(\) !== String\(member\.username/);
 });
+
+test('permanent delete can start the job right away with a browser-only GitHub key', () => {
+  assert.match(html, /actions\/workflows\/password-resets\.yml\/dispatches/);
+  assert.match(html, /localStorage\.getItem\(REMOVAL_KEY\)/);
+  assert.match(html, /id="removalKeyButton"/);
+});

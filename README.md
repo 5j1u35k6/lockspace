@@ -41,7 +41,7 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
 
 - Members create a recovery code under 我的帳號 → 救援碼 (only its SHA-256 hash is stored in `recoveryKeys/{uid}`). On the sign-in page, 忘記密碼？ files a write-only `passwordResets/{username}` request.
 - `.github/workflows/usernames-backfill.yml` (run once by hand) registers every existing account name in `usernames/{name}`, which the signup screen reads to say a name is taken.
-- `.github/workflows/password-resets.yml` processes requests every 15 minutes with the same `FIREBASE_SERVICE_ACCOUNT` secret as the streak reminders (no other setup). Without that secret, requests wait until it is added. Run it by hand with "Run workflow".
+- `.github/workflows/password-resets.yml` processes requests every 15 minutes with the same `FIREBASE_SERVICE_ACCOUNT` secret as the streak reminders (no other setup). Without that secret, requests wait until it is added. Run it by hand with "Run workflow". It also removes deactivated members an admin chose to delete for good; the admin console can start it at once if the admin saved a fine-grained GitHub token (this repo, Actions read/write only) under 立即刪除設定 (stored only in that browser).
 
 ### Age gate
 

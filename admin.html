@@ -45,7 +45,7 @@
     <section class="stats"><div class="stat"><span class="muted">會員</span><strong id="total">—</strong></div><div class="stat"><span class="muted">待查驗</span><strong id="pending">—</strong></div><div class="stat"><span class="muted">已通過</span><strong id="approved">—</strong></div><button class="stat stat-button" type="button" id="showDeactivated"><span class="muted">已停用</span><strong id="deactivated">—</strong></button></section>
     <h2 id="workSummaryTitle" class="work-heading" data-admin-copy="workTitle" data-no-translate>管理待辦</h2>
     <section class="work-summary" aria-labelledby="workSummaryTitle"><button class="work-item" type="button" data-open-queue="tasks" disabled><span data-admin-copy="pendingReports" data-no-translate>待處理檢舉</span><strong id="pendingReportsCount" data-no-translate>—</strong><small id="pendingReportTasks" data-no-translate>尚未讀取</small></button><button class="work-item" type="button" data-open-queue="ideas" disabled><span data-admin-copy="pendingIdeas" data-no-translate>待審提案</span><strong id="pendingIdeasCount" data-no-translate>—</strong><small id="pendingIdeasNote" data-no-translate>尚未讀取</small></button><button class="work-item" type="button" data-open-queue="feedback" disabled><span data-admin-copy="pendingFeedback" data-no-translate>待回覆回饋</span><strong id="pendingFeedbackCount" data-no-translate>—</strong><small id="pendingFeedbackNote" data-no-translate>尚未讀取</small></button></section>
-    <div class="member-toolbar"><label class="member-search"><span data-admin-copy="search" data-no-translate>搜尋帳號或顯示名稱</span><input id="memberSearch" type="search" autocomplete="off"></label><label class="member-filter"><span data-admin-copy="verificationStatus" data-no-translate>查驗狀態</span><select id="memberStatusFilter" data-no-translate><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="pending">待查驗</option><option value="approved" data-admin-copy="approved">已通過</option><option value="rejected" data-admin-copy="rejected">已退回</option><option value="unknown" data-admin-copy="unknown">未提供狀態</option><option value="deleted">已停用</option></select></label><button id="clearMemberFilters" class="button" type="button" data-admin-copy="clear" data-no-translate>清除篩選</button><button id="purgeReviewedProofs" class="button" type="button" data-no-translate title="刪除所有已通過或已退回會員仍留存的證件照片">清除已查驗證件照</button></div>
+    <div class="member-toolbar"><label class="member-search"><span data-admin-copy="search" data-no-translate>搜尋帳號或顯示名稱</span><input id="memberSearch" type="search" autocomplete="off"></label><label class="member-filter"><span data-admin-copy="verificationStatus" data-no-translate>查驗狀態</span><select id="memberStatusFilter" data-no-translate><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="pending">待查驗</option><option value="approved" data-admin-copy="approved">已通過</option><option value="rejected" data-admin-copy="rejected">已退回</option><option value="unknown" data-admin-copy="unknown">未提供狀態</option><option value="deleted">已停用</option></select></label><button id="clearMemberFilters" class="button" type="button" data-admin-copy="clear" data-no-translate>清除篩選</button><button id="purgeReviewedProofs" class="button" type="button" data-no-translate title="刪除所有已通過或已退回會員仍留存的證件照片">清除已查驗證件照</button><button id="removalKeyButton" class="button" type="button" data-no-translate title="設定後，按「永久刪除」約 1 分鐘內完成">立即刪除設定</button></div>
     <p id="memberResultCount" class="muted result-count" role="status" data-no-translate></p>
     <div id="membersLoadNotice" class="section-notice hidden"><p id="membersLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="members" data-admin-copy="retry" data-no-translate>重試</button></div>
     <div class="table-wrap"><table><caption>會員</caption><thead><tr><th>帳號</th><th>顯示名稱</th><th data-admin-copy="verificationStatus" data-no-translate>查驗狀態</th><th>生日</th><th>膚色</th><th>身材</th><th>操作</th></tr></thead><tbody id="memberRows"></tbody></table><div id="empty" class="empty hidden" data-no-translate>尚無會員資料</div></div>
@@ -292,6 +292,7 @@
     document.getElementById("memberSearch").addEventListener("input", renderMembers);
     document.getElementById("memberStatusFilter").addEventListener("change", renderMembers);
     document.getElementById("showDeactivated").addEventListener("click", () => { document.getElementById("memberStatusFilter").value = "deleted"; renderMembers(); document.getElementById("memberStatusFilter").focus(); });
+    document.getElementById("removalKeyButton").addEventListener("click", setRemovalKey);
     document.getElementById("purgeReviewedProofs").addEventListener("click", event => void purgeReviewedProofs(event.currentTarget));
     document.getElementById("clearMemberFilters").addEventListener("click", () => { document.getElementById("memberSearch").value = ""; document.getElementById("memberStatusFilter").value = "all"; renderMembers(); document.getElementById("memberSearch").focus(); });
     Object.entries({ tasks:renderTasks, ideas:renderTaskIdeas, feedback:renderFeedback }).forEach(([name, render]) => {
@@ -444,7 +445,44 @@
         await setDoc(doc(db, "accountDeletions", id), request);
         allMembers = allMembers.map(item => item === member ? { ...item, deletionRequested:request } : item);
         renderMembers();
-      } catch { alert("沒有送出成功，請檢查連線後再試。"); }
+      } catch { alert("沒有送出成功，請檢查連線後再試。"); return; }
+      if (await runRemovalJobNow()) {
+        adminMessageText(`已送出，「${member.username}」約 1 分鐘內會永久刪除。`);
+        setTimeout(() => void loadSection("members"), 90000);
+      } else {
+        adminMessageText(`已排入刪除。${removalKey() ? "立即執行失敗（金鑰可能過期），" : ""}會在下一次背景工作時完成。`);
+      }
+    }
+    // Optional: a GitHub fine-grained token (this repository, Actions: read and write only),
+    // kept in this browser only, lets the console start the deletion job right away.
+    const REMOVAL_KEY = "lockspace-admin-actions-token";
+    function removalKey() { try { return localStorage.getItem(REMOVAL_KEY) || ""; } catch { return ""; } }
+    async function runRemovalJobNow() {
+      const token = removalKey();
+      if (!token) return false;
+      try {
+        const response = await fetch("https://api.github.com/repos/LockSpace-app/lockspace-app.github.io/actions/workflows/password-resets.yml/dispatches", {
+          method:"POST", headers:{ Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28" },
+          body:JSON.stringify({ ref:"main" })
+        });
+        return response.status === 204;
+      } catch { return false; }
+    }
+    function adminMessageText(text) {
+      const status = document.getElementById("actionStatus");
+      status.textContent = text;
+      status.removeAttribute("data-admin-message");
+      status.classList.remove("hidden");
+    }
+    function setRemovalKey() {
+      const current = removalKey();
+      const value = prompt(`立即刪除設定${current ? "（目前已設定，留白並按確定可移除）" : ""}\n\n請貼上 GitHub 細粒度金鑰：只選 LockSpace-app/lockspace-app.github.io，權限只開 Actions: Read and write。金鑰只存在這個瀏覽器。`, "");
+      if (value === null) return;
+      try {
+        if (value.trim()) localStorage.setItem(REMOVAL_KEY, value.trim());
+        else localStorage.removeItem(REMOVAL_KEY);
+      } catch { alert("這個瀏覽器無法儲存設定。"); return; }
+      adminMessageText(value.trim() ? "已設定：之後按「永久刪除」會立即執行。" : "已移除金鑰。");
     }
     function renderMembers() {
       if (!membersLoaded) return;
