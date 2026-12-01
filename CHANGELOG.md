@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.1.1 — 2026-12-01
+
+- X posts are now in English: the 30 daily promo posts (`tools/x-poster/posts.json`) and their share-card images (`s/img/`, headlines in `cards.json`) were rewritten in English.
+
 ## 4.1.0 — 2026-12-01
 
 - New: the signup screen checks the 帳號 as it is typed (after a short pause, and when leaving the field) and shows ✓ 可以使用這個帳號。 or ✗ 這個帳號已註冊。 right under it, in all 7 languages. 建立帳號並繼續 stops on a taken name, so visitors no longer fill the whole profile form only to learn the name is taken at the last step.
