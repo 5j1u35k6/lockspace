@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="ca97348fa1">
+  <meta name="translations-version" content="e2c102d018">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -140,7 +140,7 @@
     </section>
   </main>
 
-  <script src="i18n-runtime.js?v=ca97348fa1"></script>
+  <script src="i18n-runtime.js?v=e2c102d018"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
@@ -235,6 +235,8 @@
         notice($("signupError"),"正在處理圖片…");$("signupError").classList.remove("error");
         let proof;try{proof=await compressProof(data.birthProof)}catch{throw Object.assign(new Error("invalid-proof"),{code:"invalid-proof"})}
         const credential=await createUserWithEmailAndPassword(auth,accountEmail(data.account),data.password);
+        // Public lookup of taken account names (usernames/{name}), read by the member signup screen.
+        void setDoc(doc(db,"usernames",String(data.account).trim().toLowerCase()),{uid:credential.user.uid}).catch(()=>{});
         await createKeyholderProfile(credential.user.uid,String(data.account).trim().toLowerCase(),data.displayName,data.birthDate,proof);
         show($("signupError"),false);
       }catch(error){

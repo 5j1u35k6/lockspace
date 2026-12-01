@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=4.0.2";
+    import { createOnboarding } from "./onboarding.js?v=4.1.0";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.0.2";
+    const APP_VERSION = "4.1.0";
     const RELEASE_NOTES = [
+      { version:"4.1.0", date:"2026-12-01", changes:["註冊時輸入帳號就會馬上告訴你能不能用，已被註冊的帳號不用填完全部資料才發現。"] },
       { version:"4.0.2", date:"2026-12-01", changes:["修正電腦上滑鼠移到「抽選今日驗證」方塊時背景變黑、字看不清楚的問題。"] },
       { version:"4.0.1", date:"2026-12-01", changes:["版本號依新規則重新編排：第一次發布是 v1.0.0，重大改版加主版本號，新功能加次版本號，修正與微調加修訂號。原本的 v0.40.0 現在是 v4.0.0，之前每一版的新號碼都列在下方。"] },
       { version:"4.0.0", date:"2026-12-01", changes:["登入後的首頁改成一個手機畫面就看完：最上方是最需要處理的提醒（例如設定救援碼、開啟推播），接著是連續紀錄，下方兩個大方塊直接抽選任務或提出任務；任務方塊會顯示今天剩下的時間與完成狀態，背景加上淡淡的流動光暈。"] },
@@ -392,9 +393,65 @@
       }
     });
 
-    quickSignupForm.addEventListener("submit", event => {
+    // usernames/{name} is a public lookup of taken account names, so the signup
+    // screen can say a name is taken before the long profile form.
+    const usernameChecks = new Map();
+    function usernameTaken(name) {
+      const key = String(name).trim().toLowerCase();
+      if (!usernameChecks.has(key)) {
+        usernameChecks.set(key, getDoc(doc(db, "usernames", key)).then(snapshot => snapshot.exists(), () => {
+          usernameChecks.delete(key);
+          return null;
+        }));
+      }
+      return usernameChecks.get(key);
+    }
+    function claimUsername(user) {
+      const name = String(user.email || "").split("@")[0];
+      if (!/^[a-z0-9._-]{3,24}$/.test(name) || !user.email.endsWith("@members.lockspace.app")) return;
+      usernameChecks.set(name, Promise.resolve(true));
+      const flag = `lockspace-username-claimed:${user.uid}`;
+      try { if (localStorage.getItem(flag)) return; } catch {}
+      setDoc(doc(db, "usernames", name), { uid: user.uid })
+        .then(() => { try { localStorage.setItem(flag, "1"); } catch {} })
+        .catch(error => console.warn("Account name could not be registered.", error));
+    }
+    onAuthStateChanged(auth, user => { if (user) claimUsername(user); });
+    const signupAccountInput = quickSignupForm.elements.account;
+    const signupAccountStatus = document.getElementById("signupAccountStatus");
+    let signupAccountTimer = 0;
+    function showSignupAccountStatus(kind) {
+      signupAccountStatus.textContent = kind === "taken" ? "這個帳號已註冊。" : kind === "free" ? "可以使用這個帳號。" : "";
+      signupAccountStatus.dataset.state = kind;
+      signupAccountStatus.classList.toggle("hidden", !kind);
+      signupAccountInput.toggleAttribute("aria-invalid", kind === "taken");
+    }
+    async function checkSignupAccount() {
+      clearTimeout(signupAccountTimer);
+      const name = signupAccountInput.value.trim();
+      if (!/^[A-Za-z0-9._-]{3,24}$/.test(name)) { showSignupAccountStatus(""); return null; }
+      const taken = await usernameTaken(name);
+      if (signupAccountInput.value.trim() !== name) return null;
+      showSignupAccountStatus(taken === true ? "taken" : taken === false ? "free" : "");
+      return taken;
+    }
+    signupAccountInput.addEventListener("input", () => {
+      clearTimeout(signupAccountTimer);
+      showSignupAccountStatus("");
+      hideError("signupError");
+      signupAccountTimer = setTimeout(() => void checkSignupAccount(), 350);
+    });
+    signupAccountInput.addEventListener("blur", () => void checkSignupAccount());
+
+    quickSignupForm.addEventListener("submit", async event => {
       event.preventDefault();
       const data = Object.fromEntries(new FormData(quickSignupForm).entries());
+      const taken = await withTimeout(checkSignupAccount(), 3000, "username-check-timeout").catch(() => null);
+      if (taken === true) {
+        showError("signupError", "這個帳號已註冊。");
+        signupAccountInput.focus();
+        return;
+      }
       if (!/(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}/.test(data.password)) {
         showError("signupError", "密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。");
         return;
@@ -524,6 +581,7 @@
         if (!stillEditing()) return;
         const message = error?.code === "auth/email-already-in-use" ? "這個帳號已註冊。" : error?.message === "invalid-proof" ? "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。" : completingRegistration ? "註冊尚未完成，請再試一次。" : "會員資料尚未完整儲存，請再試一次。";
         if (error?.code === "auth/email-already-in-use") {
+          if (account) usernameChecks.set(String(account).trim().toLowerCase(), Promise.resolve(true));
           // No new account was created; let the visitor correct account details.
           showOnly(authPage);
           setAuthMode("signup");
@@ -1958,6 +2016,8 @@
         await removeDeviceReminders(user.uid).catch(() => {});
         await Promise.allSettled([deleteDoc(doc(db, "memberStreaks", user.uid)), deleteDoc(doc(db, "pushSubscriptions", user.uid))]);
         await deleteDoc(doc(db, "members", user.uid));
+        // Free the account name for someone else.
+        await deleteDoc(doc(db, "usernames", user.email.split("@")[0])).catch(() => {});
         await deleteUser(user);
       } catch (error) {
         const message = error?.code === "auth/invalid-credential" ? "密碼不正確，帳號未刪除。" : "帳號刪除未完成，請檢查網路後再試。";

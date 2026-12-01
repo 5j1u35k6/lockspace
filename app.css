@@ -134,6 +134,11 @@ textarea { resize: vertical; }
 .warning { background: #f4be630d; border: 1px solid #f4be6331; color: #ead7ae; }
 .check-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #d6d3dd; font-size: 14px; }
 .check-row input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--lime); }
+.field-status { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; }
+.field-status[data-state="free"] { color: var(--lime); }
+.field-status[data-state="free"]::before { content: "✓ "; }
+.field-status[data-state="taken"]::before { content: "✗ "; }
+.field-status[data-state="taken"] { color: #ff8a8a; }
 .field-help { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
 .custom-select { position: relative; display: block; width: 100%; min-width: 0; margin-top: 6px; }
 .select-trigger, .date-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 5px; background: #101017; color: var(--text); text-align: left; }
