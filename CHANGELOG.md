@@ -1,3 +1,9 @@
+## 0.40.0 — 2026-12-01
+
+- Member home is one phone screen: the single most relevant reminder on top (18+ review status, then 設定救援碼, then turning on push reminders, or the iPhone 加入主畫面 hint), the 連續紀錄 card as one compact row (count, today's message, best and badge), and two large side-by-side tiles for 抽選今日驗證 and 提出任務點子 that fill the remaining height (`100dvh`). The feed follows below. The push nudge can be dismissed for a week (`lockspace-push-nudge-{uid}`); turning reminders off stays in the streak card.
+- Subtle ambient background (three slow-drifting lime glows) and a soft light sweep across the tiles, transform-only and disabled under `prefers-reduced-motion`.
+- Onboarding tour steps follow the new order: review status, streak, draw task, suggest task, feed, account menu.
+
 ## 0.39.0 — 2026-12-01
 
 - Onboarding (新手引導) is now a coach-mark tour on the real interface instead of a dialog of text and icons: the page dims, the actual control lights up (抽選今日驗證, 提出任務點子, streak and reminders, the feed's avatar and vote buttons, 我的帳號 and its tiles), and a short card next to it explains it. 下一步 or a tap on the lit control moves on; 略過 / Esc ends it. Controls that a member can't see yet are skipped (e.g. the daily task while the 18+ review is pending), and once that member is approved the steps they missed are shown once. Runs after signup and from 我的帳號 → 新手引導. Copy in all seven languages; progress is stored per member (`lockspace-guide-v2-{uid}`).

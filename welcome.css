@@ -381,3 +381,86 @@ html:not([lang="zh-Hant"]) #authPage > .auth-card { grid-row: 1; grid-column: 1;
 .tour-actions .button:disabled { opacity: .4; cursor: default; }
 html.touring { overflow-anchor: none; }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } .tour-spot::after { animation: none; } }
+
+/* Member home (v0.40.0): one phone screen = reminder card, streak, two big task tiles. Feed follows below. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#dashboardPage { position: relative; isolation: isolate; }
+#dashboardPage > .topbar { position: relative; z-index: 2; }
+#dashboardPage > :not(.home-ambient):not(.topbar) { position: relative; z-index: 1; }
+.member-hero { display: flex; flex-direction: column; gap: 12px; padding: 0 0 20px; margin-bottom: 24px; }
+.member-hero-copy { display: contents; }
+.home-reminders { display: grid; }
+.home-reminders:not(:has(> .home-reminder:not(.hidden))) { display: none; }
+/* Only the most relevant reminder shows: age review, then recovery code, then push reminders. */
+.home-reminders > .home-reminder:not(.hidden) ~ .home-reminder { display: none; }
+.home-reminder { margin: 0; }
+.home-reminder.recovery-reminder, .home-reminder.push-reminder { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 12px 12px 14px; border: 1px solid #b6ff7038; border-radius: 14px; background: linear-gradient(135deg, #b6ff7012, #ffffff05 70%); color: var(--text); font-size: 14px; line-height: 1.45; }
+.home-reminder.push-reminder { grid-template-columns: auto minmax(0,1fr) auto auto; }
+.home-reminder.hidden { display: none !important; }
+.home-reminder-icon { font-size: 22px; line-height: 1; }
+.home-reminder .button { min-height: 40px; padding: 8px 12px; border-color: #b6ff7055; color: var(--lime); font-size: 13px; white-space: nowrap; }
+.home-reminder .button.hidden { display: none; }
+.home-reminder-dismiss { width: 32px; height: 32px; margin-right: -4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.home-reminder.verification-gate { margin: 0; padding: 14px; border-radius: 14px; }
+.home-reminder.verification-gate p { font-size: 13px; line-height: 1.55; }
+.home-reminder.verification-gate .verification-gate-actions { margin-top: 10px; }
+#dashboardPage .streak-card { margin: 0; padding: 12px 14px; border-radius: 14px; background: #121512d9; }
+#dashboardPage .streak-head { gap: 12px; }
+#dashboardPage .streak-flame { font-size: 30px; }
+.streak-text { flex: 1; min-width: 0; }
+#dashboardPage .streak-head strong { font-size: 19px; line-height: 1.3; }
+#dashboardPage .streak-message { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.streak-side { display: grid; justify-items: end; gap: 6px; flex: none; max-width: 42%; text-align: right; }
+.streak-side small { color: var(--muted); font-size: 12px; }
+.streak-side .hero-badge-chip { margin: 0; font-size: 12px; }
+#dashboardPage .streak-actions { margin-top: 6px; }
+#dashboardPage .streak-actions:not(:has(.button:not(.hidden))) { display: none; }
+#dashboardPage .streak-actions .button { min-height: 36px; padding: 6px 10px; color: var(--muted); font-size: 12px; }
+#dashboardPage .streak-zone, #dashboardPage #streakReminderNote { display: none; }
+.member-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 0; }
+.verification-locked .member-action-grid { grid-template-columns: minmax(0,1fr); }
+.verification-locked .home-reminders #pushReminder { display: none !important; }
+.member-action { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 16px; min-height: 220px; padding: 18px 16px; border-radius: 20px; text-align: left; }
+.member-action > span:last-child { display: grid; gap: 6px; }
+.member-action strong { font-size: clamp(20px, 5.6vw, 26px); line-height: 1.2; letter-spacing: -.01em; }
+.member-action small { font-size: 13px; line-height: 1.45; }
+.member-action-icon { width: 52px; height: 52px; border-radius: 16px; font-size: 28px; }
+.member-action-primary { background: var(--lime); }
+.member-action-primary .member-action-icon { background: #10150c14; color: #10150c; }
+.member-action:not(.member-action-primary) { border-color: #b6ff7040; background: #121512e6; }
+.member-action:not(.member-action-primary) .member-action-icon { background: #b6ff7018; color: var(--lime); }
+.member-action:not(.member-action-primary) small { color: var(--muted); }
+/* Large faint glyph fills the middle of each tall tile. */
+.member-action::before { position: absolute; right: -6%; bottom: 18%; font-size: clamp(120px, 38vw, 200px); font-weight: 300; line-height: 1; pointer-events: none; }
+#openTaskButton::before { content: "↗"; color: #10150c14; }
+#taskIdeaButton::before { content: "＋"; color: #b6ff700d; }
+.member-action > span { position: relative; }
+/* Soft light sweep on the tiles: transform-only, never touches layout. */
+.member-action::after { content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; background: linear-gradient(100deg, transparent, #ffffff26, transparent); transform: translateX(-120%) skewX(-12deg); animation: tile-sheen 7s ease-in-out infinite; pointer-events: none; }
+.member-action:not(.member-action-primary)::after { background: linear-gradient(100deg, transparent, #b6ff7014, transparent); animation-delay: 3.5s; }
+@keyframes tile-sheen { 0%, 70% { transform: translateX(-120%) skewX(-12deg); } 100% { transform: translateX(480%) skewX(-12deg); } }
+/* Ambient background: three faint lime glows drifting slowly behind the home screen. */
+.home-ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.home-ambient span { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; background: radial-gradient(circle, #b6ff7016 0%, #b6ff7008 35%, transparent 65%); will-change: transform; }
+.home-ambient span:nth-child(1) { left: -30vmax; top: -25vmax; animation: ambient-a 26s ease-in-out infinite alternate; }
+.home-ambient span:nth-child(2) { right: -35vmax; top: 20vh; background: radial-gradient(circle, #7dffcf10 0%, #7dffcf06 35%, transparent 65%); animation: ambient-b 32s ease-in-out infinite alternate; }
+.home-ambient span:nth-child(3) { left: -10vmax; bottom: -45vmax; animation: ambient-c 38s ease-in-out infinite alternate; }
+@keyframes ambient-a { to { transform: translate(28vw, 22vh) scale(1.15); } }
+@keyframes ambient-b { to { transform: translate(-30vw, 18vh) scale(.9); } }
+@keyframes ambient-c { to { transform: translate(24vw, -26vh) scale(1.1); } }
+@media (max-width: 780px) {
+  #dashboardPage .topbar { padding-bottom: 12px; }
+  #dashboardPage .dashboard-main { margin-top: 12px; }
+  /* Fill exactly the space under the top bar: 16 padding + 44 bar + 12 + 1 border + 12 gap. */
+  .member-hero { min-height: calc(100vh - 85px); min-height: calc(100dvh - 85px); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 0; }
+  .member-action-grid { flex: 1; min-height: 0; }
+  .member-action { min-height: 170px; height: 100%; }
+}
+@media (max-width: 360px) {
+  .member-action { padding: 14px 12px; }
+  .member-action small { font-size: 12px; }
+  .home-reminder.push-reminder, .home-reminder.recovery-reminder { grid-template-columns: auto minmax(0,1fr); }
+  .home-reminder .button { grid-column: 2; justify-self: start; }
+}
+@media (min-width: 781px) { .member-action { min-height: 240px; } }
+@media (prefers-reduced-motion: reduce) { .home-ambient span, .member-action::after { animation: none; } .member-action::after { display: none; } }

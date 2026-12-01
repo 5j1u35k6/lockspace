@@ -1,4 +1,4 @@
-// Coach-mark tour: dims the page, lights up the real control and explains it in a
+// Coach-mark tour (order follows the home screen: reminder, streak, the two task tiles, feed, menu): dims the page, lights up the real control and explains it in a
 // short card next to it. Tapping the lit control (or 下一步) moves on. Steps whose
 // control is not on screen for this member (e.g. the daily task while the 18+
 // review is pending) are skipped; once the member is approved, the steps they
@@ -6,9 +6,9 @@
 
 export const STEPS = [
   { id: "gate", target: ["#verificationGate"] },
+  { id: "streak", target: ["#streakCard"] },
   { id: "task", target: ["#openTaskButton"] },
   { id: "idea", target: ["#taskIdeaButton"] },
-  { id: "streak", target: ["#streakCard"] },
   { id: "feed", target: ["#feed .submission-card .publisher-button"], fallback: ["#feedSection .feed-heading"] },
   { id: "vote", target: ["#feed .review-actions [data-review]"], lit: ".review-actions" },
   { id: "menu", target: [".account-menu > summary"] },

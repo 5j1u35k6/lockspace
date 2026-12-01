@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=0.39.0";
+    import { createOnboarding } from "./onboarding.js?v=0.40.0";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.39.0";
+    const APP_VERSION = "0.40.0";
     const RELEASE_NOTES = [
+      { version:"0.40.0", date:"2026-12-01", changes:["登入後的首頁改成一個手機畫面就看完：最上方是最需要處理的提醒（例如設定救援碼、開啟推播），接著是連續紀錄，下方兩個大方塊直接抽選任務或提出任務，背景加上淡淡的流動光暈。"] },
       { version:"0.39.0", date:"2026-12-01", changes:["新手引導改成直接在畫面上帶你操作：畫面變暗、真正的按鈕會亮起來並附上簡短說明，點亮起的按鈕或「下一步」就能繼續。可隨時從「我的帳號」→「新手引導」重看。"] },
       { version:"0.38.1", date:"2026-12-01", changes:["「我的帳號」選單改成一排兩個的圖示按鈕，更好找也更好點。"] },
       { version:"0.38.0", date:"2026-12-01", changes:["年齡驗證通過後才能查看與上傳驗證照片、查看會員資料和投票；審核中會顯示目前狀態。","出生日期改為只有你本人和管理員看得到。","新增「救援碼」：在「我的帳號」設定後，忘記密碼可以在登入頁自己重設。","加到主畫面時會顯示清楚的 Lockspace 圖示，頁面載入也更快。"] },
@@ -955,20 +956,20 @@
     // Web Push public (VAPID) key. Leave empty to hide push reminders; see README "連續紀錄提醒".
     const PUSH_PUBLIC_KEY = "BGpb_zRIeD_sEEIyweB8qeMnjAFzS3c3p02iid9SDlWqy57ehS000hDEwZ9UKCA_KjDnyoGEs_safmn1teCSJ_E";
     const STREAK_TEXT = {
-      "zh-Hant":{count:"連續 {n} 天",none:"還沒有連續紀錄",best:"最佳紀錄 {n} 天",done:"今天已完成，明天記得回來。",atRisk:"今天還沒提交，連續紀錄將在 {time}後中斷。",broken:"連續紀錄已中斷（之前 {n} 天），今天提交即可重新開始。",start:"提交今日驗證，開始累積連續紀錄。",hours:"{n} 小時",minutes:"{n} 分鐘",zone:"每日任務以台北時間（UTC+8）午夜換日。",remindOn:"開啟每日推播提醒",remindOff:"關閉推播提醒",remindActive:"每天 {hour}:00 若尚未提交，會推播提醒你。",remindIos:"iPhone／iPad 請先用 Safari「加入主畫面」，再從主畫面開啟 Lockspace，才能開啟推播。",remindUnsupported:"這個瀏覽器不支援推播提醒。",remindDenied:"通知權限已被封鎖，請到瀏覽器設定允許 Lockspace 發送通知。",remindFailed:"推播提醒設定失敗，請稍後再試。",working:"處理中…"},
-      en:{count:"{n}-day streak",none:"No streak yet",best:"Best: {n} days",done:"Done for today. Come back tomorrow.",atRisk:"You haven't submitted today. Your streak ends in {time}.",broken:"Your {n}-day streak ended. Submit today to start again.",start:"Submit today's verification to start a streak.",hours:"{n} h",minutes:"{n} min",zone:"Daily tasks reset at midnight Taipei time (UTC+8).",remindOn:"Turn on daily push reminder",remindOff:"Turn off push reminder",remindActive:"If you haven't submitted by {hour}:00, we'll send a reminder.",remindIos:"On iPhone or iPad, add Lockspace to your Home Screen in Safari and open it from there to enable reminders.",remindUnsupported:"This browser does not support push reminders.",remindDenied:"Notifications are blocked. Allow them for Lockspace in your browser settings.",remindFailed:"Could not set up reminders. Please try again later.",working:"Working…"},
-      ja:{count:"{n}日連続",none:"連続記録はまだありません",best:"最高記録 {n}日",done:"今日は完了です。また明日。",atRisk:"今日はまだ提出していません。あと{time}で連続記録が途切れます。",broken:"{n}日の連続記録が途切れました。今日提出すると再スタートできます。",start:"今日の認証を提出して連続記録を始めましょう。",hours:"{n}時間",minutes:"{n}分",zone:"毎日のタスクは台北時間（UTC+8）の午前0時に切り替わります。",remindOn:"毎日のプッシュ通知をオン",remindOff:"プッシュ通知をオフ",remindActive:"{hour}:00までに未提出ならお知らせします。",remindIos:"iPhone／iPadではSafariで「ホーム画面に追加」し、ホーム画面から開くと通知を有効にできます。",remindUnsupported:"このブラウザはプッシュ通知に対応していません。",remindDenied:"通知がブロックされています。ブラウザ設定でLockspaceの通知を許可してください。",remindFailed:"通知を設定できませんでした。後でもう一度お試しください。",working:"処理中…"},
-      ko:{count:"{n}일 연속",none:"아직 연속 기록이 없습니다",best:"최고 기록 {n}일",done:"오늘은 완료했어요. 내일 또 만나요.",atRisk:"오늘 아직 제출하지 않았습니다. {time} 후 연속 기록이 끊깁니다.",broken:"{n}일 연속 기록이 끊겼습니다. 오늘 제출하면 다시 시작합니다.",start:"오늘의 인증을 제출하고 연속 기록을 시작하세요.",hours:"{n}시간",minutes:"{n}분",zone:"일일 작업은 타이베이 시간(UTC+8) 자정에 바뀝니다.",remindOn:"매일 푸시 알림 켜기",remindOff:"푸시 알림 끄기",remindActive:"{hour}:00까지 제출하지 않으면 알림을 보냅니다.",remindIos:"iPhone/iPad에서는 Safari에서 '홈 화면에 추가'한 뒤 홈 화면에서 열어야 알림을 켤 수 있습니다.",remindUnsupported:"이 브라우저는 푸시 알림을 지원하지 않습니다.",remindDenied:"알림이 차단되어 있습니다. 브라우저 설정에서 Lockspace 알림을 허용해 주세요.",remindFailed:"알림을 설정하지 못했습니다. 잠시 후 다시 시도해 주세요.",working:"처리 중…"},
-      vi:{count:"Chuỗi {n} ngày",none:"Chưa có chuỗi ngày",best:"Kỷ lục: {n} ngày",done:"Hôm nay đã xong. Hẹn bạn ngày mai.",atRisk:"Hôm nay bạn chưa gửi. Chuỗi sẽ kết thúc sau {time}.",broken:"Chuỗi {n} ngày đã kết thúc. Gửi hôm nay để bắt đầu lại.",start:"Gửi xác minh hôm nay để bắt đầu chuỗi.",hours:"{n} giờ",minutes:"{n} phút",zone:"Nhiệm vụ hằng ngày đổi lúc nửa đêm giờ Đài Bắc (UTC+8).",remindOn:"Bật nhắc nhở đẩy hằng ngày",remindOff:"Tắt nhắc nhở đẩy",remindActive:"Nếu đến {hour}:00 bạn chưa gửi, chúng tôi sẽ nhắc bạn.",remindIos:"Trên iPhone/iPad, hãy dùng Safari để “Thêm vào Màn hình chính” rồi mở Lockspace từ đó để bật nhắc nhở.",remindUnsupported:"Trình duyệt này không hỗ trợ nhắc nhở đẩy.",remindDenied:"Thông báo đang bị chặn. Hãy cho phép Lockspace trong cài đặt trình duyệt.",remindFailed:"Không thể bật nhắc nhở. Vui lòng thử lại sau.",working:"Đang xử lý…"},
-      ms:{count:"Berturut-turut {n} hari",none:"Belum ada rekod berturut-turut",best:"Terbaik: {n} hari",done:"Selesai untuk hari ini. Jumpa esok.",atRisk:"Anda belum menghantar hari ini. Rekod berturut-turut tamat dalam {time}.",broken:"Rekod {n} hari anda telah tamat. Hantar hari ini untuk bermula semula.",start:"Hantar pengesahan hari ini untuk memulakan rekod berturut-turut.",hours:"{n} jam",minutes:"{n} minit",zone:"Tugasan harian bertukar pada tengah malam waktu Taipei (UTC+8).",remindOn:"Hidupkan peringatan tolak harian",remindOff:"Matikan peringatan tolak",remindActive:"Jika anda belum menghantar sebelum {hour}:00, kami akan mengingatkan anda.",remindIos:"Pada iPhone/iPad, tambah Lockspace ke Skrin Utama melalui Safari dan buka dari situ untuk menghidupkan peringatan.",remindUnsupported:"Pelayar ini tidak menyokong peringatan tolak.",remindDenied:"Pemberitahuan disekat. Benarkan Lockspace dalam tetapan pelayar.",remindFailed:"Peringatan tidak dapat disediakan. Sila cuba lagi nanti.",working:"Sedang diproses…"},
-      fil:{count:"{n} araw na sunod-sunod",none:"Wala pang sunod-sunod na tala",best:"Pinakamahaba: {n} araw",done:"Tapos na para ngayong araw. Bumalik bukas.",atRisk:"Hindi ka pa nakakapagsumite ngayon. Matatapos ang streak mo sa loob ng {time}.",broken:"Natapos ang {n} araw mong streak. Magsumite ngayon para magsimula muli.",start:"Isumite ang verification ngayon para magsimula ng streak.",hours:"{n} oras",minutes:"{n} minuto",zone:"Nagre-reset ang daily task tuwing hatinggabi, oras ng Taipei (UTC+8).",remindOn:"I-on ang araw-araw na push reminder",remindOff:"I-off ang push reminder",remindActive:"Kung wala ka pang naisusumite pagsapit ng {hour}:00, padadalhan ka namin ng paalala.",remindIos:"Sa iPhone/iPad, idagdag ang Lockspace sa Home Screen gamit ang Safari at buksan ito mula roon para ma-on ang paalala.",remindUnsupported:"Hindi sinusuportahan ng browser na ito ang push reminder.",remindDenied:"Naka-block ang notifications. Payagan ang Lockspace sa settings ng browser.",remindFailed:"Hindi na-set up ang paalala. Pakisubukan muli mamaya.",working:"Pinoproseso…"}
+      "zh-Hant":{count:"連續 {n} 天",none:"還沒有連續紀錄",best:"最佳紀錄 {n} 天",done:"今天已完成，明天記得回來。",atRisk:"今天還沒提交，連續紀錄將在 {time}後中斷。",broken:"連續紀錄已中斷（之前 {n} 天），今天提交即可重新開始。",start:"提交今日驗證，開始累積連續紀錄。",hours:"{n} 小時",minutes:"{n} 分鐘",zone:"每日任務以台北時間（UTC+8）午夜換日。",remindOn:"開啟每日推播提醒",remindOff:"關閉推播提醒",remindActive:"每天 {hour}:00 若尚未提交，會推播提醒你。",remindIos:"iPhone／iPad 請先用 Safari「加入主畫面」，再從主畫面開啟 Lockspace，才能開啟推播。",remindUnsupported:"這個瀏覽器不支援推播提醒。",remindDenied:"通知權限已被封鎖，請到瀏覽器設定允許 Lockspace 發送通知。",remindFailed:"推播提醒設定失敗，請稍後再試。",remindPrompt:"開啟推播提醒，晚上 {hour}:00 還沒交任務會通知你。",remindIosShort:"加入主畫面後即可開啟每日推播提醒。",dismiss:"稍後再說",working:"處理中…"},
+      en:{count:"{n}-day streak",none:"No streak yet",best:"Best: {n} days",done:"Done for today. Come back tomorrow.",atRisk:"You haven't submitted today. Your streak ends in {time}.",broken:"Your {n}-day streak ended. Submit today to start again.",start:"Submit today's verification to start a streak.",hours:"{n} h",minutes:"{n} min",zone:"Daily tasks reset at midnight Taipei time (UTC+8).",remindOn:"Turn on daily push reminder",remindOff:"Turn off push reminder",remindActive:"If you haven't submitted by {hour}:00, we'll send a reminder.",remindIos:"On iPhone or iPad, add Lockspace to your Home Screen in Safari and open it from there to enable reminders.",remindUnsupported:"This browser does not support push reminders.",remindDenied:"Notifications are blocked. Allow them for Lockspace in your browser settings.",remindFailed:"Could not set up reminders. Please try again later.",remindPrompt:"Turn on push reminders and we'll nudge you at {hour}:00 if today's task isn't in.",remindIosShort:"Add Lockspace to your Home Screen to turn on daily reminders.",dismiss:"Not now",working:"Working…"},
+      ja:{count:"{n}日連続",none:"連続記録はまだありません",best:"最高記録 {n}日",done:"今日は完了です。また明日。",atRisk:"今日はまだ提出していません。あと{time}で連続記録が途切れます。",broken:"{n}日の連続記録が途切れました。今日提出すると再スタートできます。",start:"今日の認証を提出して連続記録を始めましょう。",hours:"{n}時間",minutes:"{n}分",zone:"毎日のタスクは台北時間（UTC+8）の午前0時に切り替わります。",remindOn:"毎日のプッシュ通知をオン",remindOff:"プッシュ通知をオフ",remindActive:"{hour}:00までに未提出ならお知らせします。",remindIos:"iPhone／iPadではSafariで「ホーム画面に追加」し、ホーム画面から開くと通知を有効にできます。",remindUnsupported:"このブラウザはプッシュ通知に対応していません。",remindDenied:"通知がブロックされています。ブラウザ設定でLockspaceの通知を許可してください。",remindFailed:"通知を設定できませんでした。後でもう一度お試しください。",remindPrompt:"プッシュ通知をオンにすると、{hour}:00 までに未提出ならお知らせします。",remindIosShort:"ホーム画面に追加すると毎日の通知をオンにできます。",dismiss:"あとで",working:"処理中…"},
+      ko:{count:"{n}일 연속",none:"아직 연속 기록이 없습니다",best:"최고 기록 {n}일",done:"오늘은 완료했어요. 내일 또 만나요.",atRisk:"오늘 아직 제출하지 않았습니다. {time} 후 연속 기록이 끊깁니다.",broken:"{n}일 연속 기록이 끊겼습니다. 오늘 제출하면 다시 시작합니다.",start:"오늘의 인증을 제출하고 연속 기록을 시작하세요.",hours:"{n}시간",minutes:"{n}분",zone:"일일 작업은 타이베이 시간(UTC+8) 자정에 바뀝니다.",remindOn:"매일 푸시 알림 켜기",remindOff:"푸시 알림 끄기",remindActive:"{hour}:00까지 제출하지 않으면 알림을 보냅니다.",remindIos:"iPhone/iPad에서는 Safari에서 '홈 화면에 추가'한 뒤 홈 화면에서 열어야 알림을 켤 수 있습니다.",remindUnsupported:"이 브라우저는 푸시 알림을 지원하지 않습니다.",remindDenied:"알림이 차단되어 있습니다. 브라우저 설정에서 Lockspace 알림을 허용해 주세요.",remindFailed:"알림을 설정하지 못했습니다. 잠시 후 다시 시도해 주세요.",remindPrompt:"푸시 알림을 켜면 {hour}:00까지 제출하지 않았을 때 알려 드려요.",remindIosShort:"홈 화면에 추가하면 매일 알림을 켤 수 있어요.",dismiss:"나중에",working:"처리 중…"},
+      vi:{count:"Chuỗi {n} ngày",none:"Chưa có chuỗi ngày",best:"Kỷ lục: {n} ngày",done:"Hôm nay đã xong. Hẹn bạn ngày mai.",atRisk:"Hôm nay bạn chưa gửi. Chuỗi sẽ kết thúc sau {time}.",broken:"Chuỗi {n} ngày đã kết thúc. Gửi hôm nay để bắt đầu lại.",start:"Gửi xác minh hôm nay để bắt đầu chuỗi.",hours:"{n} giờ",minutes:"{n} phút",zone:"Nhiệm vụ hằng ngày đổi lúc nửa đêm giờ Đài Bắc (UTC+8).",remindOn:"Bật nhắc nhở đẩy hằng ngày",remindOff:"Tắt nhắc nhở đẩy",remindActive:"Nếu đến {hour}:00 bạn chưa gửi, chúng tôi sẽ nhắc bạn.",remindIos:"Trên iPhone/iPad, hãy dùng Safari để “Thêm vào Màn hình chính” rồi mở Lockspace từ đó để bật nhắc nhở.",remindUnsupported:"Trình duyệt này không hỗ trợ nhắc nhở đẩy.",remindDenied:"Thông báo đang bị chặn. Hãy cho phép Lockspace trong cài đặt trình duyệt.",remindFailed:"Không thể bật nhắc nhở. Vui lòng thử lại sau.",remindPrompt:"Bật nhắc nhở đẩy để được báo lúc {hour}:00 nếu bạn chưa nộp nhiệm vụ hôm nay.",remindIosShort:"Thêm Lockspace vào Màn hình chính để bật nhắc nhở hằng ngày.",dismiss:"Để sau",working:"Đang xử lý…"},
+      ms:{count:"Berturut-turut {n} hari",none:"Belum ada rekod berturut-turut",best:"Terbaik: {n} hari",done:"Selesai untuk hari ini. Jumpa esok.",atRisk:"Anda belum menghantar hari ini. Rekod berturut-turut tamat dalam {time}.",broken:"Rekod {n} hari anda telah tamat. Hantar hari ini untuk bermula semula.",start:"Hantar pengesahan hari ini untuk memulakan rekod berturut-turut.",hours:"{n} jam",minutes:"{n} minit",zone:"Tugasan harian bertukar pada tengah malam waktu Taipei (UTC+8).",remindOn:"Hidupkan peringatan tolak harian",remindOff:"Matikan peringatan tolak",remindActive:"Jika anda belum menghantar sebelum {hour}:00, kami akan mengingatkan anda.",remindIos:"Pada iPhone/iPad, tambah Lockspace ke Skrin Utama melalui Safari dan buka dari situ untuk menghidupkan peringatan.",remindUnsupported:"Pelayar ini tidak menyokong peringatan tolak.",remindDenied:"Pemberitahuan disekat. Benarkan Lockspace dalam tetapan pelayar.",remindFailed:"Peringatan tidak dapat disediakan. Sila cuba lagi nanti.",remindPrompt:"Hidupkan peringatan tolak dan kami akan mengingatkan anda pada {hour}:00 jika tugasan hari ini belum dihantar.",remindIosShort:"Tambah Lockspace ke Skrin Utama untuk menghidupkan peringatan harian.",dismiss:"Nanti",working:"Sedang diproses…"},
+      fil:{count:"{n} araw na sunod-sunod",none:"Wala pang sunod-sunod na tala",best:"Pinakamahaba: {n} araw",done:"Tapos na para ngayong araw. Bumalik bukas.",atRisk:"Hindi ka pa nakakapagsumite ngayon. Matatapos ang streak mo sa loob ng {time}.",broken:"Natapos ang {n} araw mong streak. Magsumite ngayon para magsimula muli.",start:"Isumite ang verification ngayon para magsimula ng streak.",hours:"{n} oras",minutes:"{n} minuto",zone:"Nagre-reset ang daily task tuwing hatinggabi, oras ng Taipei (UTC+8).",remindOn:"I-on ang araw-araw na push reminder",remindOff:"I-off ang push reminder",remindActive:"Kung wala ka pang naisusumite pagsapit ng {hour}:00, padadalhan ka namin ng paalala.",remindIos:"Sa iPhone/iPad, idagdag ang Lockspace sa Home Screen gamit ang Safari at buksan ito mula roon para ma-on ang paalala.",remindUnsupported:"Hindi sinusuportahan ng browser na ito ang push reminder.",remindDenied:"Naka-block ang notifications. Payagan ang Lockspace sa settings ng browser.",remindFailed:"Hindi na-set up ang paalala. Pakisubukan muli mamaya.",remindPrompt:"I-on ang push reminder para paalalahanan ka nang {hour}:00 kung hindi pa naipapasa ang task ngayon.",remindIosShort:"Idagdag ang Lockspace sa Home Screen para ma-on ang araw-araw na paalala.",dismiss:"Mamaya na",working:"Pinoproseso…"}
     };
     function streakCopy(key, values = {}) {
       const language = document.getElementById("languageSelect").value || "zh-Hant";
       const template = STREAK_TEXT[language]?.[key] ?? STREAK_TEXT["zh-Hant"][key];
       return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
     }
-    const streakUi = { pushEnabled: false, busy: false, note: "" };
+    const streakUi = { pushEnabled: false, pushChecked: false, busy: false, note: "" };
     let clockLoad = null;
     function streakRecord(streak) {
       return { timeZone: streak.timeZone, current: streak.current, best: streak.best, lastDate: streak.lastDate, lastDay: streak.lastDay, updatedAt: serverTimestamp() };
@@ -1041,7 +1042,7 @@
       const card = document.getElementById("streakCard");
       const clock = state.clock?.uid === state.member?.uid ? state.clock : null;
       card.classList.toggle("hidden", !clock || clock.unavailable);
-      if (!clock || clock.unavailable) return;
+      if (!clock || clock.unavailable) { renderPushReminder(); return; }
       const zone = clock.timeZone, today = localDate(zone), status = streakStatus(clock.streak, today);
       document.getElementById("streakCount").textContent = status.current ? streakCopy("count", { n: status.current }) : streakCopy("none");
       document.getElementById("streakBest").textContent = status.best ? streakCopy("best", { n: status.best }) : "";
@@ -1055,7 +1056,8 @@
       card.classList.toggle("urgent", status.state === "at-risk" && localHour(zone) >= DEFAULT_REMINDER_HOUR);
       document.getElementById("streakZone").textContent = streakCopy("zone");
       const support = pushSupport(), reminderButton = document.getElementById("streakReminderButton");
-      reminderButton.classList.toggle("hidden", support !== "ok");
+      // Turning reminders on lives in the home reminder card; the streak card only offers turning them off.
+      reminderButton.classList.toggle("hidden", support !== "ok" || !streakUi.pushEnabled);
       reminderButton.disabled = streakUi.busy;
       reminderButton.textContent = streakUi.busy ? streakCopy("working") : streakCopy(streakUi.pushEnabled ? "remindOff" : "remindOn");
       const note = streakUi.note ? streakCopy(streakUi.note) : support === "ios" ? streakCopy("remindIos")
@@ -1063,7 +1065,35 @@
       const noteElement = document.getElementById("streakReminderNote");
       noteElement.textContent = note;
       noteElement.classList.toggle("hidden", !note);
+      renderPushReminder(support);
     }
+    const pushNudgeKey = uid => `lockspace-push-nudge-${uid}`;
+    function pushNudgeDismissed(uid) { try { return Number(localStorage.getItem(pushNudgeKey(uid)) || 0) > Date.now(); } catch { return false; } }
+    // Home reminder card: suggest daily push reminders until they are on (or dismissed for a week).
+    function renderPushReminder(support = pushSupport()) {
+      const card = document.getElementById("pushReminder"), uid = state.member?.uid;
+      const clock = state.clock?.uid === uid ? state.clock : null;
+      const show = Boolean(uid && clock && !clock.unavailable) && (support === "ok" && streakUi.pushChecked && (!streakUi.pushEnabled || streakUi.busy) || support === "ios") && (streakUi.busy || Boolean(streakUi.note) || !pushNudgeDismissed(uid));
+      card.classList.toggle("hidden", !show);
+      if (!show) return;
+      document.getElementById("pushReminderText").textContent = streakUi.note ? streakCopy(streakUi.note)
+        : support === "ios" ? streakCopy("remindIosShort") : streakCopy("remindPrompt", { hour: DEFAULT_REMINDER_HOUR });
+      const button = document.getElementById("pushReminderButton");
+      button.classList.toggle("hidden", support !== "ok");
+      button.disabled = streakUi.busy;
+      button.textContent = streakUi.busy ? streakCopy("working") : streakCopy("remindOn");
+      const dismiss = document.getElementById("pushReminderDismiss");
+      dismiss.setAttribute("aria-label", streakCopy("dismiss"));
+      dismiss.title = streakCopy("dismiss");
+    }
+    document.getElementById("pushReminderButton").addEventListener("click", toggleReminders);
+    document.getElementById("pushReminderDismiss").addEventListener("click", () => {
+      const uid = state.member?.uid;
+      if (!uid) return;
+      try { localStorage.setItem(pushNudgeKey(uid), String(Date.now() + 7 * 864e5)); } catch {}
+      streakUi.note = "";
+      renderPushReminder();
+    });
     async function pushRegistration() {
       return navigator.serviceWorker.getRegistration("./");
     }
@@ -1079,6 +1109,7 @@
         }
         if (state.member?.uid !== uid) return;
         streakUi.pushEnabled = enabled;
+        streakUi.pushChecked = true;
         renderStreakCard();
       } catch (error) { console.warn("Push reminder state could not be read.", error); }
     }
@@ -2551,8 +2582,9 @@
         state.dailyTask = null;
         state.clock = null;
         clockLoad = null;
-        streakUi.pushEnabled = false; streakUi.busy = false; streakUi.note = "";
+        streakUi.pushEnabled = false; streakUi.pushChecked = false; streakUi.busy = false; streakUi.note = "";
         document.getElementById("streakCard").classList.add("hidden");
+        document.getElementById("pushReminder").classList.add("hidden");
         reviewReady.clear();
         feedLoadedAt = 0;
         state.registrationDraftUid = null;
