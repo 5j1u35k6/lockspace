@@ -446,11 +446,14 @@
         allMembers = allMembers.map(item => item === member ? { ...item, deletionRequested:request } : item);
         renderMembers();
       } catch { alert("沒有送出成功，請檢查連線後再試。"); return; }
-      if (await runRemovalJobNow()) {
+      const started = await runRemovalJobNow();
+      if (started === true) {
         adminMessageText(`已送出，「${member.username}」約 1 分鐘內會永久刪除。`);
         setTimeout(() => void loadSection("members"), 90000);
       } else {
-        adminMessageText(`已排入刪除。${removalKey() ? "立即執行失敗（金鑰可能過期），" : ""}會在下一次背景工作時完成。`);
+        const why = { "no-key":"這個瀏覽器還沒設定「立即刪除設定」的金鑰", network:"連不到 GitHub", 401:"金鑰無效或已過期", 403:"金鑰沒有 Actions 的 Read and write 權限", 404:"金鑰看不到這個專案（Resource owner 要選 LockSpace-app，並選 lockspace-app.github.io）" }[started] || `GitHub 回應 ${started}`;
+        adminMessageText(`已排入刪除，但沒有立即執行：${why}。修正後再按「立即刪除設定」，或等背景工作處理。`);
+        alert(`沒有立即執行：${why}。`);
       }
     }
     // Optional: a GitHub fine-grained token (this repository, Actions: read and write only),
@@ -459,14 +462,14 @@
     function removalKey() { try { return localStorage.getItem(REMOVAL_KEY) || ""; } catch { return ""; } }
     async function runRemovalJobNow() {
       const token = removalKey();
-      if (!token) return false;
+      if (!token) return "no-key";
       try {
         const response = await fetch("https://api.github.com/repos/LockSpace-app/lockspace-app.github.io/actions/workflows/password-resets.yml/dispatches", {
           method:"POST", headers:{ Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28" },
           body:JSON.stringify({ ref:"main" })
         });
-        return response.status === 204;
-      } catch { return false; }
+        return response.status === 204 ? true : response.status;
+      } catch { return "network"; }
     }
     function adminMessageText(text) {
       const status = document.getElementById("actionStatus");
@@ -482,7 +485,11 @@
         if (value.trim()) localStorage.setItem(REMOVAL_KEY, value.trim());
         else localStorage.removeItem(REMOVAL_KEY);
       } catch { alert("這個瀏覽器無法儲存設定。"); return; }
-      adminMessageText(value.trim() ? "已設定：之後按「永久刪除」會立即執行。" : "已移除金鑰。");
+      if (!value.trim()) { adminMessageText("已移除金鑰。"); return; }
+      // Check the key can see this repository's job, so a wrong owner or scope shows up now.
+      fetch("https://api.github.com/repos/LockSpace-app/lockspace-app.github.io/actions/workflows/password-resets.yml", { headers:{ Authorization:`Bearer ${value.trim()}`, Accept:"application/vnd.github+json" } })
+        .then(response => adminMessageText(response.ok ? "已設定並確認金鑰可用：之後按「永久刪除」會立即執行。" : `金鑰已存，但 GitHub 回應 ${response.status}：${response.status === 404 ? "Resource owner 要選 LockSpace-app，並選 lockspace-app.github.io" : "請確認金鑰沒過期且 Actions 權限是 Read and write"}。`))
+        .catch(() => adminMessageText("金鑰已存，但現在連不到 GitHub 確認。"));
     }
     function renderMembers() {
       if (!membersLoaded) return;
