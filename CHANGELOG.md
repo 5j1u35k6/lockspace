@@ -1,3 +1,8 @@
+## 0.37.0 — 2026-12-01
+
+- Daily X post: a GitHub Actions job posts one of 30 rotating Traditional Chinese promos to X every day from 19:00 Taipei time (once per day, even if a scheduled run is late). Off until X API keys and `X_POSTING_ENABLED=true` are added; setup in `tools/x-poster/README.md`.
+- Share previews: the home page now has Open Graph / X card tags, and 30 share pages `s/01.html`–`s/30.html` each show their own 1200×675 promo card (`s/img/`) when linked on X, then redirect to the site.
+
 ## 0.36.1 — 2026-11-30
 
 - Fix: the 21:00 streak reminder never went out. GitHub had not run the scheduled workflow even once since it was added (only the manual test run), and the sender only sent during the exact 21:00 hour, so any late or skipped run lost that day's reminder. The workflow now runs every 15 minutes (re-registering its schedule), and a member is reminded by the first run from 21:00 Taipei time until midnight, still only once per day and only if today's task is not submitted.
