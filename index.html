@@ -389,8 +389,8 @@
           <p id="streakZone" class="muted streak-zone"></p>
         </section>
         <div class="member-action-grid">
-          <button id="openTaskButton" class="member-action member-action-primary" type="button"><span class="member-action-icon" aria-hidden="true">↗</span><span><strong>抽選今日驗證</strong><small>開啟今天的任務並提交驗證</small></span></button>
-          <button id="taskIdeaButton" class="member-action" type="button"><span class="member-action-icon" aria-hidden="true">＋</span><span><strong>提出任務點子</strong><small>分享你想拍攝的地點與驗證點子</small></span></button>
+          <button id="openTaskButton" class="member-action member-action-primary" type="button"><span class="member-action-icon" aria-hidden="true">↗</span><span id="taskTileStatus" class="tile-visual tile-day hidden" data-no-translate><svg class="tile-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tile-ring-track" cx="60" cy="60" r="52"/><circle id="taskTileRing" class="tile-ring-fill" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg><span class="tile-ring-center"><b id="taskTileTime"></b><small id="taskTileState"></small></span></span><span class="member-action-text"><strong>抽選今日驗證</strong><small>開啟今天的任務並提交驗證</small></span></button>
+          <button id="taskIdeaButton" class="member-action" type="button"><span class="member-action-icon" aria-hidden="true">＋</span><span class="tile-visual tile-ideas" aria-hidden="true" data-no-translate><span class="tile-chip" data-tile="chip1"></span><span class="tile-chip" data-tile="chip2"></span><span class="tile-chip" data-tile="chip3"></span><small class="tile-pool" data-tile="pool"></small></span><span class="member-action-text"><strong>提出任務點子</strong><small>分享你想拍攝的地點與驗證點子</small></span></button>
         </div>
       </section>
 

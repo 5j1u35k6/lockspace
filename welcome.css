@@ -430,11 +430,28 @@ html.touring { overflow-anchor: none; }
 .member-action:not(.member-action-primary) { border-color: #b6ff7040; background: #121512e6; }
 .member-action:not(.member-action-primary) .member-action-icon { background: #b6ff7018; color: var(--lime); }
 .member-action:not(.member-action-primary) small { color: var(--muted); }
-/* Large faint glyph fills the middle of each tall tile. */
-.member-action::before { position: absolute; right: -6%; bottom: 18%; font-size: clamp(120px, 38vw, 200px); font-weight: 300; line-height: 1; pointer-events: none; }
-#openTaskButton::before { content: "↗"; color: #10150c14; }
-#taskIdeaButton::before { content: "＋"; color: #b6ff700d; }
+/* Middle of the tiles: a ring of today's time left (task) and sample idea chips (ideas). */
 .member-action > span { position: relative; }
+.member-action-text { display: grid; gap: 6px; }
+.tile-visual { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.tile-visual.hidden { display: none; }
+.tile-day { position: relative; }
+.tile-ring { width: min(100%, 170px); max-height: 100%; aspect-ratio: 1; transform: rotate(-90deg); }
+.tile-ring circle { fill: none; stroke-width: 9; }
+.tile-ring-track { stroke: #10150c1f; }
+.tile-ring-fill { stroke: #10150c; stroke-linecap: round; transition: stroke-dasharray .6s ease; }
+.tile-ring-center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; }
+.tile-ring-center b { font-size: clamp(20px, 6vw, 28px); line-height: 1.1; color: #10150c; }
+.tile-ring-center small { color: #334329; font-size: 12px; font-weight: 600; }
+.tile-day.done .tile-ring-center b { font-size: 40px; }
+.tile-ideas { align-items: stretch; gap: 8px; }
+.tile-chip { padding: 9px 11px; border: 1px solid #b6ff7030; border-radius: 12px; background: #b6ff700c; color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-chip:nth-child(2) { margin-left: 10px; opacity: .8; }
+.tile-chip:nth-child(3) { margin-left: 20px; opacity: .6; }
+.tile-pool { color: var(--muted); font-size: 12px; line-height: 1.45; text-align: center; }
+.verification-locked .tile-ideas { align-items: center; }
+.verification-locked .tile-chip { width: min(100%, 260px); }
+@media (max-height: 640px) { .tile-ideas .tile-chip:nth-child(3), .tile-pool { display: none; } }
 /* Soft light sweep on the tiles: transform-only, never touches layout. */
 .member-action::after { content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; background: linear-gradient(100deg, transparent, #ffffff26, transparent); transform: translateX(-120%) skewX(-12deg); animation: tile-sheen 7s ease-in-out infinite; pointer-events: none; }
 .member-action:not(.member-action-primary)::after { background: linear-gradient(100deg, transparent, #b6ff7014, transparent); animation-delay: 3.5s; }

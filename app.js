@@ -160,7 +160,7 @@
 
     const APP_VERSION = "0.40.0";
     const RELEASE_NOTES = [
-      { version:"0.40.0", date:"2026-12-01", changes:["登入後的首頁改成一個手機畫面就看完：最上方是最需要處理的提醒（例如設定救援碼、開啟推播），接著是連續紀錄，下方兩個大方塊直接抽選任務或提出任務，背景加上淡淡的流動光暈。"] },
+      { version:"0.40.0", date:"2026-12-01", changes:["登入後的首頁改成一個手機畫面就看完：最上方是最需要處理的提醒（例如設定救援碼、開啟推播），接著是連續紀錄，下方兩個大方塊直接抽選任務或提出任務；任務方塊會顯示今天剩下的時間與完成狀態，背景加上淡淡的流動光暈。"] },
       { version:"0.39.0", date:"2026-12-01", changes:["新手引導改成直接在畫面上帶你操作：畫面變暗、真正的按鈕會亮起來並附上簡短說明，點亮起的按鈕或「下一步」就能繼續。可隨時從「我的帳號」→「新手引導」重看。"] },
       { version:"0.38.1", date:"2026-12-01", changes:["「我的帳號」選單改成一排兩個的圖示按鈕，更好找也更好點。"] },
       { version:"0.38.0", date:"2026-12-01", changes:["年齡驗證通過後才能查看與上傳驗證照片、查看會員資料和投票；審核中會顯示目前狀態。","出生日期改為只有你本人和管理員看得到。","新增「救援碼」：在「我的帳號」設定後，忘記密碼可以在登入頁自己重設。","加到主畫面時會顯示清楚的 Lockspace 圖示，頁面載入也更快。"] },
@@ -1042,7 +1042,7 @@
       const card = document.getElementById("streakCard");
       const clock = state.clock?.uid === state.member?.uid ? state.clock : null;
       card.classList.toggle("hidden", !clock || clock.unavailable);
-      if (!clock || clock.unavailable) { renderPushReminder(); return; }
+      if (!clock || clock.unavailable) { renderPushReminder(); renderHomeTiles(); return; }
       const zone = clock.timeZone, today = localDate(zone), status = streakStatus(clock.streak, today);
       document.getElementById("streakCount").textContent = status.current ? streakCopy("count", { n: status.current }) : streakCopy("none");
       document.getElementById("streakBest").textContent = status.best ? streakCopy("best", { n: status.best }) : "";
@@ -1066,7 +1066,40 @@
       noteElement.textContent = note;
       noteElement.classList.toggle("hidden", !note);
       renderPushReminder(support);
+      renderHomeTiles();
     }
+    // Middle of the two home tiles: today's time left / status, and what kinds of ideas members send.
+    const HOME_TILE_TEXT = {
+      "zh-Hant":{todo:"還沒提交",done:"今天完成了",left:"{time}後換日",chip1:"📍 拍攝地點",chip2:"🔢 任務碼",chip3:"✋ 驗證方式",pool:"採用的點子會進入每日任務池"},
+      en:{todo:"Not submitted yet",done:"Done for today",left:"Resets in {time}",chip1:"📍 Photo spot",chip2:"🔢 Task code",chip3:"✋ Proof idea",pool:"Accepted ideas join the daily task pool"},
+      ja:{todo:"まだ未提出",done:"今日は完了",left:"あと{time}で切り替え",chip1:"📍 撮影場所",chip2:"🔢 タスクコード",chip3:"✋ 認証アイデア",pool:"採用されたアイデアは毎日のタスクに加わります"},
+      ko:{todo:"아직 제출 전",done:"오늘 완료",left:"{time} 후 초기화",chip1:"📍 촬영 장소",chip2:"🔢 미션 코드",chip3:"✋ 인증 아이디어",pool:"채택된 아이디어는 일일 미션에 추가돼요"},
+      vi:{todo:"Chưa nộp",done:"Hôm nay đã xong",left:"Đổi ngày sau {time}",chip1:"📍 Địa điểm chụp",chip2:"🔢 Mã nhiệm vụ",chip3:"✋ Ý tưởng xác minh",pool:"Ý tưởng được chọn sẽ vào kho nhiệm vụ hằng ngày"},
+      ms:{todo:"Belum dihantar",done:"Selesai hari ini",left:"Bertukar dalam {time}",chip1:"📍 Lokasi bergambar",chip2:"🔢 Kod tugasan",chip3:"✋ Idea pengesahan",pool:"Idea yang diterima masuk ke kumpulan tugasan harian"},
+      fil:{todo:"Hindi pa naipapasa",done:"Tapos na ngayon",left:"Magre-reset sa {time}",chip1:"📍 Photo spot",chip2:"🔢 Task code",chip3:"✋ Ideya sa pag-verify",pool:"Napupunta sa daily task pool ang tinanggap na ideya"}
+    };
+    function homeTileText(key) {
+      const language = document.getElementById("languageSelect")?.value || "zh-Hant";
+      return (HOME_TILE_TEXT[language] || HOME_TILE_TEXT.en)[key] ?? HOME_TILE_TEXT["zh-Hant"][key];
+    }
+    function renderHomeTiles() {
+      document.querySelectorAll("[data-tile]").forEach(element => { element.textContent = homeTileText(element.dataset.tile); });
+      const box = document.getElementById("taskTileStatus"), uid = state.member?.uid;
+      const clock = state.clock?.uid === uid ? state.clock : null;
+      box.classList.toggle("hidden", !clock || clock.unavailable);
+      if (!clock || clock.unavailable) return;
+      const zone = clock.timeZone, done = streakStatus(clock.streak, localDate(zone)).state === "done";
+      const minutes = minutesUntilMidnight(zone);
+      box.classList.toggle("done", done);
+      document.getElementById("taskTileRing").setAttribute("stroke-dasharray", `${done ? 100 : Math.max(1, Math.round(minutes / 14.4))} 100`);
+      document.getElementById("taskTileTime").textContent = done ? "✓" : streakTimeLeft(minutes);
+      document.getElementById("taskTileState").textContent = done ? homeTileText("done") : homeTileText("todo");
+      box.title = homeTileText("left").replace("{time}", streakTimeLeft(minutes));
+    }
+    document.getElementById("languageSelect")?.addEventListener("change", renderHomeTiles);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && state.member) renderHomeTiles(); });
+    setInterval(() => { if (!document.hidden && state.member) renderHomeTiles(); }, 60000);
+    renderHomeTiles();
     const pushNudgeKey = uid => `lockspace-push-nudge-${uid}`;
     function pushNudgeDismissed(uid) { try { return Number(localStorage.getItem(pushNudgeKey(uid)) || 0) > Date.now(); } catch { return false; } }
     // Home reminder card: suggest daily push reminders until they are on (or dismissed for a week).
@@ -2585,6 +2618,7 @@
         streakUi.pushEnabled = false; streakUi.pushChecked = false; streakUi.busy = false; streakUi.note = "";
         document.getElementById("streakCard").classList.add("hidden");
         document.getElementById("pushReminder").classList.add("hidden");
+        document.getElementById("taskTileStatus").classList.add("hidden");
         reviewReady.clear();
         feedLoadedAt = 0;
         state.registrationDraftUid = null;
