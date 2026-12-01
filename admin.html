@@ -6,7 +6,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="application-version" content="4.1.2">
+  <meta name="application-version" content="4.2.0">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=3">
   <title>lockspace. 後台管理</title>
@@ -34,11 +34,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v4.1.2</p>
+    <p class="version-stamp">Lockspace Admin v4.2.0</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.1.2</span></div><div class="actions"><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.2.0</span></div><div class="actions"><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -62,6 +62,7 @@
       <div class="proof-review-actions"><button id="approveMemberVerification" class="button primary" type="button" data-admin-copy="verificationApprove" data-no-translate disabled>通過查驗</button><button id="rejectMemberVerification" class="button danger" type="button" data-admin-copy="verificationReject" data-no-translate disabled>退回補件</button><button id="resetMemberVerification" class="button" type="button" data-admin-copy="verificationReset" data-no-translate disabled>改回待查驗</button><button id="reloadMemberProof" class="button" type="button" data-admin-copy="verificationReload" data-no-translate>重新讀取</button></div>
       <p id="proofReviewMessage" class="action-status hidden" role="status" aria-live="polite" data-no-translate></p>
     </section><div class="proof-body"><img id="proofImage" alt="證件生日照片"></div></dialog>
+  <dialog id="broadcastDialog" aria-labelledby="broadcastTitle" data-no-translate><form id="broadcastForm"><div class="proof-head"><strong id="broadcastTitle">發送推播</strong><button id="closeBroadcast" class="button" type="button">關閉</button></div><div class="reply-body"><label>標題<input name="title" maxlength="60" value="Lockspace" autocomplete="off"></label><label>內容<textarea name="body" maxlength="240" required style="min-height:110px"></textarea></label><label>發給<select name="audience"><option value="self">只發給我自己（測試）</option><option value="all">所有開啟推播提醒的會員</option></select></label><p class="reply-hint">推播會顯示在手機鎖定畫面上，避免寫入敏感字眼。約 1 分鐘內送達；只有開啟推播提醒的會員收得到。使用「立即刪除設定」裡的同一把金鑰。</p><p id="broadcastError" class="error hidden" role="alert"></p></div><div class="reply-actions"><button id="sendBroadcast" class="button primary" type="submit">送出</button></div></form></dialog>
   <dialog id="replyDialog"><form id="replyForm"><div class="proof-head"><strong>回覆會員</strong><button id="closeReply" class="button" type="button">關閉</button></div><div class="reply-body"><label>回覆內容<textarea name="reply" maxlength="1200" required></textarea></label><p id="replyHint" class="reply-hint" role="status" data-no-translate></p><p id="replyError" class="error hidden" role="alert" data-no-translate></p></div><div class="reply-actions"><button class="button primary" type="submit">送出回覆</button></div></form></dialog>
 
   <dialog id="reportReviewDialog" aria-labelledby="reportReviewTitle" data-no-translate>
@@ -78,7 +79,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="4.1.2";
+    const APP_VERSION="4.2.0";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -293,6 +294,43 @@
     document.getElementById("memberStatusFilter").addEventListener("change", renderMembers);
     document.getElementById("showDeactivated").addEventListener("click", () => { document.getElementById("memberStatusFilter").value = "deleted"; renderMembers(); document.getElementById("memberStatusFilter").focus(); });
     document.getElementById("removalKeyButton").addEventListener("click", setRemovalKey);
+    // Admin push broadcast: starts .github/workflows/push-broadcast.yml with the same Actions key as 立即刪除設定.
+    function openBroadcast() {
+      document.getElementById("broadcastError").classList.add("hidden");
+      document.getElementById("broadcastDialog").showModal();
+    }
+    async function sendBroadcast(event) {
+      event.preventDefault();
+      const form = event.currentTarget, error = document.getElementById("broadcastError"), button = document.getElementById("sendBroadcast");
+      const showError = text => { error.textContent = text; error.classList.remove("hidden"); };
+      error.classList.add("hidden");
+      const title = form.title.value.trim() || "Lockspace", body = form.body.value.trim(), audience = form.audience.value;
+      if (!body) { showError("請輸入內容。"); return; }
+      const token = removalKey();
+      if (!token) { showError("這個瀏覽器還沒設定金鑰：先按會員列表上方的「立即刪除設定」貼上 GitHub 金鑰。"); return; }
+      if (audience === "all" && !confirm(`確定要把這則推播發給所有開啟提醒的會員？\n\n${title}\n${body}`)) return;
+      button.disabled = true; button.textContent = "送出中…";
+      let status;
+      try {
+        const response = await fetch("https://api.github.com/repos/LockSpace-app/lockspace-app.github.io/actions/workflows/push-broadcast.yml/dispatches", {
+          method:"POST", headers:{ Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28" },
+          body:JSON.stringify({ ref:"main", inputs:{ title, body, audience, uid:auth.currentUser.uid } })
+        });
+        status = response.status;
+      } catch { status = "network"; }
+      finally { button.disabled = false; button.textContent = "送出"; }
+      if (status === 204) {
+        document.getElementById("broadcastDialog").close();
+        if (audience === "all") form.body.value = "";
+        adminMessageText(audience === "all" ? "推播已送出，約 1 分鐘內送達所有開啟提醒的會員。" : "測試推播已送出，約 1 分鐘內會出現在你開啟提醒的手機上。");
+        return;
+      }
+      const why = { network:"連不到 GitHub", 401:"金鑰無效或已過期", 403:"金鑰沒有 Actions 的 Read and write 權限", 404:"金鑰看不到這個專案，或推播功能還沒上線" }[status] || `GitHub 回應 ${status}`;
+      showError(`沒有送出：${why}。`);
+    }
+    document.getElementById("broadcastButton").addEventListener("click", openBroadcast);
+    document.getElementById("closeBroadcast").addEventListener("click", () => document.getElementById("broadcastDialog").close());
+    document.getElementById("broadcastForm").addEventListener("submit", sendBroadcast);
     document.getElementById("purgeReviewedProofs").addEventListener("click", event => void purgeReviewedProofs(event.currentTarget));
     document.getElementById("clearMemberFilters").addEventListener("click", () => { document.getElementById("memberSearch").value = ""; document.getElementById("memberStatusFilter").value = "all"; renderMembers(); document.getElementById("memberSearch").focus(); });
     Object.entries({ tasks:renderTasks, ideas:renderTaskIdeas, feedback:renderFeedback }).forEach(([name, render]) => {

@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.2.0 — 2026-12-01
+
+- Admin console: new 發送推播 button. The admin writes a title and text and sends it either to themselves (test) or to every member with push reminders on. It starts the new `Push broadcast` workflow (`.github/workflows/push-broadcast.yml`, `tools/reminders/send-broadcast.mjs`) with the same GitHub Actions key as 立即刪除設定; the sender checks the uid is in `admins/`, removes expired subscriptions, and never logs the text (Actions logs are public). Announcements use their own notification tag so they don't replace the daily reminder. No Firestore rules change.
+
 ## 4.1.2 — 2026-12-01
 
 - Fixed the blank button on the "age verification failed" notice: `.home-reminder .button` painted text lime, which hid the label of the lime primary button (重新上傳證件照片). Primary buttons inside home reminders now keep dark text (`welcome.css`, test `tests/reminder-button-contrast.test.mjs`). The other reminders (recovery code, push) only use secondary buttons and were not affected.
