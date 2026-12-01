@@ -34,7 +34,7 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
   1. `npx web-push generate-vapid-keys`.
   2. Put the public key in `PUSH_PUBLIC_KEY` in `index.html`.
   3. In GitHub → Settings → Secrets and variables → Actions add secrets `FIREBASE_SERVICE_ACCOUNT` (service-account JSON) and `VAPID_PRIVATE_KEY`, and variables `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` (e.g. `mailto:you@example.com`) and `REMINDERS_ENABLED=true`.
-  4. `.github/workflows/streak-reminders.yml` then runs every 15 minutes and notifies members from 21:00 Taipei time (once per day, even if a scheduled run is late) when today's task is not submitted. Test with "Run workflow".
+  4. `.github/workflows/streak-reminders.yml` then runs every 15 minutes and notifies members from 21:00 Taipei time (once per day, even if a scheduled run is late) when today's task is not submitted. Test with "Run workflow". GitHub has never started this repository's scheduled workflows on its own, so a Claude scheduled task in the Lockspace project starts the workflow at 21:05 and 22:05 Taipei time. Signing out pauses a device's reminder; signing in again as the same member restores it.
 - On iPhone/iPad, Web Push only works after "Add to Home Screen" (iOS 16.4+).
 
 ### 忘記密碼 (password recovery)

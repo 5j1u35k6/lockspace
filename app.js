@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=4.1.2";
+    import { createOnboarding } from "./onboarding.js?v=4.1.3";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.1.2";
+    const APP_VERSION = "4.1.3";
     const RELEASE_NOTES = [
+      { version:"4.1.3", date:"2026-12-01", changes:["修正登出再登入後，每晚九點的推播提醒會默默被關掉的問題：同一位會員在同一支手機重新登入時，提醒會自動恢復。"] },
       { version:"4.1.2", date:"2026-12-01", changes:["修正「年齡驗證未通過」提示中的「重新上傳證件照片」按鈕文字看不見的問題。"] },
       { version:"4.1.1", date:"2026-12-01", changes:["官方 X（@LockspaceTW）每日貼文改為英文，分享到 X 時的預覽圖也改成英文版。"] },
       { version:"4.1.0", date:"2026-12-01", changes:["註冊時輸入帳號就會馬上告訴你能不能用，已被註冊的帳號不用填完全部資料才發現。"] },
@@ -1207,7 +1208,13 @@
         if (subscription && Notification.permission === "granted") {
           const stored = await getDoc(doc(db, "pushSubscriptions", uid));
           enabled = stored.exists() && stored.data().endpoint === subscription.endpoint;
+          // Signing out pauses this device's reminders; the same member signing back in turns them on again.
+          if (!enabled && pausedReminderUid() === uid && state.member?.uid === uid && state.clock?.uid === uid) {
+            await savePushSubscription(uid, subscription, state.clock);
+            enabled = true;
+          }
         }
+        if (enabled) setPausedReminderUid("");
         if (state.member?.uid !== uid) return;
         streakUi.pushEnabled = enabled;
         streakUi.pushChecked = true;
@@ -1227,6 +1234,7 @@
           const subscription = await (await pushRegistration())?.pushManager.getSubscription();
           await deleteDoc(doc(db, "pushSubscriptions", uid));
           await subscription?.unsubscribe().catch(() => {});
+          setPausedReminderUid("");
           streakUi.pushEnabled = false;
         } else {
           const permission = await Notification.requestPermission();
@@ -1235,14 +1243,9 @@
           const registration = await navigator.serviceWorker.ready;
           const subscription = await registration.pushManager.getSubscription()
             || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(PUSH_PUBLIC_KEY) });
-          const json = subscription.toJSON();
           if (state.member?.uid !== uid) return;
-          await setDoc(doc(db, "pushSubscriptions", uid), {
-            endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth,
-            timeZone: clock.timeZone, reminderHour: DEFAULT_REMINDER_HOUR,
-            language: document.getElementById("languageSelect").value || "zh-Hant",
-            lastSentDate: "", updatedAt: serverTimestamp()
-          });
+          await savePushSubscription(uid, subscription, clock);
+          setPausedReminderUid("");
           streakUi.pushEnabled = true;
         }
       } catch (error) {
@@ -1253,12 +1256,28 @@
         if (state.member?.uid === uid) renderStreakCard();
       }
     }
-    // Stop pushes for this device before the session ends, so a shared device is not reminded for another member.
-    async function removeDeviceReminders(uid) {
+    async function savePushSubscription(uid, subscription, clock) {
+      const json = subscription.toJSON();
+      await setDoc(doc(db, "pushSubscriptions", uid), {
+        endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth,
+        timeZone: clock.timeZone, reminderHour: DEFAULT_REMINDER_HOUR,
+        language: document.getElementById("languageSelect").value || "zh-Hant",
+        lastSentDate: "", updatedAt: serverTimestamp()
+      });
+    }
+    const pausedReminderKey = "lockspace-push-paused-uid";
+    function pausedReminderUid() { try { return localStorage.getItem(pausedReminderKey) || ""; } catch { return ""; } }
+    function setPausedReminderUid(uid) { try { uid ? localStorage.setItem(pausedReminderKey, uid) : localStorage.removeItem(pausedReminderKey); } catch {} }
+    // Stop pushes for this member before the session ends, so a shared device is not reminded for another member.
+    // On sign-out the browser subscription is kept and the pause remembered, so the same member signing in again
+    // gets reminders back without having to turn them on again. Deleting the account removes it for good.
+    async function removeDeviceReminders(uid, { forever = false } = {}) {
       if (!streakUi.pushEnabled || pushSupport() !== "ok") return;
       const subscription = await (await pushRegistration())?.pushManager.getSubscription();
       await deleteDoc(doc(db, "pushSubscriptions", uid));
-      await subscription?.unsubscribe();
+      streakUi.pushEnabled = false;
+      if (forever) { setPausedReminderUid(""); await subscription?.unsubscribe(); }
+      else setPausedReminderUid(uid);
     }
 
     // Public verification badge: a signed-out page (badge.html?b=<id>) showing only the streak and dates.
@@ -2015,7 +2034,7 @@
         await deleteDoc(doc(db, "birthProofs", user.uid));
         await Promise.allSettled([deleteDoc(doc(db, "memberPrivate", user.uid)), deleteDoc(doc(db, "recoveryKeys", user.uid))]);
         await deleteDoc(doc(db, "memberPreferences", user.uid));
-        await removeDeviceReminders(user.uid).catch(() => {});
+        await removeDeviceReminders(user.uid, { forever: true }).catch(() => {});
         await Promise.allSettled([deleteDoc(doc(db, "memberStreaks", user.uid)), deleteDoc(doc(db, "pushSubscriptions", user.uid))]);
         await deleteDoc(doc(db, "members", user.uid));
         // Free the account name for someone else.

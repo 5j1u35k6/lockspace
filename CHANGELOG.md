@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.1.3 — 2026-12-01
+
+- Fix: signing out deleted the member's push subscription and unsubscribed the browser, so the 21:00 reminder silently stopped after any sign-out/sign-in (on 2026-12-01 there were 0 subscriptions left). Sign-out now only removes the server record and remembers the pause on the device; when the same member signs in again on that device the reminder is restored automatically. Another member on a shared device still gets nothing until they turn reminders on. Deleting the account still removes it for good.
+- Reminder sending no longer depends on GitHub's scheduler, which has never started the scheduled workflows in this repository; an external daily schedule now starts the `Streak reminders` workflow at 21:05 and 22:05 Taipei time (sending stays once per day).
+
 ## 4.1.2 — 2026-12-01
 
 - Fixed the blank button on the "age verification failed" notice: `.home-reminder .button` painted text lime, which hid the label of the lime primary button (重新上傳證件照片). Primary buttons inside home reminders now keep dark text (`welcome.css`, test `tests/reminder-button-contrast.test.mjs`). The other reminders (recovery code, push) only use secondary buttons and were not affected.
