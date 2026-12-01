@@ -1,7 +1,7 @@
 // Bump the Lockspace version (Major.Minor.Patch; see "Versioning" in README.md).
 //   node scripts/bump-version.mjs patch   bug fix or small tweak, no new feature
 //   node scripts/bump-version.mjs minor   new feature, still compatible
-//   node scripts/bump-version.mjs major   big redesign or incompatible change (stays 0 until launch)
+//   node scripts/bump-version.mjs major   big redesign or incompatible change
 // Updates package.json, APP_VERSION and the ?v= stamps in app.js, the version shown and stamped in
 // index.html, admin.html and feedback.html,
 // and adds a TODO entry to CHANGELOG.md and RELEASE_NOTES; replace both TODOs before committing

@@ -6,7 +6,7 @@ const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'ut
 const version = JSON.parse(read('package.json')).version;
 const compare = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 
-test('version is Major.Minor.Patch and stays 0.x until the formal launch', () => {
+test('version is Major.Minor.Patch', () => {
   assert.match(version, SEMVER);
 });
 
