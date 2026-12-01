@@ -969,6 +969,20 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
+    // Public lookup of taken account names: the signup screen checks one name at a time
+    // (no listing). Only the signed-in owner of name@members.lockspace.app can claim it.
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if signedIn()
+        && name.matches("^[a-z0-9._-]{3,24}$")
+        && request.auth.token.email == name + "@members.lockspace.app"
+        && request.resource.data.keys().hasOnly(["uid"])
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
     match /passwordResets/{username} {
       allow read, update, delete: if false;
       allow create: if username.matches("^[a-z0-9._-]{3,24}$")

@@ -1,0 +1,11 @@
+{
+  "name": "lockspace-usernames-backfill",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "backfill": "node backfill-usernames.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0"
+  }
+}
