@@ -444,14 +444,17 @@ html.touring { overflow-anchor: none; }
 .tile-ring-center b { font-size: clamp(20px, 6vw, 28px); line-height: 1.1; color: #10150c; }
 .tile-ring-center small { color: #334329; font-size: 12px; font-weight: 600; }
 .tile-day.done .tile-ring-center b { font-size: 40px; }
-.tile-ideas { align-items: stretch; gap: 8px; }
-.tile-chip { padding: 9px 11px; border: 1px solid #b6ff7030; border-radius: 12px; background: #b6ff700c; color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile-chip:nth-child(2) { margin-left: 10px; opacity: .8; }
-.tile-chip:nth-child(3) { margin-left: 20px; opacity: .6; }
-.tile-pool { color: var(--muted); font-size: 12px; line-height: 1.45; text-align: center; }
-.verification-locked .tile-ideas { align-items: center; }
-.verification-locked .tile-chip { width: min(100%, 260px); }
-@media (max-height: 640px) { .tile-ideas .tile-chip:nth-child(3), .tile-pool { display: none; } }
+/* Idea tile: three idea kinds flowing down a thin line into the daily pool. */
+.tile-ideas { position: relative; flex: 0 0 auto; margin: auto 0; align-items: stretch; justify-content: center; gap: 14px; padding: 4px 2px; }
+.tile-ideas::before { content: ""; position: absolute; left: 19px; top: 24px; bottom: 24px; width: 2px; border-radius: 2px; background: linear-gradient(#b6ff7000, #b6ff7055 18%, #b6ff7055 82%, #b6ff7000); }
+.tile-idea { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tile-idea i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 1px solid #b6ff7033; border-radius: 12px; background: #181d17; font-size: 18px; font-style: normal; }
+.tile-idea span { min-width: 0; color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.tile-pool { margin-top: 4px; }
+.tile-pool i { border-color: var(--lime); background: var(--lime); box-shadow: 0 0 18px #b6ff7040; }
+.tile-pool small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.verification-locked .tile-ideas { align-self: center; width: min(100%, 280px); }
+@media (max-height: 640px) { .tile-ideas .tile-idea:nth-child(3), .tile-pool { display: none; } }
 /* Soft light sweep on the tiles: transform-only, never touches layout. */
 .member-action::after { content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; background: linear-gradient(100deg, transparent, #ffffff26, transparent); transform: translateX(-120%) skewX(-12deg); animation: tile-sheen 7s ease-in-out infinite; pointer-events: none; }
 .member-action:not(.member-action-primary)::after { background: linear-gradient(100deg, transparent, #b6ff7014, transparent); animation-delay: 3.5s; }

@@ -1083,7 +1083,13 @@
       return (HOME_TILE_TEXT[language] || HOME_TILE_TEXT.en)[key] ?? HOME_TILE_TEXT["zh-Hant"][key];
     }
     function renderHomeTiles() {
-      document.querySelectorAll("[data-tile]").forEach(element => { element.textContent = homeTileText(element.dataset.tile); });
+      document.querySelectorAll("[data-tile]").forEach(element => {
+        const text = homeTileText(element.dataset.tile), icon = element.querySelector("i");
+        if (!icon) { element.textContent = text; return; }
+        const [glyph, ...label] = text.split(" ");
+        icon.textContent = glyph;
+        element.querySelector("span").textContent = label.join(" ");
+      });
       const box = document.getElementById("taskTileStatus"), uid = state.member?.uid;
       const clock = state.clock?.uid === uid ? state.clock : null;
       box.classList.toggle("hidden", !clock || clock.unavailable);
