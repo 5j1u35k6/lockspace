@@ -1,3 +1,7 @@
+## 0.39.0 — 2026-12-01
+
+- Onboarding (新手引導) is now a coach-mark tour on the real interface instead of a dialog of text and icons: the page dims, the actual control lights up (抽選今日驗證, 提出任務點子, streak and reminders, the feed's avatar and vote buttons, 我的帳號 and its tiles), and a short card next to it explains it. 下一步 or a tap on the lit control moves on; 略過 / Esc ends it. Controls that a member can't see yet are skipped (e.g. the daily task while the 18+ review is pending), and once that member is approved the steps they missed are shown once. Runs after signup and from 我的帳號 → 新手引導. Copy in all seven languages; progress is stored per member (`lockspace-guide-v2-{uid}`).
+
 ## 0.38.1 — 2026-12-01
 
 - Account menu (我的帳號) is now a two-column grid of icon tiles (icon on top, short label below) instead of a list of full-width buttons; sign-out is a separate full-width row at the bottom. Icons are CSS masks, so the translated labels that scripts set keep working in all seven languages. Link tiles (持鑰者, 問題回饋) no longer show browser link colours.

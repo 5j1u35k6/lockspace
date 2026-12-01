@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=0.30.0";
+    import { createOnboarding } from "./onboarding.js?v=0.39.0";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.38.0";
+    const APP_VERSION = "0.39.0";
     const RELEASE_NOTES = [
+      { version:"0.39.0", date:"2026-12-01", changes:["新手引導改成直接在畫面上帶你操作：畫面變暗、真正的按鈕會亮起來並附上簡短說明，點亮起的按鈕或「下一步」就能繼續。可隨時從「我的帳號」→「新手引導」重看。"] },
       { version:"0.38.1", date:"2026-12-01", changes:["「我的帳號」選單改成一排兩個的圖示按鈕，更好找也更好點。"] },
       { version:"0.38.0", date:"2026-12-01", changes:["年齡驗證通過後才能查看與上傳驗證照片、查看會員資料和投票；審核中會顯示目前狀態。","出生日期改為只有你本人和管理員看得到。","新增「救援碼」：在「我的帳號」設定後，忘記密碼可以在登入頁自己重設。","加到主畫面時會顯示清楚的 Lockspace 圖示，頁面載入也更快。"] },
       { version:"0.36.1", date:"2026-11-30", changes:["新增「邀請好友」：在「我的帳號」取得專屬邀請連結，朋友透過連結註冊並通過查驗後會計入你的邀請紀錄。"] },
@@ -316,7 +317,7 @@
       if (!accountMenu.contains(event.target)) accountMenu.open = false;
     });
     const feedWrites = createWriteTracker({ notify: (key, entry) => { updateFeedActionStates(); updateReportComposerStatus(key, entry); } });
-    const onboarding = createOnboarding({ dialog: document.getElementById("onboardingDialog"), getUid: () => state.member?.uid });
+    const onboarding = createOnboarding({ getUid: () => state.member?.uid, getLanguage: () => document.getElementById("languageSelect")?.value || "zh-Hant", isLocked: () => dashboardPage.classList.contains("verification-locked") });
     document.getElementById("onboardingButton").addEventListener("click", () => { document.querySelector(".account-menu").open = false; onboarding.start(); });
     setupCustomSelects();
     setupProfileDatePickers();
