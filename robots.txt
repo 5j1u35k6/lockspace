@@ -1,0 +1,14 @@
+# Lockspace is an adults-only community (RTA-5042-1996-1400-1577-RTA).
+# Only the public landing page and share cards may be indexed; member,
+# keyholder and admin pages stay out of search results.
+User-agent: *
+Allow: /$
+Allow: /index.html
+Allow: /s/
+Allow: /privacy.html
+Allow: /terms.html
+Disallow: /
+
+# Link previews on X need the share cards and badge pages.
+User-agent: Twitterbot
+Allow: /

@@ -38,7 +38,8 @@ await check('anon cannot get deleted member badge', assertFails(getDoc(doc(anon,
 await check('anon cannot get pending member badge', assertFails(getDoc(doc(anon, `publicBadges/${ID('pend')}`))));
 await check('anon still cannot read submissions', assertFails(getDoc(doc(anon, `submissions/ok_${today}`))));
 await check('owner can list own badges', assertSucceeds(getDocs(query(collection(ok, 'publicBadges'), where('ownerId', '==', 'ok')))));
-await check('registered member can look up other members badges', assertSucceeds(getDocs(query(collection(pend, 'publicBadges'), where('ownerId', 'in', ['ok', 'gone'])))));
+await check('approved member can look up other members badges', assertSucceeds(getDocs(query(collection(ok, 'publicBadges'), where('ownerId', 'in', ['ok', 'gone'])))));
+await check('pending member cannot look up other members badges', assertFails(getDocs(query(collection(pend, 'publicBadges'), where('ownerId', 'in', ['ok', 'gone'])))));
 await check('signed-in non-member cannot list badges', assertFails(getDocs(query(collection(stranger, 'publicBadges'), where('ownerId', '==', 'ok')))));
 await check('pending member cannot create', assertFails(setDoc(doc(pend, `publicBadges/${ID('p2')}`), { ownerId: 'pend', streak: 0, startDate: '', lastDate: '', ...ts })));
 await check('create copies the member streak', assertSucceeds(setDoc(doc(ok, `publicBadges/${ID('new1')}`), { ownerId: 'ok', ...mirror2, ...ts })));

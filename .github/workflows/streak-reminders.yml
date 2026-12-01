@@ -1,9 +1,11 @@
 name: Streak reminders
 on:
   schedule:
-    # Every 15 minutes. GitHub may delay or drop scheduled runs, so a member is
-    # reminded by the first run at or after their reminder hour (once per day).
-    - cron: '4,19,34,49 * * * *'
+    # Reminders go out from 21:00 Taipei time, so only run 21:04–23:49 Taipei
+    # (13–15 UTC). Each run reads every push subscription, so running all day
+    # would waste the free Firestore read quota. GitHub may delay or drop
+    # scheduled runs; a member is reminded by the first run at or after 21:00.
+    - cron: '4,19,34,49 13-15 * * *'
   workflow_dispatch:
 permissions:
   contents: read

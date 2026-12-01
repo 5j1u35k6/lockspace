@@ -15,7 +15,7 @@ async function seed() {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async ctx => {
     const d = ctx.firestore();
-    for (const name of ['alice', 'bob']) await setDoc(doc(d, 'members', name), { username: name });
+    for (const name of ['alice', 'bob']) await setDoc(doc(d, 'members', name), { username: name, verification: { status: 'approved', proofReady: true } });
     await setDoc(doc(d, 'keyholders', 'kh'), { username: 'kh', verification: { status: 'approved' } });
     await setDoc(doc(d, 'keyholderLinks', 'alice'), { wearerId: 'alice', keyholderId: 'kh' });
   });

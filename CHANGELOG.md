@@ -1,3 +1,14 @@
+## 0.38.0 — 2026-12-01
+
+- Age gate enforced: members whose 18+ birth proof is pending or rejected can no longer read other members' profiles, the photo feed, full photos or votes, and cannot submit photos, vote, report or hold a keyholder link. The dashboard shows a "review in progress" / "not approved" panel with a re-check button (or a re-upload button) instead of the feed and the daily task. Firestore rules: new `isApproved()`.
+- Private birth dates: the birth date moves from `members/{uid}.profile.birthDate` (readable by every member) to `memberPrivate/{uid}` (member and admins only). Rules refuse a profile that still contains it. Existing profiles move on the member's next sign-in, and the admin console moves any remaining ones when it loads the member list.
+- Password recovery: members create a one-time recovery code (我的帳號 → 救援碼; a reminder shows until one is set). Only its SHA-256 hash is stored (`recoveryKeys/{uid}`). On the sign-in page, 忘記密碼？ files `passwordResets/{username}` with the code and new password (write-only for everyone); `.github/workflows/password-resets.yml` checks it every 15 minutes with the service account, sets the password, signs out other sessions, drops the used code and writes the outcome to `passwordResetStatus/{random id}`, which the page polls. Copy in all seven languages.
+- Streak reminders now only run 21:04–23:49 Taipei time (13–15 UTC) instead of all day, since every run reads all push subscriptions.
+- Home-screen icons: 192/512 px PNG (also maskable) and an Apple touch icon; notifications use the PNG icon.
+- Faster loads: the member site's script and styles moved out of `index.html` (255 KB → about 50 KB) into `app.js` and `app.css`, so they are cached separately.
+- Adult-content labels: RTA and `rating=adult` meta tags on every page, `robots.txt` that keeps member, keyholder and admin pages out of search (share cards stay crawlable), `noindex` on the admin page.
+- Cleanup: removed the unused shadcn/Tailwind stylesheet, the stale `tools/firebase-bundle/package-lock.json`, and Next.js/Vercel/Wrangler leftovers in `.gitignore`.
+
 ## 0.37.0 — 2026-12-01
 
 - Daily X post: a GitHub Actions job posts one of 30 rotating Traditional Chinese promos to X every day from 19:00 Taipei time (once per day, even if a scheduled run is late). Off until X API keys and `X_POSTING_ENABLED=true` are added; setup in `tools/x-poster/README.md`.

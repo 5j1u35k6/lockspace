@@ -10,7 +10,7 @@ self.addEventListener("push", event => {
     body: data.body || "",
     tag: "lockspace-daily-reminder",
     renotify: true,
-    icon: "public/favicon.svg",
+    icon: "public/icon-192.png",
     badge: "public/favicon.svg",
     data: { url: new URL(data.url || "./", self.registration.scope).href }
   }));

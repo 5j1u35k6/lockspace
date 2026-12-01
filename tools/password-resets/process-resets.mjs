@@ -1,0 +1,38 @@
+// Processes password-reset requests filed from the sign-in page (passwordResets/{username}).
+// Runs every 15 minutes from .github/workflows/password-resets.yml.
+// Env: FIREBASE_SERVICE_ACCOUNT (service-account JSON, same secret as streak reminders).
+import { initializeApp, cert } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { decideReset } from "./reset-core.mjs";
+
+if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+  console.log("FIREBASE_SERVICE_ACCOUNT is not set; nothing to do.");
+  process.exit(0);
+}
+initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+const auth = getAuth(), db = getFirestore();
+
+const requests = await db.collection("passwordResets").limit(50).get();
+let done = 0, invalid = 0;
+for (const item of requests.docs) {
+  const data = item.data();
+  let outcome = "invalid";
+  try {
+    outcome = await decideReset({ ...data, createdAtMs: data.createdAt?.toMillis?.() }, {
+      findUid: email => auth.getUserByEmail(email).then(user => user.uid, () => null),
+      readHash: uid => db.doc(`recoveryKeys/${uid}`).get().then(snap => snap.exists ? snap.data().hash : null),
+      setPassword: async (uid, password) => { await auth.updateUser(uid, { password }); await auth.revokeRefreshTokens(uid); },
+      dropKey: uid => db.doc(`recoveryKeys/${uid}`).delete()
+    });
+  } catch (error) {
+    console.error(`Reset ${item.id} failed:`, error?.code || error?.message);
+  }
+  outcome === "done" ? done++ : invalid++;
+  const batch = db.batch();
+  if (typeof data.statusId === "string" && /^[A-Za-z0-9]{32}$/.test(data.statusId))
+    batch.set(db.doc(`passwordResetStatus/${data.statusId}`), { status: outcome, at: FieldValue.serverTimestamp() });
+  batch.delete(item.ref);
+  await batch.commit();
+}
+console.log(`Password resets: ${done} done, ${invalid} refused.`);

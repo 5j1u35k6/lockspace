@@ -1,0 +1,11 @@
+{
+  "name": "lockspace-password-resets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "process": "node process-resets.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0"
+  }
+}
