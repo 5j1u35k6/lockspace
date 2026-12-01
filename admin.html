@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
+  <meta name="rating" content="adult">
+  <meta name="robots" content="noindex,nofollow">
   <meta name="application-version" content="0.36.1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=3">
@@ -357,10 +360,29 @@
     }
     function accountCollection(kind) { return kind === "keyholder" ? "keyholders" : "members"; }
     function accountRow(id, data, kind) { return kind === "keyholder" ? keyholderRow(id, data) : { id, ...data }; }
+    // Member birth dates live in memberPrivate/{uid} (members and admins only).
+    // Show them in the admin views as profile.birthDate, as before.
+    function withPrivateBirthDate(row, birthDate) {
+      return birthDate ? { ...row, profile:{ ...(row.profile || {}), birthDate } } : row;
+    }
+    // Older profiles kept birthDate inside the profile every member can read: move it.
+    async function migrateLegacyBirthDates(docs, privateIds) {
+      for (const item of docs) {
+        const profile = item.data().profile || {};
+        if (typeof profile.birthDate !== "string" || !profile.birthDate) continue;
+        const { birthDate, ...rest } = profile;
+        try {
+          if (!privateIds.has(item.id)) await setDoc(doc(db, "memberPrivate", item.id), { birthDate, updatedAt:serverTimestamp() });
+          await updateDoc(doc(db, "members", item.id), { profile:rest });
+        } catch (error) { console.warn("Birth date migration failed for", item.id, error); }
+      }
+    }
     async function loadMembers() {
-      const [snapshot, keyholders] = await Promise.all([getDocs(collection(db, "members")), getDocs(collection(db, "keyholders"))]);
-      allMembers = snapshot.docs.map(item => ({ id:item.id, ...item.data() })).filter(member => member.deleted !== true)
+      const [snapshot, keyholders, privateSnapshot] = await Promise.all([getDocs(collection(db, "members")), getDocs(collection(db, "keyholders")), getDocs(collection(db, "memberPrivate")).catch(() => ({ docs:[] }))]);
+      const privateDates = new Map(privateSnapshot.docs.map(item => [item.id, item.data().birthDate || ""]));
+      allMembers = snapshot.docs.map(item => withPrivateBirthDate({ id:item.id, ...item.data() }, privateDates.get(item.id))).filter(member => member.deleted !== true)
         .concat(keyholders.docs.map(item => keyholderRow(item.id, item.data())));
+      void migrateLegacyBirthDates(snapshot.docs.filter(item => item.data().deleted !== true), new Set(privateDates.keys()));
       membersLoaded = true;
       updateMemberSummary();
       renderMembers();
@@ -421,7 +443,7 @@
           deleted:true, deletedAt:new Date().toISOString()
         });
         button.textContent = "正在清理資料…";
-        const refs = [doc(db, "birthProofs", id), doc(db, "memberPreferences", id), doc(db, "memberStreaks", id), doc(db, "pushSubscriptions", id), doc(db, "memberReferrals", id), doc(db, "referrals", id), ...documents.values()];
+        const refs = [doc(db, "birthProofs", id), doc(db, "memberPrivate", id), doc(db, "recoveryKeys", id), doc(db, "memberPreferences", id), doc(db, "memberStreaks", id), doc(db, "pushSubscriptions", id), doc(db, "memberReferrals", id), doc(db, "referrals", id), ...documents.values()];
         const results = await Promise.allSettled(refs.map(ref => deleteDoc(ref)));
         if (results.some(result => result.status === "rejected")) {
           throw new Error("cleanup-incomplete");
@@ -539,10 +561,10 @@
       if (!dialog.open) dialog.showModal();
       updateOperationButtons();
       try {
-        const [memberSnapshot, proof] = await Promise.all([getDoc(doc(db, accountCollection(accountKind), memberId)), getDoc(doc(db, "birthProofs", memberId))]);
+        const [memberSnapshot, proof, privateSnapshot] = await Promise.all([getDoc(doc(db, accountCollection(accountKind), memberId)), getDoc(doc(db, "birthProofs", memberId)), accountKind === "keyholder" ? null : getDoc(doc(db, "memberPrivate", memberId)).catch(() => null)]);
         if (!proofContextMatches(revision, memberId, adminUid)) return;
         if (!memberSnapshot.exists() || memberSnapshot.data().deleted === true) { adminMessage("proofReviewMessage", "verificationUnavailable"); return; }
-        const freshMember = accountRow(memberId, memberSnapshot.data(), accountKind), dataUrl = proof.exists() ? proof.data().dataUrl : "";
+        const freshMember = withPrivateBirthDate(accountRow(memberId, memberSnapshot.data(), accountKind), privateSnapshot?.exists() ? privateSnapshot.data().birthDate : ""), dataUrl = proof.exists() ? proof.data().dataUrl : "";
         Object.assign(proofViewer, {member:freshMember, status:verificationState(freshMember), birthDate:freshMember.profile?.birthDate || "", submittedAt:freshMember.verification?.submittedAt || "", proofFingerprint:proofFingerprint(proof)});
         document.getElementById("proofMemberIdentity").textContent = `${freshMember.profile?.displayName || freshMember.username || memberId} (@${freshMember.username || memberId})${accountKind === "keyholder" ? " · 持鑰者" : ""}`;
         updateProofReviewState();
@@ -578,9 +600,10 @@
         await runTransaction(db, async transaction => {
           const ref = doc(db, accountCollection(accountKind), memberId);
           const current = await transaction.get(ref), proof = await transaction.get(doc(db, "birthProofs", memberId));
+          const privateDoc = accountKind === "keyholder" ? null : await transaction.get(doc(db, "memberPrivate", memberId));
           if (!proofContextMatches(revision, memberId, adminUid)) throw new Error("verificationStale");
           if (!current.exists() || current.data().deleted === true) throw new Error("verificationUnavailable");
-          const data = accountRow(memberId, current.data(), accountKind);
+          const data = withPrivateBirthDate(accountRow(memberId, current.data(), accountKind), privateDoc?.exists() ? privateDoc.data().birthDate : "");
           if (verificationState(data) !== seenStatus || (data.verification?.submittedAt || "") !== submittedAt || (data.profile?.birthDate || "") !== birthDate || proofFingerprint(proof) !== seenProof) throw new Error("verificationStale");
           if (status === "approved" && (data.verification?.proofReady !== true || !proof.exists() || !usableProofImage(proof.data().dataUrl))) throw new Error("verificationStale");
           // Keep proofReady/submittedAt intact so a later member upload can reset to pending.

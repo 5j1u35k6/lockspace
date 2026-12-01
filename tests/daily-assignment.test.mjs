@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const source = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = (fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8') + fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8'));
 const generators = source.slice(source.indexOf('    const CODE_TASK ='), source.indexOf('    const bootPage'));
 const assignment = source.slice(source.indexOf('    async function createDailyTask'), source.indexOf('    function displayTaskType'));
 function setup(randomValues, existing = null) {

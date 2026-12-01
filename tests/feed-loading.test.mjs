@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const html=(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8') + fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8'));
 const fn=html.slice(html.indexOf('    async function loadSubmissions('),html.indexOf('    async function loadFeedbackNotifications'));
 function setup() {
   let resolveReviews, rejectReviews;

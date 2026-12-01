@@ -6,7 +6,6 @@ on:
       - 'tools/firebase-bundle/entry.js'
       - 'tools/firebase-bundle/admin-entry.js'
       - 'tools/firebase-bundle/package.json'
-      - 'tools/firebase-bundle/package-lock.json'
       - '.github/workflows/build-firebase-bundle.yml'
 permissions:
   contents: write
@@ -23,7 +22,7 @@ jobs:
           node-version: 22
       - name: Install
         working-directory: tools/firebase-bundle
-        # package.json pins exact versions; the committed lockfile is stale, so it is not used.
+        # package.json pins exact versions; there is no lockfile.
         run: npm install --no-audit --no-fund --no-package-lock
       - name: Build
         working-directory: tools/firebase-bundle

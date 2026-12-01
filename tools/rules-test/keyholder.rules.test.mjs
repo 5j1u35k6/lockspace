@@ -5,7 +5,7 @@ import { doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, collection, query,
 
 const env = await initializeTestEnvironment({ projectId: 'demo-lockspace', firestore: { rules: fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
 const db = uid => env.authenticatedContext(uid).firestore();
-const member = name => ({ username: name, profile: { displayName: name }, verification: { status: 'pending', proofReady: true }, updatedAt: 'x' });
+const member = name => ({ username: name, profile: { displayName: name }, verification: { status: 'approved', proofReady: true }, updatedAt: 'x' });
 const day = Date.now() + 86400000;
 const PROOF = { dataUrl: 'data:image/jpeg;base64,AA', updatedAt: 'x' };
 const khProfile = name => ({ username: name, displayName: 'N', adultConfirmed: true, birthDate: '1990-01-01', verification: { status: 'pending', proofReady: true, submittedAt: 'x' }, createdAt: 'x' });
@@ -169,6 +169,22 @@ test('existing rules unaffected: members still read feed', async () => {
   await seed();
   await assertSucceeds(getDocs(query(collection(db('other'), 'submissions'))));
   await assertFails(getDocs(query(collection(db('kh'), 'submissions'))));
+});
+
+test('members waiting for (or refused) age verification see no one else', async () => {
+  await seed();
+  await env.withSecurityRulesDisabled(async ctx => {
+    const d = ctx.firestore();
+    await setDoc(doc(d, 'members', 'pend'), { ...member('pend'), verification: { status: 'pending', proofReady: true } });
+    await setDoc(doc(d, 'members', 'nope'), { ...member('nope'), verification: { status: 'rejected', proofReady: true } });
+  });
+  for (const uid of ['pend', 'nope']) {
+    await assertFails(getDocs(query(collection(db(uid), 'submissions'))));
+    await assertFails(getDoc(doc(db(uid), 'members', 'other')));
+    await assertFails(getDocs(query(collection(db(uid), 'reviews'))));
+    await assertSucceeds(getDoc(doc(db(uid), 'members', uid)));
+  }
+  await assertSucceeds(getDoc(doc(db('other'), 'members', 'wearer')));
 });
 
 test.after(() => env.cleanup());

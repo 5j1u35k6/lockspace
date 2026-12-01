@@ -70,7 +70,7 @@ test('push copy stays discreet and localised', () => {
 });
 
 test('member page rolls over on Taipei time for task dates and ships streak copy in every language', () => {
-  const source = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const source = (fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8') + fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8'));
   assert.match(source, /function memberTimeZone\(\) \{\n      return DEFAULT_TIME_ZONE;/);
   const block = source.slice(source.indexOf('    const STREAK_TEXT'), source.indexOf('    function streakCopy'));
   const copy = new Function(`${block.replace('const STREAK_TEXT =', 'return')}`)();

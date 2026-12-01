@@ -17,8 +17,8 @@ const tomorrow3 = fmt(new Date(now.getTime() + 86400000 * 3));
 const day = s => Math.round(Date.parse(s + 'T00:00:00Z') / 86400000);
 await env.withSecurityRulesDisabled(async ctx => {
   const db = ctx.firestore();
-  await setDoc(doc(db, 'members/alice'), { username: 'alice' });
-  await setDoc(doc(db, 'members/bob'), { username: 'bob' });
+  await setDoc(doc(db, 'members/alice'), { username: 'alice', verification: { status: 'approved', proofReady: true } });
+  await setDoc(doc(db, 'members/bob'), { username: 'bob', verification: { status: 'approved', proofReady: true } });
   for (const d of [yesterday, twoAgo]) await setDoc(doc(db, `submissions/alice_${d}`), { ownerId: 'alice', submittedDate: d });
 });
 const alice = env.authenticatedContext('alice').firestore();

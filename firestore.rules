@@ -21,6 +21,18 @@ service cloud.firestore {
       return signedIn() && memberIsActive(request.auth.uid);
     }
 
+    // Passed the 18+ birth-proof review. Only approved members may see other
+    // members' photos and profiles, submit photos, vote or report.
+    function isApproved() {
+      return signedIn() && memberApproved(request.auth.uid);
+    }
+
+    // Birth dates live in memberPrivate, never in the profile other members read.
+    function profileHasNoBirthDate() {
+      return request.resource.data.profile is map
+        && !request.resource.data.profile.keys().hasAny(["birthDate"]);
+    }
+
     function memberApproved(memberId) {
       return memberIsActive(memberId)
         && get(/databases/$(database)/documents/members/$(memberId)).data
@@ -62,7 +74,7 @@ service cloud.firestore {
 
     // A keyholder is either a registered member or an approved keyholder-only account.
     function canHoldKeys() {
-      return isRegistered() || keyholderApproved();
+      return isApproved() || keyholderApproved();
     }
 
     // At least 18 on the given ISO birth date (UTC day boundary).
@@ -151,7 +163,7 @@ service cloud.firestore {
 
     match /members/{memberId} {
       allow read: if signedIn()
-        && (request.auth.uid == memberId || isRegistered() || isAdmin());
+        && (request.auth.uid == memberId || isApproved() || isAdmin());
 
       allow create: if signedIn()
         && request.auth.uid == memberId
@@ -163,6 +175,7 @@ service cloud.firestore {
         ])
         && request.resource.data.username is string
         && request.resource.data.profile is map
+        && profileHasNoBirthDate()
         && request.resource.data.verification is map
         && request.resource.data.verification.keys().hasAll([
           "status", "proofReady"
@@ -179,6 +192,7 @@ service cloud.firestore {
           && request.auth.uid == memberId
           && memberIsActive(memberId)
           && request.resource.data.username == resource.data.username
+          && profileHasNoBirthDate()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             "profile", "verification", "updatedAt"
           ])
@@ -225,7 +239,8 @@ service cloud.firestore {
     }
 
     match /submissions/{submissionId} {
-      allow read: if isRegistered() || isAdmin();
+      allow read: if isApproved() || isAdmin()
+        || (isRegistered() && resource.data.ownerId == request.auth.uid);
 
       // Keyholders read their wearer's history one day at a time by document
       // id (ownerId + "_" + date), so no index or resource read is needed and
@@ -235,7 +250,7 @@ service cloud.firestore {
       // Photos are stored as a small preview here (what lists load) plus the
       // full image in submissionPhotos, written in the same batch. The single
       // imageDataUrl shape is still accepted from clients that predate v0.32.0.
-      allow create: if isRegistered()
+      allow create: if isApproved()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.submittedDate is string
         && isTaipeiToday(request.resource.data.submittedDate)
@@ -293,12 +308,13 @@ service cloud.firestore {
     // Full-size verification photo, one per submission (same id). Read one at
     // a time when someone opens a photo; lists only load the preview.
     match /submissionPhotos/{submissionId} {
-      allow get: if isRegistered() || isAdmin()
-        || holdsKeyFor(submissionId.split("_")[0]);
+      allow get: if isApproved() || isAdmin()
+        || holdsKeyFor(submissionId.split("_")[0])
+        || (isRegistered() && resource.data.ownerId == request.auth.uid);
       allow list: if isAdmin()
         || (isRegistered() && resource.data.ownerId == request.auth.uid);
 
-      allow create: if isRegistered()
+      allow create: if isApproved()
         && request.resource.data.keys().hasAll(["ownerId", "dataUrl", "createdAt"])
         && request.resource.data.keys().hasOnly(["ownerId", "dataUrl", "createdAt"])
         && request.resource.data.ownerId == request.auth.uid
@@ -315,9 +331,9 @@ service cloud.firestore {
     }
 
     match /reviews/{reviewId} {
-      allow read: if isRegistered() || isAdmin();
+      allow read: if isApproved() || isAdmin();
 
-      allow create: if isRegistered()
+      allow create: if isApproved()
         && request.resource.data.keys().hasOnly([
           "submissionId", "reviewerId", "decision", "createdAt"
         ])
@@ -338,7 +354,7 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (isRegistered() && resource.data.reporterId == request.auth.uid);
 
-      allow create: if isRegistered()
+      allow create: if isApproved()
         && request.resource.data.keys().hasOnly([
           "submissionId", "reporterId", "createdAt", "status",
           "reason", "details"
@@ -622,12 +638,12 @@ service cloud.firestore {
       // so badges cannot be enumerated. Approved, active members only.
       // Registered members may also list badges, to show streaks on feed cards and profiles.
       allow get: if isAdmin()
-        || isRegistered()
+        || isApproved()
         || (signedIn() && resource.data.ownerId == request.auth.uid)
         || memberApproved(resource.data.ownerId);
 
       allow list: if isAdmin()
-        || isRegistered()
+        || isApproved()
         || (signedIn() && resource.data.ownerId == request.auth.uid);
 
       // The badge is a public mirror of memberStreaks/{ownerId}, the single
@@ -917,6 +933,61 @@ service cloud.firestore {
         || (signedIn()
           && (resource.data.wearerId == request.auth.uid
             || resource.data.keyholderId == request.auth.uid));
+    }
+
+    // Private member data (birth date), readable only by the member and admins.
+    match /memberPrivate/{memberId} {
+      allow read: if (signedIn() && request.auth.uid == memberId) || isAdmin();
+      allow create, update: if canWriteOwnProof(memberId)
+        && request.resource.data.keys().hasAll(["birthDate", "updatedAt"])
+        && request.resource.data.keys().hasOnly(["birthDate", "updatedAt"])
+        && isAdultBirthDate(request.resource.data.birthDate);
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["birthDate", "updatedAt"])
+        && isIsoDate(request.resource.data.birthDate);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["birthDate", "updatedAt"])
+        && isIsoDate(request.resource.data.birthDate);
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == memberId);
+    }
+
+    // Password recovery. The member keeps a random recovery code; only its
+    // SHA-256 hash is stored here, and nobody can read it back. A reset request
+    // is write-only for everyone (the GitHub Actions job reads it with a
+    // service account), and its outcome is published under a random status id
+    // that only the requester knows.
+    match /recoveryKeys/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(["hash", "updatedAt"])
+        && request.resource.data.keys().hasOnly(["hash", "updatedAt"])
+        && request.resource.data.hash is string
+        && request.resource.data.hash.matches("^[0-9a-f]{64}$")
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    match /passwordResets/{username} {
+      allow read, update, delete: if false;
+      allow create: if username.matches("^[a-z0-9._-]{3,24}$")
+        && request.resource.data.keys().hasAll(["username", "code", "newPassword", "statusId", "createdAt"])
+        && request.resource.data.keys().hasOnly(["username", "code", "newPassword", "statusId", "createdAt"])
+        && request.resource.data.username == username
+        && request.resource.data.code is string
+        && request.resource.data.code.matches("^[A-Z2-7]{24}$")
+        && request.resource.data.newPassword is string
+        && request.resource.data.newPassword.size() >= 8
+        && request.resource.data.newPassword.size() <= 128
+        && request.resource.data.statusId is string
+        && request.resource.data.statusId.matches("^[A-Za-z0-9]{32}$")
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /passwordResetStatus/{statusId} {
+      allow get: if statusId.matches("^[A-Za-z0-9]{32}$");
+      allow list, write: if false;
     }
 
     match /{document=**} {
