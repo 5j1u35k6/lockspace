@@ -32,6 +32,14 @@ test('member deletion signals pending immediately, deduplicates clicks, and quer
   await removal;
   assert.equal(writes,1);
   assert.equal(deleted,8); // birth proof, private birth date, recovery key, preferences, streak, push subscription, invite link pointer, referral record
-  assert.equal(context.allMembers.length,0);
+  assert.equal(context.allMembers.length,1); // stays listed under 已停用
+  assert.equal(context.allMembers[0].deleted,true);
   assert.equal(context.operationLocks.size,0);
+});
+
+test('admin member list shows deactivated accounts under their own filter', () => {
+  assert.match(html, /<option value="deleted">已停用<\/option>/);
+  assert.match(html, /id="deactivated"/);
+  assert.match(html, /if \(member\.deleted === true\) return "deleted";/);
+  assert.match(html, /status === "all" \? member\.deleted !== true/);
 });

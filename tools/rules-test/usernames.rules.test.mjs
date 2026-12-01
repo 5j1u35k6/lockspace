@@ -33,4 +33,12 @@ test('owner frees the name; others cannot', async () => {
   await assertSucceeds(deleteDoc(doc(as('u1', 'alice'), 'usernames', 'alice')));
 });
 
+test('admins can list admins; members cannot', async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'admins', 'boss'), { at: 1 }); await setDoc(doc(ctx.firestore(), 'admins', 'boss2'), { at: 1 }); });
+  await assertSucceeds(getDocs(collection(env.authenticatedContext('boss').firestore(), 'admins')));
+  await assertFails(getDocs(collection(env.authenticatedContext('member').firestore(), 'admins')));
+  await assertSucceeds(getDoc(doc(env.authenticatedContext('member').firestore(), 'admins', 'member')));
+});
+
 test.after(() => env.cleanup());
