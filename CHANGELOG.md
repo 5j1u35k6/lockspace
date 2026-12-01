@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.0.2 — 2026-12-01
+
+- Fix: hovering the 抽選今日驗證 tile on desktop turned its lime background nearly black (an older `.member-action:hover` rule won), hiding the text and day ring. The lime tile now stays lime and brightens slightly with a small lift; the 提出任務點子 tile keeps its dark background and gets a brighter lime border. Lift is skipped under `prefers-reduced-motion`.
+
 ## 4.0.1 — 2026-12-01
 
 - Version numbers now follow Major.Minor.Patch on purpose (rules in README → Versioning, also in CLAUDE.md/AGENTS.md): a big redesign or incompatible change bumps Major, a new feature bumps Minor, a bug fix or small tweak bumps Patch.

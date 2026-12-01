@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=4.0.1";
+    import { createOnboarding } from "./onboarding.js?v=4.0.2";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.0.1";
+    const APP_VERSION = "4.0.2";
     const RELEASE_NOTES = [
+      { version:"4.0.2", date:"2026-12-01", changes:["修正電腦上滑鼠移到「抽選今日驗證」方塊時背景變黑、字看不清楚的問題。"] },
       { version:"4.0.1", date:"2026-12-01", changes:["版本號依新規則重新編排：第一次發布是 v1.0.0，重大改版加主版本號，新功能加次版本號，修正與微調加修訂號。原本的 v0.40.0 現在是 v4.0.0，之前每一版的新號碼都列在下方。"] },
       { version:"4.0.0", date:"2026-12-01", changes:["登入後的首頁改成一個手機畫面就看完：最上方是最需要處理的提醒（例如設定救援碼、開啟推播），接著是連續紀錄，下方兩個大方塊直接抽選任務或提出任務；任務方塊會顯示今天剩下的時間與完成狀態，背景加上淡淡的流動光暈。"] },
       { version:"3.1.0", date:"2026-12-01", changes:["新手引導改成直接在畫面上帶你操作：畫面變暗、真正的按鈕會亮起來並附上簡短說明，點亮起的按鈕或「下一步」就能繼續。可隨時從「我的帳號」→「新手引導」重看。"] },
