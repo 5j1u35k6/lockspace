@@ -1,3 +1,8 @@
+## 0.40.1 — 2026-12-01
+
+- Version numbers now follow Major.Minor.Patch on purpose (rules in README → Versioning, also in CLAUDE.md/AGENTS.md): new features bump Minor, bug fixes and small tweaks bump Patch, Major stays 0 until the formal launch. `node scripts/bump-version.mjs patch|minor|major` updates package.json, `APP_VERSION`, `index.html` and adds the CHANGELOG/release-note stubs; `tests/version.test.mjs` fails if any of them disagree, a stub is left as TODO, or versions go backwards.
+- Fix: the in-app release notes listed 邀請好友 under v0.36.1; it shipped in v0.36.0.
+
 ## 0.40.0 — 2026-12-01
 
 - Member home is one phone screen: the single most relevant reminder on top (18+ review status, then 設定救援碼, then turning on push reminders, or the iPhone 加入主畫面 hint), the 連續紀錄 card as one compact row (count, today's message, best and badge), and two large side-by-side tiles for 抽選今日驗證 and 提出任務點子 that fill the remaining height (`100dvh`). The task tile's middle shows a ring of today's time left before the Taipei midnight rollover with 還沒提交 / 今天完成了 (✓); the idea tile shows sample idea kinds (拍攝地點, 任務碼, 驗證方式) and that accepted ideas join the daily pool (7 languages). The feed follows below. The push nudge can be dismissed for a week (`lockspace-push-nudge-{uid}`); turning reminders off stays in the streak card.

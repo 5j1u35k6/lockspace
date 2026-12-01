@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=0.40.0";
+    import { createOnboarding } from "./onboarding.js?v=0.40.1";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,13 +158,14 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "0.40.0";
+    const APP_VERSION = "0.40.1";
     const RELEASE_NOTES = [
+      { version:"0.40.1", date:"2026-12-01", changes:["更新紀錄修正：「邀請好友」正確標示為 v0.36.0 推出。之後的版本號一律照「主版本.次版本.修訂」規則：新功能加次版本，修正與微調加修訂號。"] },
       { version:"0.40.0", date:"2026-12-01", changes:["登入後的首頁改成一個手機畫面就看完：最上方是最需要處理的提醒（例如設定救援碼、開啟推播），接著是連續紀錄，下方兩個大方塊直接抽選任務或提出任務；任務方塊會顯示今天剩下的時間與完成狀態，背景加上淡淡的流動光暈。"] },
       { version:"0.39.0", date:"2026-12-01", changes:["新手引導改成直接在畫面上帶你操作：畫面變暗、真正的按鈕會亮起來並附上簡短說明，點亮起的按鈕或「下一步」就能繼續。可隨時從「我的帳號」→「新手引導」重看。"] },
       { version:"0.38.1", date:"2026-12-01", changes:["「我的帳號」選單改成一排兩個的圖示按鈕，更好找也更好點。"] },
       { version:"0.38.0", date:"2026-12-01", changes:["年齡驗證通過後才能查看與上傳驗證照片、查看會員資料和投票；審核中會顯示目前狀態。","出生日期改為只有你本人和管理員看得到。","新增「救援碼」：在「我的帳號」設定後，忘記密碼可以在登入頁自己重設。","加到主畫面時會顯示清楚的 Lockspace 圖示，頁面載入也更快。"] },
-      { version:"0.36.1", date:"2026-11-30", changes:["新增「邀請好友」：在「我的帳號」取得專屬邀請連結，朋友透過連結註冊並通過查驗後會計入你的邀請紀錄。"] },
+      { version:"0.36.0", date:"2026-11-30", changes:["新增「邀請好友」：在「我的帳號」取得專屬邀請連結，朋友透過連結註冊並通過查驗後會計入你的邀請紀錄。"] },
       { version:"0.35.0", date:"2026-11-30", changes:["持鑰者頁與驗證徽章頁補齊 7 種語言（日、韓、越、馬來、菲律賓文）。"] },
       { version:"0.34.0", date:"2026-11-30", changes:["整理程式碼：移除沒有在使用的舊版程式（不影響任何功能）。"] },
       { version:"0.33.0", date:"2026-11-30", changes:["連續天數統一：公開徽章直接顯示首頁的連續紀錄，兩邊不會再出現不同的數字。"] },
