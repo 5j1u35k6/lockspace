@@ -1,3 +1,7 @@
+## 0.38.1 — 2026-12-01
+
+- Account menu (我的帳號) is now a two-column grid of icon tiles (icon on top, short label below) instead of a list of full-width buttons; sign-out is a separate full-width row at the bottom. Icons are CSS masks, so the translated labels that scripts set keep working in all seven languages. Link tiles (持鑰者, 問題回饋) no longer show browser link colours.
+
 ## 0.38.0 — 2026-12-01
 
 - Age gate enforced: members whose 18+ birth proof is pending or rejected can no longer read other members' profiles, the photo feed, full photos or votes, and cannot submit photos, vote, report or hold a keyholder link. The dashboard shows a "review in progress" / "not approved" panel with a re-check button (or a re-upload button) instead of the feed and the daily task. Firestore rules: new `isApproved()`.
