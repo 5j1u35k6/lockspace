@@ -1,5 +1,9 @@
 # Daily X post
 
+Currently posts go out through Claude's browser on the owner's computer (no API cost): each post is the text from `posts.json` plus `https://lockspace-app.github.io/s/NN.html` (NN = post number, 01–30). Those share pages carry `og:image`/`twitter:card` tags, so X shows the matching card image from `s/img/NN.jpg` (headlines in `cards.json`) as a large preview, then redirect to the site. The API workflow below is kept as an off-by-default fallback.
+
+## API workflow (fallback)
+
 `.github/workflows/x-daily-post.yml` posts one promo from `posts.json` to X every day from 19:00 Taipei time (once per day, even if a scheduled run is late). Posts rotate by date; edit `posts.json` to change them (each must fit 280 weighted characters; `npm test` checks this).
 
 X has no free posting API: posting is pay-per-use (about US$0.015 per text post, about US$0.20 per post that contains a URL, as of Nov 2026). When credits run out X answers 402 and the run fails.

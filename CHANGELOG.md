@@ -1,6 +1,7 @@
 ## 0.37.0 — 2026-12-01
 
 - Daily X post: a GitHub Actions job posts one of 30 rotating Traditional Chinese promos to X every day from 19:00 Taipei time (once per day, even if a scheduled run is late). Off until X API keys and `X_POSTING_ENABLED=true` are added; setup in `tools/x-poster/README.md`.
+- Share previews: the home page now has Open Graph / X card tags, and 30 share pages `s/01.html`–`s/30.html` each show their own 1200×675 promo card (`s/img/`) when linked on X, then redirect to the site.
 
 ## 0.36.1 — 2026-11-30
 
