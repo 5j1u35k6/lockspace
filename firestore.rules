@@ -984,6 +984,27 @@ service cloud.firestore {
         || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
+    // Admin asks to remove a deactivated member for good (login, name, leftover records).
+    // The service-account job in password-resets.yml carries it out; admins are never removed here.
+    match /accountDeletions/{uid} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && uid != request.auth.uid
+        && !exists(/databases/$(database)/documents/admins/$(uid))
+        && get(/databases/$(database)/documents/members/$(uid)).data.get("deleted", false) == true
+        && request.resource.data.keys().hasOnly(["username", "requestedBy", "createdAt"])
+        && request.resource.data.username is string
+        && request.resource.data.requestedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // History of accounts removed for good (written by the service-account job).
+    match /deletedAccounts/{uid} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     match /passwordResets/{username} {
       allow read, update, delete: if false;
       allow create: if username.matches("^[a-z0-9._-]{3,24}$")

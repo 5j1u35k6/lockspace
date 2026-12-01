@@ -11,13 +11,13 @@ test('member deletion signals pending immediately, deduplicates clicks, and quer
   let reads = 0, deleted = 0, writes = 0;
   const queries = [];
   const context = vm.createContext({
-    operationLocks:new Set(), confirm:()=>true, db:{}, allMembers:[{id:'member'}],
+    operationLocks:new Set(), confirm:()=>true, prompt:()=>' spam account ', auth:{currentUser:{uid:'boss',email:'boss@members.lockspace.app'}}, writesSeen:[], db:{}, allMembers:[{id:'member'}],
     setTimeout, clearTimeout, Promise, Map, Set, adminMessage(){}, updateOperationButtons(){},
     updateMemberSummary(){}, renderMembers(){}, loadSection:async()=>true,
     collection:(_,name)=>({name}), where:(field,op,value)=>({field,op,value}),
     query:(ref,filter)=>{ queries.push({name:ref.name,...filter}); return ref; },
     doc:(_,name,id)=>({path:name+'/'+id}), getDoc:()=>{reads++;return pending;},
-    getDocs:async()=>({docs:[]}), setDoc:async()=>{writes++;}, deleteDoc:async()=>{deleted++;},
+    getDocs:async()=>({docs:[]}), setDoc:async(ref,data)=>{writes++;context.writesSeen.push(data);}, deleteDoc:async()=>{deleted++;},
   });
   vm.runInContext(source+'\nthis.remove = deleteMember;', context);
   const button = {disabled:false, textContent:'刪除',setAttribute(){},removeAttribute(){}};
@@ -34,6 +34,8 @@ test('member deletion signals pending immediately, deduplicates clicks, and quer
   assert.equal(deleted,8); // birth proof, private birth date, recovery key, preferences, streak, push subscription, invite link pointer, referral record
   assert.equal(context.allMembers.length,1); // stays listed under 已停用
   assert.equal(context.allMembers[0].deleted,true);
+  const record = context.writesSeen[0].deactivation;
+  assert.equal(record.method,'admin-delete'); assert.equal(record.byUid,'boss'); assert.equal(record.byName,'boss'); assert.equal(record.reason,'spam account');
   assert.equal(context.operationLocks.size,0);
 });
 
@@ -42,4 +44,12 @@ test('admin member list shows deactivated accounts under their own filter', () =
   assert.match(html, /id="deactivated"/);
   assert.match(html, /if \(member\.deleted === true\) return "deleted";/);
   assert.match(html, /status === "all" \? member\.deleted !== true/);
+});
+
+test('deactivated rows explain how and why, and offer a typed-name permanent delete', () => {
+  assert.match(html, /function deactivatedRow\(/);
+  assert.match(html, /當時未記錄操作者/);
+  assert.match(html, /data-remove-account=/);
+  assert.match(html, /setDoc\(doc\(db, "accountDeletions", id\), request\)/);
+  assert.match(html, /typed\.trim\(\)\.toLowerCase\(\) !== String\(member\.username/);
 });

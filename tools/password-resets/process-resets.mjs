@@ -5,6 +5,7 @@ import { initializeApp, cert } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { decideReset } from "./reset-core.mjs";
+import { processAccountDeletions } from "./account-deletions.mjs";
 
 if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
   console.log("FIREBASE_SERVICE_ACCOUNT is not set; nothing to do.");
@@ -36,3 +37,5 @@ for (const item of requests.docs) {
   await batch.commit();
 }
 console.log(`Password resets: ${done} done, ${invalid} refused.`);
+
+await processAccountDeletions();

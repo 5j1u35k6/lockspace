@@ -380,13 +380,18 @@
       }
     }
     async function loadMembers() {
-      const [snapshot, keyholders, privateSnapshot, admins] = await Promise.all([getDocs(collection(db, "members")), getDocs(collection(db, "keyholders")), getDocs(collection(db, "memberPrivate")).catch(() => ({ docs:[] })), getDocs(collection(db, "admins")).catch(() => ({ docs:[] }))]);
+      const [snapshot, keyholders, privateSnapshot, admins, deletionRequests, removed] = await Promise.all([getDocs(collection(db, "members")), getDocs(collection(db, "keyholders")), getDocs(collection(db, "memberPrivate")).catch(() => ({ docs:[] })), getDocs(collection(db, "admins")).catch(() => ({ docs:[] })), getDocs(collection(db, "accountDeletions")).catch(() => ({ docs:[] })), getDocs(collection(db, "deletedAccounts")).catch(() => ({ docs:[] }))]);
       const adminIds = new Set(admins.docs.map(item => item.id));
+      const deletionIds = new Map(deletionRequests.docs.map(item => [item.id, item.data()]));
       const privateDates = new Map(privateSnapshot.docs.map(item => [item.id, item.data().birthDate || ""]));
       // Deactivated members stay listed under the 已停用 filter; their account name is still taken.
       allMembers = snapshot.docs.map(item => withPrivateBirthDate({ id:item.id, ...item.data() }, privateDates.get(item.id)))
         .concat(keyholders.docs.map(item => keyholderRow(item.id, item.data())))
-        .map(member => adminIds.has(member.id) ? { ...member, admin:true } : member);
+        .map(member => adminIds.has(member.id) ? { ...member, admin:true } : member)
+        .map(member => deletionIds.has(member.id) && member.deleted === true ? { ...member, deletionRequested:deletionIds.get(member.id) } : member)
+        // Accounts removed for good stay listed (read-only) so the history is not lost.
+        .concat(removed.docs.filter(item => !snapshot.docs.some(member => member.id === item.id))
+          .map(item => ({ id:item.id, ...item.data(), deleted:true, removed:true })));
       void migrateLegacyBirthDates(snapshot.docs.filter(item => item.data().deleted !== true), new Set(privateDates.keys()));
       membersLoaded = true;
       updateMemberSummary();
@@ -395,9 +400,51 @@
     function updateMemberSummary() {
       const active = allMembers.filter(member => member.deleted !== true);
       document.getElementById("total").textContent = active.length;
-      document.getElementById("deactivated").textContent = allMembers.length - active.length;
+      document.getElementById("deactivated").textContent = allMembers.filter(member => member.deleted === true && !member.removed).length;
       document.getElementById("pending").textContent = allMembers.filter(member => verificationState(member) === "pending").length;
       document.getElementById("approved").textContent = allMembers.filter(member => verificationState(member) === "approved").length;
+    }
+    function deactivationText(member) {
+      const info = member.deactivation || {};
+      const when = member.deletedAt ? new Date(member.deletedAt).toLocaleString("zh-TW", { timeZone:"Asia/Taipei", hour12:false }) : "時間未記錄";
+      const how = info.method === "admin-delete"
+        ? `管理員 ${info.byName || "（未記錄）"} 從後台按「刪除」停用`
+        : "管理員從後台按「刪除」停用（舊紀錄，當時未記錄操作者）";
+      return { when, how, reason:info.reason || "" };
+    }
+    function deactivatedRow(member, badges) {
+      const { when, how, reason } = deactivationText(member);
+      const removedNote = member.removed ? `<br><strong>已永久刪除</strong>：${esc(new Date(member.removedAt || Date.now()).toLocaleString("zh-TW", { timeZone:"Asia/Taipei", hour12:false }))}，帳號名稱已釋出` : "";
+      const pending = member.deletionRequested ? `<br><span class="status pending">永久刪除排程中</span> 約 15 分鐘內完成` : "";
+      const actions = member.removed ? "" : `<div class="row-actions"><button class="button" type="button" data-deactivation-note="${esc(member.id)}">編輯原因</button>${member.admin || member.deletionRequested ? "" : `<button class="button danger" type="button" data-remove-account="${esc(member.id)}">永久刪除</button>`}</div>${member.admin ? '<small class="muted">管理員帳號不能從這裡永久刪除</small>' : ""}`;
+      return `<tr><td data-no-translate>${esc(member.username || "—")}${badges}</td><td data-no-translate>${esc(member.profile?.displayName || "—")}</td><td><span class="status rejected" data-no-translate>${member.removed ? "已永久刪除" : "已停用"}</span></td><td colspan="3" class="muted" data-no-translate>停用於 ${esc(when)}<br>方式：${esc(how)}<br>原因：${esc(reason || "未填寫")}${pending}${removedNote}</td><td>${actions}</td></tr>`;
+    }
+    async function editDeactivationReason(id) {
+      const member = allMembers.find(item => item.id === id && item.deleted === true && !item.removed);
+      if (!member) return;
+      const reason = prompt(`${member.username || "這個帳號"} 的停用原因：`, member.deactivation?.reason || "");
+      if (reason === null) return;
+      const deactivation = { ...(member.deactivation || { method:"admin-delete-legacy" }), reason:String(reason).trim().slice(0, 300) };
+      try {
+        await updateDoc(doc(db, "members", id), { deactivation });
+        allMembers = allMembers.map(item => item === member ? { ...item, deactivation } : item);
+        renderMembers();
+      } catch { alert("原因沒有存成功，請檢查連線後再試。"); }
+    }
+    // Firebase Auth accounts can only be removed with the service account, so the admin
+    // files a request and the 15-minute GitHub job (password-resets.yml) finishes it.
+    async function requestAccountRemoval(id) {
+      const member = allMembers.find(item => item.id === id && item.deleted === true && !item.removed);
+      if (!member || member.admin || member.id === auth.currentUser?.uid) return;
+      const typed = prompt(`永久刪除會把「${member.username}」的登入帳號和剩下的紀錄全部刪掉，帳號名稱會釋出給別人註冊，無法復原。\n\n確定的話，請輸入帳號名稱：`, "");
+      if (typed === null) return;
+      if (typed.trim().toLowerCase() !== String(member.username || "").trim().toLowerCase()) { alert("帳號名稱不一致，沒有刪除。"); return; }
+      const request = { username:String(member.username), requestedBy:auth.currentUser.uid, createdAt:serverTimestamp() };
+      try {
+        await setDoc(doc(db, "accountDeletions", id), request);
+        allMembers = allMembers.map(item => item === member ? { ...item, deletionRequested:request } : item);
+        renderMembers();
+      } catch { alert("沒有送出成功，請檢查連線後再試。"); }
     }
     function renderMembers() {
       if (!membersLoaded) return;
@@ -412,18 +459,24 @@
       rows.innerHTML = members.map(member => {
         const profile = member.profile || {}, state = verificationState(member);
         const badges = `${member.kind === "keyholder" ? ' <span class="status">持鑰者</span>' : ""}${member.admin ? ' <span class="status pending">管理員</span>' : ""}`;
-        if (state === "deleted") return `<tr><td data-no-translate>${esc(member.username || "—")}${badges}</td><td data-no-translate>${esc(profile.displayName || "—")}</td><td><span class="status rejected" data-no-translate>已停用</span></td><td colspan="3" class="muted" data-no-translate>${esc(member.deletedAt ? `停用於 ${new Date(member.deletedAt).toLocaleString("zh-TW", { timeZone:"Asia/Taipei", hour12:false })}` : "停用時間未記錄")}</td><td></td></tr>`;
+        if (state === "deleted") return deactivatedRow(member, badges);
         return `<tr><td data-no-translate>${esc(member.username || "—")}${badges}</td><td data-no-translate>${esc(profile.displayName || "—")}</td><td><span class="status ${state}" data-admin-copy="${state}" data-no-translate>${esc(adminCopy(state))}</span></td><td data-no-translate>${esc(profile.birthDate || "—")}</td><td>${esc(profile.skinTone || "—")}</td><td>${esc(profile.bodyType || "—")}</td><td><div class="row-actions"><button class="button" type="button" data-view="${esc(member.id)}" data-kind="${member.kind === "keyholder" ? "keyholder" : "member"}" data-operation-key="proof:${esc(member.id)}" data-admin-copy="verificationView" data-no-translate>${esc(adminCopy("verificationView"))}</button>${member.kind === "keyholder" ? `<button class="button danger" type="button" data-delete-keyholder="${esc(member.id)}">刪除</button>` : `<button class="button danger" type="button" data-delete-member="${esc(member.id)}">刪除</button>`}</div></td></tr>`;
       }).join("");
       rows.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => viewProof(allMembers.find(member => member.id === button.dataset.view && (member.kind || "member") === button.dataset.kind))));
       rows.querySelectorAll("[data-delete-keyholder]").forEach(button => button.addEventListener("click", () => deleteKeyholder(button.dataset.deleteKeyholder, button)));
       rows.querySelectorAll("[data-delete-member]").forEach(button => button.addEventListener("click", () => deleteMember(button.dataset.deleteMember, button)));
+      rows.querySelectorAll("[data-deactivation-note]").forEach(button => button.addEventListener("click", () => void editDeactivationReason(button.dataset.deactivationNote)));
+      rows.querySelectorAll("[data-remove-account]").forEach(button => button.addEventListener("click", () => void requestAccountRemoval(button.dataset.removeAccount)));
       enhanceTable(rows);
       updateOperationButtons();
     }
     async function deleteMember(id, button) {
       const key = `delete-member:${id}`;
       if (operationLocks.has(key) || !confirm("確定刪除這位會員的個人資料與相關內容，並停用其會員資格？此操作無法復原。")) return;
+      // Kept with the deactivated account so admins remember why it was stopped.
+      const reason = prompt("停用原因（會記在「已停用」清單，方便日後查看；可留白）：", "");
+      if (reason === null) return;
+      const admin = auth.currentUser;
       operationLocks.add(key);
       button.disabled = true;
       button.textContent = "刪除中…";
@@ -450,7 +503,8 @@
           .flatMap(snapshot => snapshot.docs).map(item => [item.ref.path, item.ref]));
         await setDoc(doc(db, "members", id), {
           username:member.exists() ? member.data().username || "已刪除會員" : "已刪除會員",
-          deleted:true, deletedAt:new Date().toISOString()
+          deleted:true, deletedAt:new Date().toISOString(),
+          deactivation:{ method:"admin-delete", byUid:admin?.uid || "", byName:String(admin?.email || "").split("@")[0], reason:String(reason).trim().slice(0, 300), at:new Date().toISOString() }
         });
         button.textContent = "正在清理資料…";
         const refs = [doc(db, "birthProofs", id), doc(db, "memberPrivate", id), doc(db, "recoveryKeys", id), doc(db, "memberPreferences", id), doc(db, "memberStreaks", id), doc(db, "pushSubscriptions", id), doc(db, "memberReferrals", id), doc(db, "referrals", id), ...documents.values()];
@@ -458,7 +512,8 @@
         if (results.some(result => result.status === "rejected")) {
           throw new Error("cleanup-incomplete");
         }
-        allMembers = allMembers.map(member => member.id === id && member.kind !== "keyholder" ? { ...member, deleted:true, deletedAt:new Date().toISOString() } : member);
+        allMembers = allMembers.map(member => member.id === id && member.kind !== "keyholder" ? { ...member, deleted:true, deletedAt:new Date().toISOString(),
+          deactivation:{ method:"admin-delete", byName:String(admin?.email || "").split("@")[0], reason:String(reason).trim().slice(0, 300) } } : member);
         updateMemberSummary();
         renderMembers();
         adminMessage("actionStatus", "operationDone");

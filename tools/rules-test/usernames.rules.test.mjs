@@ -2,7 +2,7 @@
 import test from 'node:test';
 import fs from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, setDoc, deleteDoc, collection } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, serverTimestamp } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({ projectId: 'demo-lockspace-usernames', firestore: { rules: fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
 const as = (uid, name) => env.authenticatedContext(uid, { email: `${name}@members.lockspace.app` }).firestore();
@@ -39,6 +39,28 @@ test('admins can list admins; members cannot', async () => {
   await assertSucceeds(getDocs(collection(env.authenticatedContext('boss').firestore(), 'admins')));
   await assertFails(getDocs(collection(env.authenticatedContext('member').firestore(), 'admins')));
   await assertSucceeds(getDoc(doc(env.authenticatedContext('member').firestore(), 'admins', 'member')));
+});
+
+test('admins request permanent removal only for deactivated non-admin members', async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx => {
+    const d = ctx.firestore();
+    await setDoc(doc(d, 'admins', 'boss'), { at: 1 });
+    await setDoc(doc(d, 'admins', 'oldadmin'), { at: 1 });
+    await setDoc(doc(d, 'members', 'gone'), { username: 'gone', deleted: true });
+    await setDoc(doc(d, 'members', 'oldadmin'), { username: 'oldadmin', deleted: true });
+    await setDoc(doc(d, 'members', 'active'), { username: 'active', profile: {} });
+  });
+  const req = by => ({ username: 'x', requestedBy: by, createdAt: serverTimestamp() });
+  const boss = env.authenticatedContext('boss').firestore();
+  await assertSucceeds(setDoc(doc(boss, 'accountDeletions', 'gone'), req('boss')));
+  await assertFails(setDoc(doc(boss, 'accountDeletions', 'active'), req('boss')));
+  await assertFails(setDoc(doc(boss, 'accountDeletions', 'oldadmin'), req('boss')));
+  await assertFails(setDoc(doc(env.authenticatedContext('gone').firestore(), 'accountDeletions', 'gone'), req('gone')));
+  await assertSucceeds(getDocs(collection(boss, 'accountDeletions')));
+  await assertSucceeds(getDocs(collection(boss, 'deletedAccounts')));
+  await assertFails(getDocs(collection(env.authenticatedContext('active').firestore(), 'deletedAccounts')));
+  await assertFails(setDoc(doc(boss, 'deletedAccounts', 'gone'), { username: 'gone' }));
 });
 
 test.after(() => env.cleanup());
