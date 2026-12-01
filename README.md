@@ -16,15 +16,16 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
 
 | Part | 中文 | Bump when | Example |
 | --- | --- | --- | --- |
-| **Major** | 主版本號 | 重大改版、架構調整或不相容的變更 (big redesign, architecture change, anything incompatible: old data, links or app versions stop working). Stays `0` until the formal launch; the launch itself is `1.0.0`. | `0.40.1 → 1.0.0` |
-| **Minor** | 次版本號 | 新增功能但維持向下相容 (a new feature or a new visible capability; existing data and links keep working). Resets Patch to 0. | `0.40.1 → 0.41.0` |
-| **Patch** | 修訂版本號 (Hotfix) | 僅修復錯誤或微調，不影響相容性與新功能 (bug fix, copy/translation fix, styling tweak, performance or cleanup with no new feature). | `0.40.1 → 0.40.2` |
+| **Major** | 主版本號 | 重大改版、架構調整或不相容的變更 (big redesign, architecture change, anything incompatible: old data, links or app versions stop working). Stays `0` until the formal launch; the launch itself is `1.0.0`. | `0.24.1 → 1.0.0` |
+| **Minor** | 次版本號 | 新增功能但維持向下相容 (a new feature or a new visible capability; existing data and links keep working). Resets Patch to 0. | `0.24.1 → 0.25.0` |
+| **Patch** | 修訂版本號 (Hotfix) | 僅修復錯誤或微調，不影響相容性與新功能 (bug fix, copy/translation fix, styling tweak, performance or cleanup with no new feature). | `0.24.1 → 0.24.2` |
 
-- One merged PR that changes the live site = one version. If it contains both a feature and fixes, it is a Minor bump. Redesigning an existing screen without new capability is a Patch; only a change big enough to break compatibility is Major.
+- One merged PR that changes the live site = one version. If it contains both a feature and fixes, it is a Minor bump. Layout, copy, translation and speed tweaks are Patch; a complete redesign of a main screen (重大改版) counts as Minor while Major is still 0.
 - PRs that change nothing members see or use (README, tests, CI, scripts) keep the current version.
-- While Major is `0`, a change that would otherwise be Major may be released as Minor; call it out in the CHANGELOG.
-- Bump with `node scripts/bump-version.mjs patch|minor|major`. It updates `package.json`, `APP_VERSION` and the `?v=` stamps in `app.js`, every version in `index.html`, and adds a dated TODO entry (Taipei date) to `CHANGELOG.md` (details for maintainers) and `RELEASE_NOTES` in `app.js` (short Traditional Chinese note shown to members). Replace both TODOs. `npm test` (`tests/version.test.mjs`) fails if the numbers disagree, a TODO is left, or versions go backwards.
-- Put the version in the PR title, e.g. `Fix the streak reminder time (v0.40.2)`.
+- While Major is `0`, a change that would otherwise be Major is released as Minor; call it out in the CHANGELOG.
+- History was renumbered under these rules on 2026-12-01 (old 0.40.0 = 0.24.0); CHANGELOG headings keep the original number as "(was x.y.z)".
+- Bump with `node scripts/bump-version.mjs patch|minor|major`. It updates `package.json`, `APP_VERSION` and the `?v=` stamps in `app.js`, and the version in `index.html`, `admin.html` and `feedback.html`, and adds a dated TODO entry (Taipei date) to `CHANGELOG.md` (details for maintainers) and `RELEASE_NOTES` in `app.js` (short Traditional Chinese note shown to members). Replace both TODOs. `npm test` (`tests/version.test.mjs`) fails if the numbers disagree, a TODO is left, or versions go backwards.
+- Put the version in the PR title, e.g. `Fix the streak reminder time (v0.24.2)`.
 
 ### 連續紀錄提醒 (streaks, time zones and push reminders)
 

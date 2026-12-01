@@ -17,7 +17,8 @@ test('app.js, index.html and CHANGELOG.md show the package.json version (use scr
   const html = read('index.html');
   assert.match(html, new RegExp(`<meta name="application-version" content="${version}">`));
   for (const [, shown] of html.matchAll(/Lockspace v(\d+\.\d+\.\d+)/g)) assert.equal(shown, version);
-  assert.equal(/^## (\S+) — \d{4}-\d{2}-\d{2}$/m.exec(read('CHANGELOG.md'))[1], version);
+  assert.equal(/^## (\S+) — \d{4}-\d{2}-\d{2}/m.exec(read('CHANGELOG.md'))[1], version);
+  for (const page of ['admin.html', 'feedback.html']) assert.match(read(page), new RegExp(`<meta name="application-version" content="${version}">`), page);
 });
 
 test('newest CHANGELOG and release-note entries are filled in', () => {
@@ -27,9 +28,11 @@ test('newest CHANGELOG and release-note entries are filled in', () => {
   assert.doesNotMatch(notes, /\["TODO"\]/);
 });
 
-test('CHANGELOG versions only go up', () => {
+test('CHANGELOG and in-app release-note versions only go up', () => {
   const versions = [...read('CHANGELOG.md').matchAll(/^## (\d+\.\d+\.\d+) — /gm)].map(m => m[1]);
-  for (let i = 1; i < versions.length; i++) assert.ok(compare(versions[i - 1], versions[i]) > 0, `${versions[i - 1]} after ${versions[i]}`);
+  const notes = [...read('app.js').matchAll(/\{ version: ?"(\d+\.\d+\.\d+)"/g)].map(m => m[1]);
+  for (const list of [versions, notes])
+    for (let i = 1; i < list.length; i++) assert.ok(compare(list[i - 1], list[i]) > 0, `${list[i - 1]} after ${list[i]}`);
 });
 
 test('bump rules: patch, minor and major reset the lower numbers', () => {
