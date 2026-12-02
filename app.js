@@ -1,16 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.9.0";
-    import { createOnboarding } from "./onboarding.js?v=4.9.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.9.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.9.1";
+    import { createOnboarding } from "./onboarding.js?v=4.9.1";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.9.1";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.9.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.9.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.9.1";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.9.1";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.9.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.9.1";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.9.0";
-    import { pushSettingsText } from "./push-events.js?v=4.9.0";
-    import { lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.9.0";
+    import { createPushSettings } from "./push-settings.js?v=4.9.1";
+    import { pushSettingsText } from "./push-events.js?v=4.9.1";
+    import { lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.9.1";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -162,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.9.0";
+    const APP_VERSION = "4.9.1";
     const RELEASE_NOTES = [
+      { version:"4.9.1", date:"2026-12-02", changes:["修正 Android 上安裝管理後台時會蓋掉會員 App 的問題。"] },
       { version:"4.9.0", date:"2026-12-02", changes:["管理員會即時收到新的年齡查驗與驗證照片通知，審核會更快完成。"] },
       { version:"4.8.0", date:"2026-12-02", changes:["註冊時除了生日證件，還需要上傳一張正在配戴、並附上當天日期手寫紙條的照片，由管理員審核。","管理員可以請現有會員補上配戴證明；補傳並通過審核前，首頁只會顯示上傳與審核狀態。"] },
       { version:"4.7.1", date:"2026-12-02", changes:["會員資料不再需要填寫鎖具材質、籠體形式、環型、固定方式、環內徑與環籠間距，公開檔案也不再顯示這些項目。"] },

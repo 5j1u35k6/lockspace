@@ -6,7 +6,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="application-version" content="4.9.0">
+  <meta name="application-version" content="4.9.1">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="admin.webmanifest">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
@@ -39,11 +39,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v4.9.0</p>
+    <p class="version-stamp">Lockspace Admin v4.9.1</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.9.0</span></div><div class="actions"><button id="adminPushButton" class="button" type="button" data-no-translate title="有新的待審項目時推播到這台裝置">後台推播</button><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.9.1</span></div><div class="actions"><button id="adminPushButton" class="button" type="button" data-no-translate title="有新的待審項目時推播到這台裝置">後台推播</button><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -89,10 +89,13 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="4.9.0";
+    const APP_VERSION="4.9.1";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
+    // The admin app (admin.webmanifest) is its own home-screen app with scope admin.html only, so on
+    // Android it installs beside the member app instead of replacing it. The same sw.js shows its pushes.
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { scope:"./", updateViaCache:"none" }).then(registration => registration.update()).catch(() => {});
     const login=document.getElementById("login"),dashboard=document.getElementById("dashboard"),rows=document.getElementById("memberRows"),taskRows=document.getElementById("taskRows"),ideaRows=document.getElementById("ideaRows"),feedbackRows=document.getElementById("feedbackRows");
     // The admin console is Traditional Chinese only.
     const ADMIN_COPY = {
@@ -1021,7 +1024,7 @@
     }
     function adminPushBlocker() {
       const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) return "iPhone／iPad 請先在 Safari 按「分享 → 加入主畫面」，從主畫面的「LS 後台」打開後再開啟推播。";
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) return "iPhone／iPad 請先在 Safari 按「分享 → 加入主畫面」，從主畫面的「LS 後台」打開後再開啟推播。（Android 用 Chrome 選單的「安裝應用程式」，也可以直接在瀏覽器開啟推播。）";
       if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) return "這個瀏覽器不支援推播。";
       return "";
     }
