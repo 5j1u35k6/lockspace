@@ -1,14 +1,17 @@
 // One account only; cache only public task cards and aggregate review totals.
-const KEY = 'lockspace-return-v2';
-const LEGACY_KEY = 'lockspace-return-v1';
+// v3 adds the member's own verification status; older snapshots lack it and are dropped.
+const KEY = 'lockspace-return-v3';
+const LEGACY_KEYS = ['lockspace-return-v2', 'lockspace-return-v1'];
+const STATUSES = ['approved', 'pending', 'rejected'];
 const TTL = 6 * 60 * 60 * 1000;
 export function clearReturnCache() {
-  try { localStorage.removeItem(KEY); localStorage.removeItem(LEGACY_KEY); } catch {}
+  try { localStorage.removeItem(KEY); for (const key of LEGACY_KEYS) localStorage.removeItem(key); } catch {}
 }
 export function readReturnCache(uid) {
   try {
     const cached = JSON.parse(localStorage.getItem(KEY));
     if (!cached || cached.member?.uid !== uid || !cached.member.profile ||
+        !STATUSES.includes(cached.member.verification?.status) ||
         !Array.isArray(cached.posts) || !Array.isArray(cached.reviewSummaries) || !Number.isFinite(cached.savedAt) ||
         Date.now() - cached.savedAt >= TTL || cached.savedAt > Date.now()) {
       clearReturnCache();
@@ -28,7 +31,10 @@ export function writeReturnCache(member, posts, reviews = []) {
     const recentPosts = posts.slice(0, 5);
     const snapshot = { savedAt: Date.now(), member: {
       uid: member.uid, account: member.account || '',
-      profile: { displayName: member.profile?.displayName || '' }
+      profile: { displayName: member.profile?.displayName || '' },
+      // Only the coarse status, so the first paint shows the right home instead of a rejected banner.
+      verification: { status: STATUSES.includes(member.verification?.status) ? member.verification.status : 'pending',
+        proofReady: member.verification?.proofReady === true }
     }, posts: recentPosts, reviewSummaries: recentPosts.map(post => {
       const related = reviews.filter(review => review.submissionId === post.id);
       return {

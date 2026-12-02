@@ -7,7 +7,7 @@ const fn=html.slice(html.indexOf('    async function handleAuthState('),html.ind
 test('member read failure preserves the session and offers a retry',async()=>{
   const nodes={memberHeroTitle:{},memberChip:{},feed:{replaceChildren(){}},memberLoadStatus:{textContent:''},retryMemberButton:{hidden:true,classList:{add(){nodes.retryMemberButton.hidden=true;},remove(){nodes.retryMemberButton.hidden=false;}}}};
   let signouts=0;
-  const ctx=vm.createContext({state:{member:{uid:'u'}},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>null,bootPage:{},dashboardPage:{},app:{},showOnly(){},document:{getElementById:id=>nodes[id]},db:{},doc(){},readMemberProfile:async()=>{throw new Error('offline');},withTimeout:p=>p,auth:{},signOut:()=>{signouts++;}});
+  const ctx=vm.createContext({state:{member:{uid:'u'}},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>null,renderVerificationGate(){},bootPage:{},dashboardPage:{},app:{},showOnly(){},document:{getElementById:id=>nodes[id]},db:{},doc(){},readMemberProfile:async()=>{throw new Error('offline');},withTimeout:p=>p,auth:{},signOut:()=>{signouts++;}});
   vm.runInContext(fn+'\nthis.handle=handleAuthState;',ctx);
   await ctx.handle({uid:'u'});
   assert.equal(signouts,0);assert.equal(nodes.retryMemberButton.hidden,false);assert.match(nodes.memberLoadStatus.textContent,/登入仍保留/);

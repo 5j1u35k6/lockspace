@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.2.6 — 2026-12-02
+
+- Opening the app no longer flashes the 「年齡驗證未通過」 banner and the idea-only home before the real home. The return cache (now `lockspace-return-v3`) keeps the member's own verification status (`status` + `proofReady` only), older snapshots without it are dropped, and the home tiles and streak card stay hidden (`member-loading`) until the member or a cached status is known.
+
 ## 4.2.5 — 2026-12-02
 
 - Account menu: the 「關閉推播提醒」 tile now shows a bell-off outline icon instead of a solid square (it had no `--menu-icon`), and 「救援碼」 uses a key-with-restore-arrow icon instead of the lifebuoy.
