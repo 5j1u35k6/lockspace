@@ -164,7 +164,7 @@
 
     const APP_VERSION = "4.9.3";
     const RELEASE_NOTES = [
-      { version:"4.9.3", date:"2026-12-02", changes:["TODO"] },
+      { version:"4.9.3", date:"2026-12-02", changes:["修正 Android 安裝管理後台 App 時讀到舊設定的問題。"] },
       { version:"4.9.2", date:"2026-12-02", changes:["修正 Android 主畫面 App 首頁兩張大卡片超出螢幕底部的問題"] },
       { version:"4.9.1", date:"2026-12-02", changes:["修正 Android 上安裝管理後台時會蓋掉會員 App 的問題。"] },
       { version:"4.9.0", date:"2026-12-02", changes:["管理員會即時收到新的年齡查驗與驗證照片通知，審核會更快完成。"] },

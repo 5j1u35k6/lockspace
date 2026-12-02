@@ -4,7 +4,7 @@ Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every e
 
 ## 4.9.3 — 2026-12-02
 
-- TODO
+- Android follow-up to 4.9.1: both manifest links carry `?v=4.9.3` so Chrome reads the new manifests instead of a cached copy (GitHub Pages caches for 10 minutes). The member manifest gains a 後台 shortcut (long-press the Lockspace icon) as a fallback way to open the admin console.
 
 ## 4.9.2 — 2026-12-02
 
