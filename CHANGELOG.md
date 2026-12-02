@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.6.5 — 2026-12-02
+
+- 推播通知 settings redesigned: a device card with a bell and one switch (lime when on), then grouped cards where each notification has an icon, a one-line explanation of when it arrives, and an iOS-style switch. When push is off on the device the list dims with a hint to turn it on first. Copy in 7 languages; styles are injected by `push-settings.js` so the home dialog and the keyholder page look the same.
+
 ## 4.6.4 — 2026-12-02
 
 - Keyholder page no longer shows the push settings as a panel. Members change push in 我的帳號 → 推播通知 on the home page; keyholder-only accounts (no home page) get a 推播通知 button at the top of keyholder.html that opens the same settings in a dialog.

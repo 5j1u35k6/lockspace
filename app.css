@@ -334,10 +334,4 @@ button:not(:disabled):active, a:active, summary:active, .language-option:active 
 button[aria-busy="true"], form[aria-busy="true"] button[type="submit"] { cursor: progress; }
 @media (prefers-reduced-motion: reduce) { button:not(:disabled):active, a:active, summary:active { transform: none; } }
 
-/* 推播通知 settings (push-settings.js) */
-.push-settings .push-device { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; }
-.push-settings .push-device-state { margin: 0; color: #d6d3dd; font-size: 14px; }
-.push-settings .push-type-group { margin: 14px 0 0; padding: 0; border: 0; }
-.push-settings .push-type-group legend { padding: 0; color: var(--muted, #a9a6b2); font-size: 13px; font-weight: 600; }
-.push-settings .check-row { margin: 10px 0; }
-.push-settings .push-settings-note { margin: 6px 0 0; color: var(--lime); font-size: 13px; }
+/* 推播通知 settings: styles are injected by push-settings.js */
