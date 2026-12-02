@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=4.2.3";
+    import { createOnboarding } from "./onboarding.js?v=4.2.4";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.2.3";
+    const APP_VERSION = "4.2.4";
     const RELEASE_NOTES = [
+      { version:"4.2.4", date:"2026-12-02", changes:["首頁上方的連續紀錄與推播通知加大，兩張大卡片縮小一些，仍填滿整個畫面"] },
       { version:"4.2.3", date:"2026-12-02", changes:["首頁的連續紀錄改成一行細條，兩張大卡片重新填滿整個畫面","「關閉推播提醒」移到「我的帳號」選單"] },
       { version:"4.2.2", date:"2026-12-02", changes:["移除推播通知右側出現的灰色「L」圓圈。"] },
       { version:"4.2.1", date:"2026-12-02", changes:["推播通知改用 Lockspace 鎖頭小圖示，並移除右側的大圖。"] },

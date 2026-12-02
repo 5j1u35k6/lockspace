@@ -1,6 +1,6 @@
 {
   "name": "lockspace",
-  "version": "4.2.3",
+  "version": "4.2.4",
   "private": true,
   "description": "Lockspace static site (GitHub Pages + Firebase).",
   "type": "module",
