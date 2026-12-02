@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.7.0 — 2026-12-02
+
+- Phones and tablets must use Lockspace from the home screen. index.html adds `install-gate` to `<html>` in a phone/tablet browser tab (not in the installed app, not on desktop, not for crawlers) and `install-gate.js` replaces the page with a full-screen guide in 7 languages: iPhone/iPad Share → 加入主畫面 steps; Android menu steps plus a one-tap 安裝 Lockspace button when the browser offers `beforeinstallprompt`; in-app browsers (LINE, Instagram, Facebook, X, WeChat, KakaoTalk, TikTok, Google app…) get “open in Safari/Chrome” with a copy-link button. keyholder.html (invite links), badge.html, policy pages and admin are not gated.
+- On iPhone, a `?ref=` invite-a-friend code is carried into the installed app through a page-made manifest whose `start_url` keeps the code (the home-screen app has separate storage). Needs checking on a real iPhone.
+- First open of the app (signed in, push supported, browser never asked): a 要開啟通知嗎？ dialog. 開啟通知 turns push on from that tap (`push-settings.js` `enableNow`); 之後再說 closes it. Asked once per account per device; skipped while another dialog (e.g. the tour) is open.
 ## 4.6.6 — 2026-12-02
 
 - Pop-ups no longer let the page behind them scroll. New `scroll-lock.js` (index.html and keyholder.html) watches every `<dialog>` and the open account menu; while any is open the body is pinned with `position: fixed` at its current offset (works on iOS Safari home-screen apps, where `overflow: hidden` is ignored) and restored to the same spot when the last one closes. Dialogs and the account menu also get `overscroll-behavior: contain`. The onboarding tour is left out because it scrolls the page to each step.

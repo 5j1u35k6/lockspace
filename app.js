@@ -1,15 +1,15 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.6.6";
-    import { createOnboarding } from "./onboarding.js?v=4.6.6";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.6.6";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.7.0";
+    import { createOnboarding } from "./onboarding.js?v=4.7.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.7.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.6.6";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.6.6";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.7.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.7.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.6.6";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.7.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.6.6";
-    import { pushSettingsText } from "./push-events.js?v=4.6.6";
+    import { createPushSettings } from "./push-settings.js?v=4.7.0";
+    import { pushSettingsText } from "./push-events.js?v=4.7.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -161,8 +161,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.6.6";
+    const APP_VERSION = "4.7.0";
     const RELEASE_NOTES = [
+      { version:"4.7.0", date:"2026-12-02", changes:["手機請從主畫面開啟 Lockspace：用瀏覽器打開時會一步步教你加入主畫面。第一次打開 App 時會詢問是否開啟推播通知。"] },
       { version:"4.6.6", date:"2026-12-02", changes:["在推播通知、我的帳號等彈出視窗裡滑動時，後面的首頁不會再跟著捲動。"] },
       { version:"4.6.5", date:"2026-12-02", changes:["推播通知設定改成開關卡片：每種通知都有圖示和說明，一眼看懂什麼時候會收到。"] },
       { version:"4.6.4", date:"2026-12-02", changes:["推播設定集中到「我的帳號 → 推播通知」，持鑰者頁面不再另外顯示。"] },
@@ -1274,6 +1275,29 @@
     async function pushRegistration() {
       return navigator.serviceWorker.getRegistration("./");
     }
+    // First time the member opens the app (signed in, push supported, never asked by the browser):
+    // ask once whether to turn notifications on. The browser's own prompt needs the tap on 開啟通知.
+    const pushAskKey = uid => `lockspace-push-asked-${uid}`;
+    function maybeAskForPush(uid) {
+      if (pushSupport() !== "ok" || Notification.permission !== "default") return;
+      try { if (localStorage.getItem(pushAskKey(uid))) return; } catch { return; }
+      const dialog = document.getElementById("pushAskDialog");
+      // Another dialog (e.g. the onboarding tour) is up: ask on a later visit instead.
+      if (dialog.open || document.querySelector("dialog[open]")) return;
+      try { localStorage.setItem(pushAskKey(uid), String(Date.now())); } catch {}
+      const language = currentPushLanguage();
+      document.getElementById("pushAskTitle").textContent = pushSettingsText(language, "askTitle");
+      document.getElementById("pushAskBody").textContent = pushSettingsText(language, "askBody");
+      document.getElementById("pushAskYes").textContent = pushSettingsText(language, "askYes");
+      document.getElementById("pushAskLater").textContent = pushSettingsText(language, "askLater");
+      dialog.showModal();
+    }
+    document.getElementById("pushAskYes").addEventListener("click", () => {
+      document.getElementById("pushAskDialog").close();
+      const uid = state.member?.uid;
+      if (uid && !streakUi.pushEnabled) pushSettings.enableNow(uid).catch(error => console.warn("Push could not be turned on.", error));
+    });
+    document.getElementById("pushAskLater").addEventListener("click", () => document.getElementById("pushAskDialog").close());
     function currentPushLanguage() { return document.getElementById("languageSelect").value || "zh-Hant"; }
     async function syncPushLanguage(uid) {
       try { await setDoc(doc(db, "pushSubscriptions", uid), { language: currentPushLanguage(), updatedAt: serverTimestamp() }, { merge: true }); }
@@ -1302,6 +1326,7 @@
         streakUi.pushEnabled = enabled;
         streakUi.pushChecked = true;
         renderStreakCard();
+        if (!enabled) maybeAskForPush(uid);
       } catch (error) { console.warn("Push reminder state could not be read.", error); }
     }
     function pushKeyBytes(base64) {

@@ -6,24 +6,34 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
-  <meta name="application-version" content="4.6.6">
+  <meta name="application-version" content="4.7.0">
   <meta name="translations-version" content="6584d50c28">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="modulepreload" href="app.js?v=4.6.6">
+  <link rel="modulepreload" href="app.js?v=4.7.0">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
-  <link rel="modulepreload" href="confirmed-actions.js?v=4.6.6">
-  <link rel="modulepreload" href="onboarding.js?v=4.6.6">
-  <link rel="modulepreload" href="return-cache.js?v=4.6.6">
+  <link rel="modulepreload" href="confirmed-actions.js?v=4.7.0">
+  <link rel="modulepreload" href="onboarding.js?v=4.7.0">
+  <link rel="modulepreload" href="return-cache.js?v=4.7.0">
   <link rel="modulepreload" href="streak.js?v=0.30.0">
-  <link rel="modulepreload" href="badge-streak.js?v=4.6.6">
-  <link rel="modulepreload" href="badge-copy.js?v=4.6.6">
+  <link rel="modulepreload" href="badge-streak.js?v=4.7.0">
+  <link rel="modulepreload" href="badge-copy.js?v=4.7.0">
   <link rel="modulepreload" href="photo-encode.js?v=0.32.0">
   <link rel="modulepreload" href="referral.js?v=0.36.1">
   <link rel="modulepreload" href="recovery.js?v=0.38.0">
+  <script>
+    // Phones and tablets must open Lockspace from the home screen (install-gate.js shows how).
+    (() => {
+      const ua = navigator.userAgent || "";
+      const mobile = /iPad|iPhone|iPod|Android/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const standalone = ["standalone", "fullscreen", "minimal-ui"].some(mode => window.matchMedia?.(`(display-mode: ${mode})`).matches) || navigator.standalone === true;
+      if (mobile && !standalone && !/bot|crawler|spider|Lighthouse/i.test(ua)) document.documentElement.classList.add("install-gate");
+    })();
+  </script>
+  <script src="install-gate.js?v=4.7.0" defer></script>
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v3"))
@@ -87,10 +97,11 @@
   <meta property="og:url" content="https://lockspace-app.github.io/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@LockspaceTW">
-  <link rel="stylesheet" href="app.css?v=4.6.6">
-  <link rel="stylesheet" href="welcome.css?v=4.6.6">
+  <link rel="stylesheet" href="app.css?v=4.7.0">
+  <link rel="stylesheet" href="welcome.css?v=4.7.0">
 </head>
 <body>
+  <div id="installGate" class="install-gate-screen" role="main" data-no-translate></div>
   <button id="authLanguageButton" class="language-button auth-language-button" type="button" aria-label="選擇語言" title="選擇語言"><span class="globe-icon" aria-hidden="true"></span></button>
   <label class="language-control" for="languageSelect"><span>語言</span>
     <select id="languageSelect" aria-label="介面語言" data-no-translate>
@@ -183,7 +194,7 @@
       </form>
       <div class="keyholder-entry"><span>只當持鑰者、不配戴貞操鎖？</span><a id="keyholderSignupLink" class="button secondary full" href="keyholder.html?signup=1">建立持鑰者帳號</a><span class="field-help">持鑰者不用填身體與貞操鎖資料，只要通過 18 歲生日查驗。</span></div>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v4.6.6</p>
+      <p class="version-stamp">Lockspace v4.7.0</p>
     </section>
   </main>
 
@@ -346,7 +357,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v4.6.6</p>
+      <p class="version-stamp">Lockspace v4.7.0</p>
     </form>
   </main>
 
@@ -417,7 +428,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.6.6</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.7.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -443,7 +454,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.6.6</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.7.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -556,6 +567,15 @@
       <button id="recoveryGenerateButton" class="button primary full" type="button"></button>
     </div>
   </dialog>
+  <dialog id="pushAskDialog" class="guide-dialog recovery-dialog push-ask-dialog" aria-labelledby="pushAskTitle" data-no-translate>
+    <div class="recovery-body push-ask">
+      <span class="push-ask-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg></span>
+      <strong id="pushAskTitle"></strong>
+      <p id="pushAskBody"></p>
+      <button id="pushAskYes" class="button primary full" type="button"></button>
+      <button id="pushAskLater" class="button quiet full" type="button"></button>
+    </div>
+  </dialog>
   <dialog id="pushSettingsDialog" class="guide-dialog recovery-dialog" aria-labelledby="pushSettingsTitle" data-no-translate>
     <div class="guide-head"><strong id="pushSettingsTitle">推播通知</strong><button id="pushSettingsClose" type="button" class="button quiet">關閉</button></div>
     <div id="pushSettingsBody" class="recovery-body push-settings"></div>
@@ -584,8 +604,8 @@
       <button id="passwordResetCheck" class="button secondary full hidden" type="button" data-recovery="check"></button>
     </form>
   </dialog>
-  <script src="scroll-lock.js?v=4.6.6"></script>
+  <script src="scroll-lock.js?v=4.7.0"></script>
   <script src="entry.js?v=0.30.0"></script>
-  <script type="module" src="app.js?v=4.6.6"></script>
+  <script type="module" src="app.js?v=4.7.0"></script>
 </body>
 </html>
