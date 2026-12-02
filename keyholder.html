@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="e2c102d018">
+  <meta name="translations-version" content="6584d50c28">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -70,7 +70,7 @@
         <div class="actions"><button class="button primary" type="submit" data-kh="登入">登入</button></div>
       </form>
       <form id="signupForm" class="hidden">
-        <p class="muted" data-kh="持鑰者帳號不會出現在驗證動態，也不用每天提交任務照片；但和會員一樣，要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。若你也要配戴並提交驗證，請到首頁註冊會員。">持鑰者帳號不會出現在驗證動態，也不用每天提交任務照片；但和會員一樣，要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。若你也要配戴並提交驗證，請到首頁註冊會員。</p>
+        <p class="muted" data-kh="持鑰者帳號不用填身體與貞操鎖資料，不會出現在驗證動態，也不用每天提交任務照片；但和會員一樣，要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。若你也要配戴並提交驗證，請到首頁註冊會員。">持鑰者帳號不用填身體與貞操鎖資料，不會出現在驗證動態，也不用每天提交任務照片；但和會員一樣，要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。若你也要配戴並提交驗證，請到首頁註冊會員。</p>
         <label><span data-kh="帳號（3–24 個英數字）">帳號（3–24 個英數字）</span><input name="account" autocomplete="username" pattern="[A-Za-z0-9._\-]{3,24}" minlength="3" maxlength="24" required></label>
         <label><span data-kh="密碼（至少 6 個字元）">密碼（至少 6 個字元）</span><input name="password" type="password" autocomplete="new-password" minlength="6" required></label>
         <label><span data-kh="顯示名稱">顯示名稱</span><input name="displayName" maxlength="40" required></label>
@@ -140,7 +140,7 @@
     </section>
   </main>
 
-  <script src="i18n-runtime.js?v=e2c102d018"></script>
+  <script src="i18n-runtime.js?v=6584d50c28"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
@@ -213,7 +213,7 @@
     $("loginTab").addEventListener("click",()=>switchTab("login"));
     $("signupTab").addEventListener("click",()=>switchTab("signup"));
     function switchTab(tab){$("loginTab").classList.toggle("active",tab==="login");$("signupTab").classList.toggle("active",tab==="signup");show($("loginForm"),tab==="login");show($("signupForm"),tab==="signup")}
-    if(inviteCode)switchTab("signup");
+    if(inviteCode||new URLSearchParams(location.search).has("signup"))switchTab("signup");
     $("logoutButton").addEventListener("click",()=>signOut(auth));
 
     $("loginForm").addEventListener("submit",async event=>{
