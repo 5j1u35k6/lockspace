@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.7.1 — 2026-12-02
+
+- Removed six chastity-lock fields from signup and profile edit (index.html) and from the public member profile and required-field checks (app.js): 材質 (`lockMaterial`/`lockMaterialOther`), 籠體形式 (`cageStyle`), 環型 (`ringShape`), 固定方式 (`fixationMethod`), 環內徑 (`ringDiameterMm`), 環籠間距 (`cageGapMm`). Values already stored on member docs are left in place but no longer shown. The 尺寸與合身 rows now read 籠長／籠寬／未配戴長度／未配戴周長, then 合身狀態／包皮狀態.
+
 ## 4.7.0 — 2026-12-02
 
 - Phones and tablets must use Lockspace from the home screen. index.html adds `install-gate` to `<html>` in a phone/tablet browser tab (not in the installed app, not on desktop, not for crawlers) and `install-gate.js` replaces the page with a full-screen guide in 7 languages: iPhone/iPad Share → 加入主畫面 steps; Android menu steps plus a one-tap 安裝 Lockspace button when the browser offers `beforeinstallprompt`; in-app browsers (LINE, Instagram, Facebook, X, WeChat, KakaoTalk, TikTok, Google app…) get “open in Safari/Chrome” with a copy-link button. keyholder.html (invite links), badge.html, policy pages and admin are not gated.
