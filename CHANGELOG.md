@@ -2,6 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.3.0 — 2026-12-02
+
+- Members can delete their own account: 我的帳號 → 刪除帳號 opens a dialog that asks for the account name, the current password (re-authentication) and an optional reason. The app removes the member's content while still signed in (`account-delete.js`, copy in 7 languages), then in one batch replaces `members/{uid}` with a deactivation record (`deactivation.method: "self-delete"`) and files `accountDeletions/{uid}`; the member is signed out. The existing `password-resets.yml` job (cron-job.org, every 5 minutes) removes the login and frees the name, as for an admin's 永久刪除. Admin accounts cannot delete themselves.
+- `firestore.rules`: members may write that self-deactivation record and their own `accountDeletions` request (only together, only while active, never for admins).
+- `tools/password-resets/account-deletions.mjs` now also sweeps every collection the member owns (submissions, photos, reviews, reports, feedback, tasks, ideas, badges, referral codes, keyholder invites/tasks/links) before removing the account, so nothing is left if the app was closed mid-way.
+- Admin console: the 已停用 list shows 「會員自己在「我的帳號 → 刪除帳號」刪除」 as the method for self-deleted accounts, and the pending note says about 5 minutes.
+
 ## 4.2.8 — 2026-12-02
 
 - No more blank home on open (4.2.7 hid the tiles until sign-in was restored). index.html now reads the last known age-verification status (`lockspace-home-status`, cleared on logout) before any script and lays out the home for it, and app.js paints the member's cached home, streak card and reminders as soon as it runs, before Firebase restores sign-in. The return cache now lasts 14 days instead of 6 hours, so returning members nearly always open on their last home.

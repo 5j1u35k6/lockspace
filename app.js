@@ -1,15 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.2.8";
-    import { createOnboarding } from "./onboarding.js?v=4.2.8";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.2.8";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.3.0";
+    import { createOnboarding } from "./onboarding.js?v=4.3.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.3.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.2.8";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.2.8";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.3.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.3.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.3.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
 
     const LANGUAGE_KEY = "lockspace-language-v1";
@@ -158,8 +159,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.2.8";
+    const APP_VERSION = "4.3.0";
     const RELEASE_NOTES = [
+      { version:"4.3.0", date:"2026-12-02", changes:["「我的帳號」新增「刪除帳號」：輸入帳號名稱和密碼確認後，就能自己永久刪除帳號與所有資料，帳號名稱約 5 分鐘內釋出。"] },
       { version:"4.2.8", date:"2026-12-02", changes:["打開網頁時直接顯示你上次的首頁，不再先出現空白畫面。"] },
       { version:"4.2.7", date:"2026-12-02", changes:["徹底修正打開網頁時閃過「年齡驗證未通過」畫面的問題。","打開首頁時，連續天數與提醒通知會直接出現，不再晚一步跳出來。"] },
       { version:"4.2.6", date:"2026-12-02", changes:["修正打開網頁時會先閃過「年齡驗證未通過」畫面，之後才出現你真正首頁的問題。"] },
@@ -2038,53 +2040,92 @@
       finally { button.disabled = false; button.textContent = "登出"; }
     }
 
-    async function deleteAccount() {
-      if (!confirm("永久刪除 Lockspace 帳號與會員資料？")) return;
-      const user = auth.currentUser;
-      if (!user) return;
-      const password = prompt("為保護帳號安全，請輸入目前密碼後完成永久刪除：");
-      if (!password) return;
+    // Delete my account (account-delete.js): remove the member's content while still
+    // signed in, then mark the profile deactivated ("self-delete") and file the same
+    // accountDeletions request an admin's 永久刪除 uses; password-resets.yml removes
+    // the login and frees the name within a few minutes.
+    const dt = key => accountDeleteText(recoveryLanguage(), key);
+    function renderAccountDeleteCopy() {
+      document.querySelectorAll("[data-account-delete]").forEach(element => { if (!element.dataset.deleteBusy) element.textContent = dt(element.dataset.accountDelete); });
+      const message = document.getElementById("accountDeleteMessage");
+      if (message.dataset.key) message.textContent = dt(message.dataset.key);
+    }
+    function setAccountDeleteMessage(key) {
+      const message = document.getElementById("accountDeleteMessage");
+      message.dataset.key = key || "";
+      message.textContent = key ? dt(key) : "";
+    }
+    function openAccountDeleteDialog() {
+      if (!state.member?.uid) return;
+      document.querySelector(".account-menu").open = false;
+      document.getElementById("accountDeleteForm").reset();
+      setAccountDeleteMessage("");
+      renderAccountDeleteCopy();
+      const dialog = document.getElementById("accountDeleteDialog");
+      if (!dialog.open) dialog.showModal();
+    }
+    async function removeOwnContent(uid) {
+      const owned = (name, field) => getDocs(query(collection(db, name), where(field, "==", uid)));
+      const ownedQueries = await Promise.allSettled([
+        owned("submissions", "ownerId"), owned("submissionPhotos", "ownerId"), owned("reviews", "reviewerId"),
+        owned("reports", "reporterId"), owned("feedback", "userId"), owned("dailyMemberTasks", "ownerId"),
+        owned("taskIdeas", "ownerId"), owned("publicBadges", "ownerId"), owned("keyholderInvites", "wearerId"),
+        owned("keyholderTasks", "wearerId"), owned("keyholderLinks", "keyholderId"), owned("referrals", "inviterId")
+      ]);
+      const documents = ownedQueries.filter(result => result.status === "fulfilled").flatMap(result => result.value.docs);
+      await Promise.allSettled(documents.map(item => deleteDoc(item.ref)));
+      const myReferral = await getDoc(doc(db, "memberReferrals", uid)).catch(() => null);
+      await Promise.allSettled([
+        deleteDoc(doc(db, "keyholderLinks", uid)),
+        ...(myReferral?.exists() ? [deleteDoc(doc(db, "referralCodes", myReferral.data().code))] : []),
+        deleteDoc(doc(db, "memberReferrals", uid)), deleteDoc(doc(db, "referrals", uid)),
+        deleteDoc(doc(db, "birthProofs", uid)), deleteDoc(doc(db, "memberPrivate", uid)), deleteDoc(doc(db, "recoveryKeys", uid)),
+        deleteDoc(doc(db, "memberPreferences", uid)), deleteDoc(doc(db, "memberStreaks", uid))
+      ]);
+      await removeDeviceReminders(uid).catch(() => {});
+      await deleteDoc(doc(db, "pushSubscriptions", uid)).catch(() => {});
+    }
+    async function deleteAccount(event) {
+      event.preventDefault();
+      const form = event.currentTarget, button = document.getElementById("accountDeleteSubmit");
+      const user = auth.currentUser, uid = state.member?.uid;
+      if (!user || !uid || user.uid !== uid || button.dataset.deleteBusy) return;
+      const account = state.member.account || user.email.split("@")[0];
+      if (!confirmsAccount(form.elements.account.value, account)) { setAccountDeleteMessage("badAccount"); return; }
+      if (!form.elements.password.value) { setAccountDeleteMessage("badPassword"); return; }
+      if (!document.getElementById("adminLink").classList.contains("hidden")) { setAccountDeleteMessage("adminBlocked"); return; }
+      button.dataset.deleteBusy = "1";
+      button.disabled = true;
+      button.textContent = dt("working");
+      setAccountDeleteMessage("");
       try {
-        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
-        const ownedQueries = await Promise.allSettled([
-          getDocs(query(collection(db, "submissions"), where("ownerId", "==", user.uid))),
-          getDocs(query(collection(db, "submissionPhotos"), where("ownerId", "==", user.uid))),
-          getDocs(query(collection(db, "reviews"), where("reviewerId", "==", user.uid))),
-          getDocs(query(collection(db, "reports"), where("reporterId", "==", user.uid))),
-          getDocs(query(collection(db, "feedback"), where("userId", "==", user.uid))),
-          getDocs(query(collection(db, "dailyMemberTasks"), where("ownerId", "==", user.uid))),
-          getDocs(query(collection(db, "taskIdeas"), where("ownerId", "==", user.uid))),
-          getDocs(query(collection(db, "publicBadges"), where("ownerId", "==", user.uid))),
-          getDocs(query(collection(db, "keyholderInvites"), where("wearerId", "==", user.uid))),
-          getDocs(query(collection(db, "keyholderTasks"), where("wearerId", "==", user.uid))),
-          getDocs(query(collection(db, "keyholderLinks"), where("keyholderId", "==", user.uid))),
-          getDocs(query(collection(db, "referrals"), where("inviterId", "==", user.uid)))
-        ]);
-        const ownedDocuments = ownedQueries
-          .filter(result => result.status === "fulfilled")
-          .flatMap(result => result.value.docs);
-        await Promise.allSettled(ownedDocuments.map(item => deleteDoc(item.ref)));
-        await deleteDoc(doc(db, "keyholderLinks", user.uid));
-        // Invite link and referral records.
-        const myReferral = await getDoc(doc(db, "memberReferrals", user.uid)).catch(() => null);
-        await Promise.allSettled([
-          ...(myReferral?.exists() ? [deleteDoc(doc(db, "referralCodes", myReferral.data().code))] : []),
-          deleteDoc(doc(db, "memberReferrals", user.uid)), deleteDoc(doc(db, "referrals", user.uid))
-        ]);
-        await deleteDoc(doc(db, "birthProofs", user.uid));
-        await Promise.allSettled([deleteDoc(doc(db, "memberPrivate", user.uid)), deleteDoc(doc(db, "recoveryKeys", user.uid))]);
-        await deleteDoc(doc(db, "memberPreferences", user.uid));
-        await removeDeviceReminders(user.uid).catch(() => {});
-        await Promise.allSettled([deleteDoc(doc(db, "memberStreaks", user.uid)), deleteDoc(doc(db, "pushSubscriptions", user.uid))]);
-        await deleteDoc(doc(db, "members", user.uid));
-        // Free the account name for someone else.
-        await deleteDoc(doc(db, "usernames", user.email.split("@")[0])).catch(() => {});
-        await deleteUser(user);
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, form.elements.password.value));
+        if ((await getDoc(doc(db, "admins", uid)).catch(() => null))?.exists()) { setAccountDeleteMessage("adminBlocked"); return; }
+        await removeOwnContent(uid);
+        const records = selfDeletionRecords({ uid, username:state.member.username || account, reason:form.elements.reason.value });
+        const batch = writeBatch(db);
+        batch.set(doc(db, "members", uid), records.member);
+        batch.set(doc(db, "accountDeletions", uid), { ...records.request, createdAt:serverTimestamp() });
+        await batch.commit();
+        document.getElementById("accountDeleteDialog").close();
+        homeNavigation.reset();
+        clearReturnCache();
+        try { localStorage.removeItem("lockspace-active-session"); localStorage.removeItem("lockspace-returning-member"); localStorage.removeItem(recoveryFlagKey(uid)); } catch {}
+        state.authNotice = dt("done");
+        await signOut(auth);
       } catch (error) {
-        const message = error?.code === "auth/invalid-credential" ? "密碼不正確，帳號未刪除。" : "帳號刪除未完成，請檢查網路後再試。";
-        alert(message);
+        setAccountDeleteMessage(["auth/invalid-credential", "auth/wrong-password"].includes(error?.code) ? "badPassword" : "failed");
+      } finally {
+        delete button.dataset.deleteBusy;
+        button.disabled = false;
+        button.textContent = dt("submit");
       }
     }
+    document.getElementById("deleteAccountButton").addEventListener("click", openAccountDeleteDialog);
+    document.getElementById("accountDeleteForm").addEventListener("submit", deleteAccount);
+    document.querySelectorAll("[data-account-delete-close]").forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
+    document.getElementById("languageSelect").addEventListener("change", renderAccountDeleteCopy);
+    renderAccountDeleteCopy();
 
     let photoRevision = 0, photoTaskId = null, uploadAttempt = null;
     function clearPhotoDraft() {

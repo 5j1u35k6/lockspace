@@ -6,21 +6,21 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
-  <meta name="application-version" content="4.2.8">
+  <meta name="application-version" content="4.3.0">
   <meta name="translations-version" content="e2c102d018">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="modulepreload" href="app.js?v=4.2.8">
+  <link rel="modulepreload" href="app.js?v=4.3.0">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
-  <link rel="modulepreload" href="confirmed-actions.js?v=4.2.8">
-  <link rel="modulepreload" href="onboarding.js?v=4.2.8">
-  <link rel="modulepreload" href="return-cache.js?v=4.2.8">
+  <link rel="modulepreload" href="confirmed-actions.js?v=4.3.0">
+  <link rel="modulepreload" href="onboarding.js?v=4.3.0">
+  <link rel="modulepreload" href="return-cache.js?v=4.3.0">
   <link rel="modulepreload" href="streak.js?v=0.30.0">
-  <link rel="modulepreload" href="badge-streak.js?v=4.2.8">
-  <link rel="modulepreload" href="badge-copy.js?v=4.2.8">
+  <link rel="modulepreload" href="badge-streak.js?v=4.3.0">
+  <link rel="modulepreload" href="badge-copy.js?v=4.3.0">
   <link rel="modulepreload" href="photo-encode.js?v=0.32.0">
   <link rel="modulepreload" href="referral.js?v=0.36.1">
   <link rel="modulepreload" href="recovery.js?v=0.38.0">
@@ -87,8 +87,8 @@
   <meta property="og:url" content="https://lockspace-app.github.io/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@LockspaceTW">
-  <link rel="stylesheet" href="app.css?v=4.2.8">
-  <link rel="stylesheet" href="welcome.css?v=4.2.8">
+  <link rel="stylesheet" href="app.css?v=4.3.0">
+  <link rel="stylesheet" href="welcome.css?v=4.3.0">
 </head>
 <body>
   <button id="authLanguageButton" class="language-button auth-language-button" type="button" aria-label="選擇語言" title="選擇語言"><span class="globe-icon" aria-hidden="true"></span></button>
@@ -181,7 +181,7 @@
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v4.2.8</p>
+      <p class="version-stamp">Lockspace v4.3.0</p>
     </section>
   </main>
 
@@ -343,7 +343,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v4.2.8</p>
+      <p class="version-stamp">Lockspace v4.3.0</p>
     </form>
   </main>
 
@@ -365,6 +365,7 @@
         <button id="streakReminderButton" class="button secondary hidden" type="button" data-no-translate></button>
         <button id="onboardingButton" class="button secondary" type="button">新手引導</button>
         <button id="logoutButton" class="button quiet" type="button">登出</button>
+        <button id="deleteAccountButton" class="button quiet" type="button" data-no-translate data-account-delete="menu">刪除帳號</button>
       </div></details>
     </header>
     <div class="dashboard-main">
@@ -412,7 +413,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.2.8</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.3.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -438,7 +439,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.2.8</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.3.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -551,6 +552,17 @@
       <button id="recoveryGenerateButton" class="button primary full" type="button"></button>
     </div>
   </dialog>
+  <dialog id="accountDeleteDialog" class="guide-dialog recovery-dialog" aria-labelledby="accountDeleteTitle" data-no-translate>
+    <div class="guide-head"><strong id="accountDeleteTitle" data-account-delete="title"></strong><button type="button" class="button quiet" data-account-delete-close data-account-delete="close"></button></div>
+    <form id="accountDeleteForm" class="recovery-body" novalidate>
+      <p data-account-delete="intro"></p>
+      <label><span data-account-delete="account"></span><input name="account" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" required></label>
+      <label><span data-account-delete="password"></span><input name="password" type="password" autocomplete="current-password" required></label>
+      <label><span data-account-delete="reason"></span><textarea name="reason" rows="2" maxlength="300"></textarea></label>
+      <p id="accountDeleteMessage" class="account-delete-message" role="alert"></p>
+      <button id="accountDeleteSubmit" class="button danger full" type="submit" data-account-delete="submit"></button>
+    </form>
+  </dialog>
   <dialog id="passwordResetDialog" class="guide-dialog recovery-dialog" aria-labelledby="passwordResetTitle" data-no-translate>
     <div class="guide-head"><strong id="passwordResetTitle" data-recovery="resetTitle"></strong><button type="button" class="button quiet" data-recovery-close data-recovery="close"></button></div>
     <form id="passwordResetForm" class="recovery-body" novalidate>
@@ -565,6 +577,6 @@
     </form>
   </dialog>
   <script src="entry.js?v=0.30.0"></script>
-  <script type="module" src="app.js?v=4.2.8"></script>
+  <script type="module" src="app.js?v=4.3.0"></script>
 </body>
 </html>

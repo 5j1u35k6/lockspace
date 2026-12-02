@@ -188,6 +188,24 @@ service cloud.firestore {
         && request.resource.data.verification.proofReady == true;
 
       allow update: if isAdmin()
+        // The member deletes their own account (我的帳號 → 刪除帳號): the profile is
+        // replaced by a deactivation record, filed together with accountDeletions/{uid}.
+        || (
+          signedIn()
+          && request.auth.uid == memberId
+          && memberIsActive(memberId)
+          && request.resource.data.keys().hasOnly(["username", "deleted", "deletedAt", "deactivation"])
+          && request.resource.data.username == resource.data.username
+          && request.resource.data.deleted == true
+          && request.resource.data.deletedAt is string
+          && request.resource.data.deactivation is map
+          && request.resource.data.deactivation.keys().hasOnly(["method", "byUid", "byName", "reason", "at"])
+          && request.resource.data.deactivation.method == "self-delete"
+          && request.resource.data.deactivation.byUid == request.auth.uid
+          && request.resource.data.deactivation.reason is string
+          && request.resource.data.deactivation.reason.size() <= 300
+          && existsAfter(/databases/$(database)/documents/accountDeletions/$(memberId))
+        )
         || (
           signedIn()
           && request.auth.uid == memberId
@@ -984,18 +1002,26 @@ service cloud.firestore {
         || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
-    // Admin asks to remove a deactivated member for good (login, name, leftover records).
+    // Admin asks to remove a deactivated member for good (login, name, leftover records),
+    // or a member deletes their own account in the same batch that deactivates it.
     // The service-account job in password-resets.yml carries it out; admins are never removed here.
     match /accountDeletions/{uid} {
       allow read: if isAdmin();
-      allow create: if isAdmin()
-        && uid != request.auth.uid
+      allow create: if signedIn()
         && !exists(/databases/$(database)/documents/admins/$(uid))
-        && get(/databases/$(database)/documents/members/$(uid)).data.get("deleted", false) == true
         && request.resource.data.keys().hasOnly(["username", "requestedBy", "createdAt"])
         && request.resource.data.username is string
         && request.resource.data.requestedBy == request.auth.uid
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (
+          (isAdmin()
+            && uid != request.auth.uid
+            && get(/databases/$(database)/documents/members/$(uid)).data.get("deleted", false) == true)
+          || (uid == request.auth.uid
+            && memberIsActive(uid)
+            && getAfter(/databases/$(database)/documents/members/$(uid)).data.get("deleted", false) == true
+            && getAfter(/databases/$(database)/documents/members/$(uid)).data.deactivation.method == "self-delete")
+        );
       allow update, delete: if false;
     }
 
