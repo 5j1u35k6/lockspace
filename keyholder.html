@@ -37,6 +37,8 @@
     .wearer{margin-top:14px;padding:16px;border:1px solid #ffffff18;border-radius:8px}
     .row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:0 12px}
     @media(max-width:560px){body{padding:14px}.card{padding:19px 16px}.row{grid-template-columns:1fr}.actions .button{flex:1}.invite-link{flex-direction:column}}
+    .push-dialog{width:min(460px,calc(100% - 28px));max-height:90dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}.push-dialog::backdrop{background:#000b}
+    .push-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #ffffff18}.push-dialog-head h2{margin:0;font-size:17px}.push-dialog .push-settings{padding:4px 16px 16px}
     .push-settings .push-device{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.push-settings .push-device-state{margin:0;font-size:14px}
     .push-settings .push-type-group{margin:14px 0 0;padding:0;border:0}.push-settings .push-type-group legend{padding:0;color:var(--muted);font-size:13px;font-weight:700}
     .push-settings .check-row{margin:10px 0}.push-settings .push-settings-note{margin:6px 0 0;color:var(--lime);font-size:13px}
@@ -46,7 +48,7 @@
 </head>
 <body>
   <main class="card">
-    <div class="page-top"><a id="homeLink" class="button quiet" href="index.html" data-kh="← 回首頁">← 回首頁</a><div class="brand">lockspace<b>.</b></div><span class="spacer"></span><button id="logoutButton" class="button quiet hidden" type="button" data-kh="登出">登出</button></div>
+    <div class="page-top"><a id="homeLink" class="button quiet" href="index.html" data-kh="← 回首頁">← 回首頁</a><div class="brand">lockspace<b>.</b></div><span class="spacer"></span><button id="pushButton" class="button quiet hidden" type="button" data-no-translate></button><button id="logoutButton" class="button quiet hidden" type="button" data-kh="登出">登出</button></div>
     <h1 data-kh="持鑰者">持鑰者</h1>
     <p class="muted" data-kh="配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。">配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。</p>
 
@@ -137,10 +139,10 @@
     </section>
 
     <!-- 推播通知: this device's push and which activity pushes to get (push-settings.js). -->
-    <section id="pushSection" class="panel hidden push-settings" aria-labelledby="pushTitle" data-no-translate>
-      <h2 id="pushTitle"></h2>
-      <div id="pushSettingsBody"></div>
-    </section>
+    <dialog id="pushDialog" class="push-dialog" aria-labelledby="pushTitle" data-no-translate>
+      <div class="push-dialog-head"><h2 id="pushTitle"></h2><button id="pushClose" class="button quiet" type="button"></button></div>
+      <div id="pushSettingsBody" class="push-settings"></div>
+    </dialog>
 
     <section id="accountSection" class="panel hidden">
       <h2 data-kh="持鑰者帳號">持鑰者帳號</h2>
@@ -156,8 +158,8 @@
     document.addEventListener("touchstart", () => {}, { passive: true });
     import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
     import { keyholderCopy } from "./keyholder-copy.js?v=0.36.1";
-    import { createPushSettings } from "./push-settings.js?v=4.6.3";
-    import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=4.6.3";
+    import { createPushSettings } from "./push-settings.js?v=4.6.4";
+    import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=4.6.4";
     import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=0.28.1";
 
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
@@ -176,7 +178,7 @@
       const value=keyholderCopy(window.LockspaceI18n?.language()||"zh-Hant",source);
       return Object.entries(vars).reduce((text,[key,v])=>text.replaceAll(`{${key}}`,String(v)),value);
     }
-    function syncCopy(){document.querySelectorAll("[data-kh]").forEach(el=>{el.textContent=copy(el.dataset.kh)});$("pushTitle").textContent=pushSettingsText(pageLanguage(),"title");pushSettings.render();void pushSettings.languageChanged();render()}
+    function syncCopy(){document.querySelectorAll("[data-kh]").forEach(el=>{el.textContent=copy(el.dataset.kh)});$("pushTitle").textContent=pushSettingsText(pageLanguage(),"title");$("pushButton").textContent=pushSettingsText(pageLanguage(),"menu");$("pushClose").textContent=pushSettingsText(pageLanguage(),"close");pushSettings.render();void pushSettings.languageChanged();render()}
     document.addEventListener("lockspace-language-updated",syncCopy);
     document.addEventListener("change",event=>{if(event.target.closest("[data-global-language]"))syncCopy()});
     function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c])}
@@ -234,6 +236,8 @@
     $("signupTab").addEventListener("click",()=>switchTab("signup"));
     function switchTab(tab){$("loginTab").classList.toggle("active",tab==="login");$("signupTab").classList.toggle("active",tab==="signup");show($("loginForm"),tab==="login");show($("signupForm"),tab==="signup")}
     if(inviteCode||new URLSearchParams(location.search).has("signup"))switchTab("signup");
+    $("pushButton").addEventListener("click",()=>{if(!$("pushDialog").open)$("pushDialog").showModal();if(state.uid)void pushSettings.load(state.uid)});
+    $("pushClose").addEventListener("click",()=>$("pushDialog").close());
     $("logoutButton").addEventListener("click",async()=>{
       // Like the member site: a shared device stops getting this account's pushes after sign-out.
       await Promise.race([pushSettings.signOutDevice().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,5000))]);
@@ -306,7 +310,7 @@
     async function loadAccount(user){
       const current=++revision;
       Object.assign(state,{uid:user?.uid||null,member:null,keyholder:null,invite:null,inviteError:"",link:null,invites:[],wearerTasks:[],held:[]});
-      for(const id of ["inviteSection","signedOutSection","setupSection","reviewSection","wearerSection","keyholderSection","accountSection","pushSection","logoutButton"])show($(id),false);
+      for(const id of ["inviteSection","signedOutSection","setupSection","reviewSection","wearerSection","keyholderSection","accountSection","pushButton","logoutButton"])show($(id),false);
       pushSettings.reset();
       show($("homeLink"));
       notice($("pageStatus"),"正在確認登入狀態…");
@@ -318,7 +322,9 @@
         if(memberSnap.exists()&&memberSnap.data().deleted!==true)state.member={uid:user.uid,...memberSnap.data()};
         if(keyholderSnap.exists())state.keyholder={uid:user.uid,...keyholderSnap.data()};
         show($("logoutButton"));
-        if(state.member||state.keyholder){show($("pushSection"));void pushSettings.load(user.uid)}
+        // Members manage push from 我的帳號 → 推播通知 on the home page; keyholder-only accounts have no
+        // home, so they get the same settings from a 推播通知 button here.
+        if(state.keyholder&&!state.member){show($("pushButton"));void pushSettings.load(user.uid)}
         // Keyholder-only accounts have no member home; index.html would bounce straight back here.
         show($("homeLink"),Boolean(state.member||!state.keyholder));
         if(!state.member&&!state.keyholder){show($("pageStatus"),false);show($("setupSection"));render();return}

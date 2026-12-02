@@ -2,7 +2,7 @@
 // turn this device's push on or off, and choose which activity pushes to get.
 // The device subscription is pushSubscriptions/{uid} (one device per account, same doc
 // as the daily reminder); switched-off types are memberPreferences/{uid}.pushOff.
-import { PUSH_EVENT_GROUPS, pushSettingsText, normalizePushOff } from "./push-events.js?v=4.6.3";
+import { PUSH_EVENT_GROUPS, pushSettingsText, normalizePushOff } from "./push-events.js?v=4.6.4";
 
 export const PUSH_TIME_ZONE = "Asia/Taipei";
 export const PUSH_REMINDER_HOUR = 21;

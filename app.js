@@ -1,15 +1,15 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.6.3";
-    import { createOnboarding } from "./onboarding.js?v=4.6.3";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.6.3";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.6.4";
+    import { createOnboarding } from "./onboarding.js?v=4.6.4";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.6.4";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.6.3";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.6.3";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.6.4";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.6.4";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.6.3";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.6.4";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.6.3";
-    import { pushSettingsText } from "./push-events.js?v=4.6.3";
+    import { createPushSettings } from "./push-settings.js?v=4.6.4";
+    import { pushSettingsText } from "./push-events.js?v=4.6.4";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -161,8 +161,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.6.3";
+    const APP_VERSION = "4.6.4";
     const RELEASE_NOTES = [
+      { version:"4.6.4", date:"2026-12-02", changes:["推播設定集中到「我的帳號 → 推播通知」，持鑰者頁面不再另外顯示。"] },
       { version:"4.6.3", date:"2026-12-02", changes:["「我的帳號」選單裡的「推播通知」補上圖示。"] },
       { version:"4.6.2", date:"2026-12-02", changes:["修正重新整理後首頁兩張大卡片偶爾超出畫面底部"] },
       { version:"4.6.1", date:"2026-12-02", changes:["修正推播通知的小圖示又變成方塊的問題：打開網站時會自動更新推播設定。"] },
