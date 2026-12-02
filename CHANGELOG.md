@@ -2,6 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.4.0 — 2026-12-02
+
+- Members can delete their own account: 我的帳號 → 刪除帳號 opens a dialog that asks for the account name, the current password (re-authentication) and an optional reason. The app removes the member's content while still signed in (`account-delete.js`, copy in 7 languages), then in one batch replaces `members/{uid}` with a deactivation record (`deactivation.method: "self-delete"`) and files `accountDeletions/{uid}`; the member is signed out. The existing `password-resets.yml` job (cron-job.org, every 5 minutes) removes the login and frees the name, as for an admin's 永久刪除. Admin accounts cannot delete themselves.
+- `firestore.rules`: members may write that self-deactivation record and their own `accountDeletions` request (only together, only while active, never for admins).
+- `tools/password-resets/account-deletions.mjs` now also sweeps every collection the member owns (submissions, photos, reviews, reports, feedback, tasks, ideas, badges, referral codes, keyholder invites/tasks/links) before removing the account, so nothing is left if the app was closed mid-way.
+- Admin console: the 已停用 list shows 「會員自己在「我的帳號 → 刪除帳號」刪除」 as the method for self-deleted accounts, and the pending note says about 5 minutes.
+
 ## 4.3.0 — 2026-12-02
 
 - Keyholders no longer have to go through the wearer signup. The sign-up card on the home page has a 「建立持鑰者帳號」 button and the landing page a 「只當持鑰者、不配戴？」 link, both opening `keyholder.html?signup=1` (the keyholder-only signup tab: account, password, display name and the 18+ birth-date proof, no body or lock details). Anyone who already created an account on the home page sees 「只當持鑰者、不配戴貞操鎖？」 on step 1 of the member registration, which takes them to the existing keyholder setup on `keyholder.html`. The 18+ birth-date check still applies to keyholders, since they see wearers' photos. Firestore rules unchanged.

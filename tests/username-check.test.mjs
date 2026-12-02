@@ -18,7 +18,9 @@ test('signup screen checks if the account name is taken before the profile form'
 
 test('members claim their name and free it when deleting the account', () => {
   assert.match(app, /onAuthStateChanged\(auth, user => \{ if \(user\) claimUsername\(user\); \}\);/);
-  assert.match(app, /deleteDoc\(doc\(db, "usernames", user\.email\.split\("@"\)\[0\]\)\)/);
+  // Deleting the account files accountDeletions/{uid}; the service-account job frees the name.
+  assert.match(app, /batch\.set\(doc\(db, "accountDeletions", uid\)/);
+  assert.match(fs.readFileSync(new URL('../tools/password-resets/account-deletions.mjs', import.meta.url), 'utf8'), /db\.doc\(`usernames\/\$\{name\}`\)/);
   assert.match(rules, /match \/usernames\/\{name\} \{\s*allow get: if true;\s*allow list: if false;/);
 });
 
