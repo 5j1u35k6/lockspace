@@ -2,7 +2,7 @@
 // turn this device's push on or off, and choose which activity pushes to get.
 // The device subscription is pushSubscriptions/{uid} (one device per account, same doc
 // as the daily reminder); switched-off types are memberPreferences/{uid}.pushOff.
-import { PUSH_EVENT_GROUPS, pushSettingsText, normalizePushOff } from "./push-events.js?v=4.6.0";
+import { PUSH_EVENT_GROUPS, pushSettingsText, normalizePushOff } from "./push-events.js?v=4.6.1";
 
 export const PUSH_TIME_ZONE = "Asia/Taipei";
 export const PUSH_REMINDER_HOUR = 21;
@@ -31,6 +31,7 @@ export function createPushSettings({ root, db, fs, publicKey, language, groups =
 
   async function readDevice(uid) {
     const registration = await navigator.serviceWorker.getRegistration("./");
+    registration?.update().catch(() => {}); // pick up a newer sw.js (notification icons)
     const subscription = await registration?.pushManager.getSubscription();
     if (!subscription || Notification.permission !== "granted") return false;
     const stored = await fs.getDoc(fs.doc(db, "pushSubscriptions", uid));
@@ -45,7 +46,7 @@ export function createPushSettings({ root, db, fs, publicKey, language, groups =
   async function enableDevice(uid) {
     const permission = await Notification.requestPermission();
     if (permission !== "granted") return "denied";
-    await navigator.serviceWorker.register("sw.js", { scope: "./" });
+    await navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" });
     const registration = await navigator.serviceWorker.ready;
     const subscription = await registration.pushManager.getSubscription()
       || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
