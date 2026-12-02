@@ -37,6 +37,10 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
   4. `.github/workflows/streak-reminders.yml` is started by an outside scheduler (cron-job.org calling the workflow_dispatch API; GitHub schedules never fired here) and notifies members from 21:00 Taipei time (once per day, even if a scheduled run is late) when today's task is not submitted. Test with "Run workflow".
 - On iPhone/iPad, Web Push only works after "Add to Home Screen" (iOS 16.4+).
 
+### 後台 App (admin app on its own origin)
+
+- Android Chrome counts every page under `lockspace-app.github.io` as the member app, so the admin console is also deployed to Firebase Hosting at https://lockspace-19edc.web.app (free on Spark) by `.github/workflows/admin-hosting.yml` (uses the `FIREBASE_SERVICE_ACCOUNT` secret). `scripts/build-admin-site.mjs` copies the admin files into `admin-site/` and gives the manifest the whole origin as scope. Install the admin app from that address.
+
 ### 忘記密碼 (password recovery)
 
 - Members create a recovery code under 我的帳號 → 救援碼 (only its SHA-256 hash is stored in `recoveryKeys/{uid}`). On the sign-in page, 忘記密碼？ files a write-only `passwordResets/{username}` request.
