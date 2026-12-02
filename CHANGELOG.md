@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.2.3 — 2026-12-02
+
+- Member home on phones: the two big tiles (抽選今日驗證 / 提出任務點子) fill the screen again when notices show. The streak card is now a single slim line, the push/recovery notice is more compact, and 關閉推播提醒 moved from the streak card into the 我的帳號 menu.
+- The tile area's height is measured from where it actually starts (`--hero-top`, set in `app.js` with a ResizeObserver on the top bar) instead of a fixed 85px guess, so tiles no longer run past the bottom of the screen on devices with a taller top bar.
+
 ## 4.2.2 — 2026-12-02
 
 - Push notifications: Android Chrome drew a grey "L" letter circle on the right when no `icon` was given; the notification now passes a fully transparent `public/notification-blank.png` so that spot stays empty.
