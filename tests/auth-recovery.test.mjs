@@ -27,12 +27,22 @@ test('restored page appears before member read, keeps navigation available durin
  let resolveRead;const pending=new Promise(r=>resolveRead=r);const shown=[];
  const nodes=new Proxy({}, {get:(o,k)=>o[k] ||= {textContent:'',classList:{add(){},remove(){}}}});
  const dashboard={inert:false},boot={};let renders=0,cleared=false;
- const ctx=vm.createContext({state:{},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'}},posts:[{id:'p'}],reviewSummaries:[]}),
+ const ctx=vm.createContext({state:{},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'},verification:{status:'approved'}},posts:[{id:'p'}],reviewSummaries:[]}),
  clearReturnCache:()=>cleared=true,reviewReady:new Set(),feedHasSnapshot:false,feedLoadedAt:0,dashboardPage:dashboard,bootPage:boot,
- showOnly:p=>shown.push(p),renderFeed:()=>renders++,renderVerificationGate(){},memberVerified:()=>true,setGreeting:(id,name,suffix)=>{nodes[id].textContent=name+suffix;},document:{getElementById:id=>nodes[id]},db:{},doc(){},app:{},readMemberProfile:()=>pending,withTimeout:p=>p,
+ showOnly:p=>shown.push(p),renderFeed:()=>renders++,renderVerificationGate(){},restoreHomeNotices(){},checkRecoveryReminder(){},memberVerified:()=>true,setGreeting:(id,name,suffix)=>{nodes[id].textContent=name+suffix;},document:{getElementById:id=>nodes[id]},db:{},doc(){},app:{},readMemberProfile:()=>pending,withTimeout:p=>p,
  auth:{},signOut:async()=>{},});
  vm.runInContext(fn+'\nthis.handle=handleAuthState;',ctx);
  const result=ctx.handle({uid:'u'});
  assert.equal(shown[0],dashboard);assert.equal(dashboard.inert,false);assert.equal(renders,1);
  resolveRead({exists:()=>true,data:()=>({deleted:true})});await result;assert.equal(cleared,true);
+});
+test('an old cached page without a verification status is not painted',async()=>{
+ const shown=[];const nodes=new Proxy({}, {get:(o,k)=>o[k] ||= {textContent:'',classList:{add(){},remove(){}},replaceChildren(){}}});
+ const dashboard={},boot={};let renders=0;
+ const ctx=vm.createContext({state:{},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'}},posts:[],reviewSummaries:[]}),
+ reviewReady:new Set(),dashboardPage:dashboard,bootPage:boot,showOnly:p=>shown.push(p),renderFeed:()=>renders++,renderVerificationGate(){},restoreHomeNotices(){throw Error('must not restore');},checkRecoveryReminder(){},
+ memberVerified:()=>false,setGreeting(){},document:{getElementById:id=>nodes[id]},readMemberProfile:()=>new Promise(()=>{}),withTimeout:p=>p,app:{}});
+ vm.runInContext(fn+'\nthis.handle=handleAuthState;',ctx);
+ ctx.handle({uid:'u'});
+ assert.equal(shown[0],dashboard);assert.equal(ctx.state.member,undefined);assert.equal(renders,0);
 });

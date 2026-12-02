@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.2.7 — 2026-12-02
+
+- The 「年齡驗證未通過」 flash could still appear for a few minutes after 4.2.6: `return-cache.js` (and `confirmed-actions.js`, `badge-streak.js`, `badge-copy.js`) were imported without a `?v=` stamp, so browsers kept the old module from HTTP cache. They now carry the app version, and app.js also ignores any cached page that has no verification status.
+- Home notices no longer pop in after opening: the last-known streak card, daily-reminder banner and day ring are restored from `lockspace-home-notices-v1` (per member, cleared on logout) on first paint, and the recovery-code reminder remembers a known-missing code. A restored streak never stops the real load from Firestore.
+
 ## 4.2.6 — 2026-12-02
 
 - Opening the app no longer flashes the 「年齡驗證未通過」 banner and the idea-only home before the real home. The return cache (now `lockspace-return-v3`) keeps the member's own verification status (`status` + `proofReady` only), older snapshots without it are dropped, and the home tiles and streak card stay hidden (`member-loading`) until the member or a cached status is known.
