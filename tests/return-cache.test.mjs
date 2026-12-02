@@ -21,7 +21,7 @@ test('account switching and logout remove previous content',()=>{
  writeReturnCache(member,[]);clearReturnCache();assert.equal(readReturnCache('one'),null);
 });
 test('expired, corrupt and oversized snapshots fail closed',()=>{
- writeReturnCache(member,[]);const cached=JSON.parse(value);cached.savedAt-=21600001;value=JSON.stringify(cached);
+ writeReturnCache(member,[]);const cached=JSON.parse(value);cached.savedAt-=14*864e5+1;value=JSON.stringify(cached);
  assert.equal(readReturnCache('one'),null);value='{bad';assert.equal(readReturnCache('one'),null);
  writeReturnCache(member,[{imageDataUrl:'a'.repeat(2000001)}]);assert.equal(value,null);
 });

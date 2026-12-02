@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const html=(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8') + fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8'));
-const fn=html.slice(html.indexOf('    async function handleAuthState('),html.indexOf('    onAuthStateChanged(auth, handleAuthState)'));
+const fn=html.slice(html.indexOf('    function cachedPageUsable('),html.indexOf('    // Restoring sign-in takes a moment'));
 test('member read failure preserves the session and offers a retry',async()=>{
   const nodes={memberHeroTitle:{},memberChip:{},feed:{replaceChildren(){}},memberLoadStatus:{textContent:''},retryMemberButton:{hidden:true,classList:{add(){nodes.retryMemberButton.hidden=true;},remove(){nodes.retryMemberButton.hidden=false;}}}};
   let signouts=0;
@@ -29,7 +29,7 @@ test('restored page appears before member read, keeps navigation available durin
  const dashboard={inert:false},boot={};let renders=0,cleared=false;
  const ctx=vm.createContext({state:{},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'},verification:{status:'approved'}},posts:[{id:'p'}],reviewSummaries:[]}),
  clearReturnCache:()=>cleared=true,reviewReady:new Set(),feedHasSnapshot:false,feedLoadedAt:0,dashboardPage:dashboard,bootPage:boot,
- showOnly:p=>shown.push(p),renderFeed:()=>renders++,renderVerificationGate(){},restoreHomeNotices(){},checkRecoveryReminder(){},memberVerified:()=>true,setGreeting:(id,name,suffix)=>{nodes[id].textContent=name+suffix;},document:{getElementById:id=>nodes[id]},db:{},doc(){},app:{},readMemberProfile:()=>pending,withTimeout:p=>p,
+ showOnly:p=>shown.push(p),renderFeed:()=>renders++,renderVerificationGate(){},restoreHomeNotices(){},checkRecoveryReminder(){},showKnownRecoveryReminder(){},memberVerified:()=>true,setGreeting:(id,name,suffix)=>{nodes[id].textContent=name+suffix;},document:{getElementById:id=>nodes[id]},db:{},doc(){},app:{},readMemberProfile:()=>pending,withTimeout:p=>p,
  auth:{},signOut:async()=>{},});
  vm.runInContext(fn+'\nthis.handle=handleAuthState;',ctx);
  const result=ctx.handle({uid:'u'});
@@ -40,7 +40,7 @@ test('an old cached page without a verification status is not painted',async()=>
  const shown=[];const nodes=new Proxy({}, {get:(o,k)=>o[k] ||= {textContent:'',classList:{add(){},remove(){}},replaceChildren(){}}});
  const dashboard={},boot={};let renders=0;
  const ctx=vm.createContext({state:{},authRevision:0,homeNavigation:{reset(){}},readReturnCache:()=>({member:{uid:'u',profile:{displayName:'Cached'}},posts:[],reviewSummaries:[]}),
- reviewReady:new Set(),dashboardPage:dashboard,bootPage:boot,showOnly:p=>shown.push(p),renderFeed:()=>renders++,renderVerificationGate(){},restoreHomeNotices(){throw Error('must not restore');},checkRecoveryReminder(){},
+ reviewReady:new Set(),dashboardPage:dashboard,bootPage:boot,showOnly:p=>shown.push(p),renderFeed:()=>renders++,renderVerificationGate(){},restoreHomeNotices(){throw Error('must not restore');},checkRecoveryReminder(){},showKnownRecoveryReminder(){},
  memberVerified:()=>false,setGreeting(){},document:{getElementById:id=>nodes[id]},readMemberProfile:()=>new Promise(()=>{}),withTimeout:p=>p,app:{}});
  vm.runInContext(fn+'\nthis.handle=handleAuthState;',ctx);
  ctx.handle({uid:'u'});
