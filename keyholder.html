@@ -43,7 +43,7 @@
 </head>
 <body>
   <main class="card">
-    <div class="page-top"><a class="button quiet" href="index.html" data-kh="← 回首頁">← 回首頁</a><div class="brand">lockspace<b>.</b></div><span class="spacer"></span><button id="logoutButton" class="button quiet hidden" type="button" data-kh="登出">登出</button></div>
+    <div class="page-top"><a id="homeLink" class="button quiet" href="index.html" data-kh="← 回首頁">← 回首頁</a><div class="brand">lockspace<b>.</b></div><span class="spacer"></span><button id="logoutButton" class="button quiet hidden" type="button" data-kh="登出">登出</button></div>
     <h1 data-kh="持鑰者">持鑰者</h1>
     <p class="muted" data-kh="配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。">配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。</p>
 
@@ -283,6 +283,7 @@
       const current=++revision;
       Object.assign(state,{uid:user?.uid||null,member:null,keyholder:null,invite:null,inviteError:"",link:null,invites:[],wearerTasks:[],held:[]});
       for(const id of ["inviteSection","signedOutSection","setupSection","reviewSection","wearerSection","keyholderSection","accountSection","logoutButton"])show($(id),false);
+      show($("homeLink"));
       notice($("pageStatus"),"正在確認登入狀態…");
       try{
         if(inviteCode)await loadInvite();
@@ -292,6 +293,8 @@
         if(memberSnap.exists()&&memberSnap.data().deleted!==true)state.member={uid:user.uid,...memberSnap.data()};
         if(keyholderSnap.exists())state.keyholder={uid:user.uid,...keyholderSnap.data()};
         show($("logoutButton"));
+        // Keyholder-only accounts have no member home; index.html would bounce straight back here.
+        show($("homeLink"),Boolean(state.member||!state.keyholder));
         if(!state.member&&!state.keyholder){show($("pageStatus"),false);show($("setupSection"));render();return}
         await Promise.all([state.member?loadWearer():null,keyholderReviewState()==="approved"?loadHeld():null]);
         if(current!==revision)return;
