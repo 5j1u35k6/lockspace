@@ -66,4 +66,13 @@ test('members an admin asked are locked out until approved; others are not', asy
   // Profile edits still work without touching lockProof.
   await assertSucceeds(updateDoc(doc(db('asked'), 'members', 'asked'), { profile: { displayName: 'new' }, updatedAt: serverTimestamp() }));
 });
+test('only an admin registers their own admin push device', async () => {
+  await seed();
+  const sub = { endpoint: 'https://push.example/1', p256dh: 'k', auth: 'a', updatedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(db('boss'), 'adminPushSubscriptions', 'boss'), sub));
+  await assertFails(setDoc(doc(db('old'), 'adminPushSubscriptions', 'old'), sub));
+  await assertFails(setDoc(doc(db('boss'), 'adminPushSubscriptions', 'other'), sub));
+  await assertFails(getDoc(doc(db('old'), 'adminPushSubscriptions', 'boss')));
+  await assertSucceeds(deleteDoc(doc(db('boss'), 'adminPushSubscriptions', 'boss')));
+});
 test.after(() => env.cleanup());

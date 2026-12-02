@@ -98,3 +98,53 @@ export function eventAllowed(event, preferences) {
 }
 
 export { cleanName };
+
+// Admin pushes (v4.9.0): something new is waiting in the admin console. Sent to every admin
+// device in adminPushSubscriptions/{adminUid}; the admin console is Traditional Chinese only.
+// The text still avoids device wording because it shows on the lock screen.
+export const ADMIN_MESSAGES = {
+  ageCheck: "待審：{name} 送出了年齡查驗。",
+  lockProof: "待審：{name} 送出了會員驗證照片。",
+  report: "待處理：有一筆新的檢舉。",
+  feedback: "待回覆：{name} 送出了問題回饋。",
+  idea: "待審：{name} 提出了任務點子。",
+  accountDeleted: "{name} 刪除了自己的帳號。"
+};
+
+// sources: { ageChecks, lockProofs, reports, feedback, ideas, deletions } (plain objects with id).
+export function buildAdminEvents(sources = {}, adminIds = []) {
+  const items = [];
+  const push = (key, messageKey, name) => items.push({ key, messageKey, vars: { name } });
+  for (const account of sources.ageChecks || []) {
+    if (account.verification?.status !== "pending" || !account.verification?.submittedAt) continue;
+    push(`age:${account.id}:${account.verification.submittedAt}`, "ageCheck", account.profile?.displayName || account.displayName || account.username);
+  }
+  for (const member of sources.lockProofs || []) {
+    if (member.lockProof?.status !== "pending" || !member.lockProof?.submittedAt) continue;
+    push(`lock:${member.id}:${member.lockProof.submittedAt}`, "lockProof", member.profile?.displayName || member.username);
+  }
+  for (const report of sources.reports || []) {
+    if (report.status && report.status !== "open") continue;
+    push(`report:${report.id}`, "report", "");
+  }
+  for (const item of sources.feedback || []) push(`feedback:${item.id}`, "feedback", item.displayName || item.username);
+  for (const idea of sources.ideas || []) {
+    if (idea.status && idea.status !== "pending") continue;
+    push(`idea:${idea.id}`, "idea", idea.displayName);
+  }
+  for (const member of sources.deletions || []) {
+    if (member.deactivation?.method !== "self-delete") continue;
+    push(`deleted:${member.id}:${member.deletedAt}`, "accountDeleted", member.username);
+  }
+  const events = [];
+  for (const item of items) for (const adminId of adminIds) {
+    events.push({ ...item, key: `admin:${adminId}:${item.key}`, type: "admin", recipient: adminId, channel: "admin", url: "admin.html" });
+  }
+  return events;
+}
+
+export function adminPayload(event) {
+  const body = ADMIN_MESSAGES[event.messageKey].replaceAll("{name}", cleanName(event.vars?.name || "會員"));
+  const tagId = event.key.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 100);
+  return { title: "Lockspace 後台", body, url: event.url, tag: `lockspace-admin-${tagId}` };
+}

@@ -25,7 +25,12 @@ self.addEventListener("notificationclick", event => {
   const url = event.notification.data?.url || self.registration.scope;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const open = windows.find(client => client.url.startsWith(self.registration.scope));
+    // Admin-console pushes open admin.html; member pushes reuse any open member page.
+    const target = new URL(url);
+    const same = windows.find(client => new URL(client.url).pathname === target.pathname);
+    if (same) return same.focus();
+    const adminTarget = target.pathname.endsWith("/admin.html");
+    const open = !adminTarget && windows.find(client => client.url.startsWith(self.registration.scope) && !new URL(client.url).pathname.endsWith("/admin.html"));
     if (open) return open.focus();
     return self.clients.openWindow(url);
   })());

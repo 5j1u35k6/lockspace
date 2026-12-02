@@ -1,6 +1,7 @@
 // Sends activity pushes: a wearer uploads today's verification (to their keyholder), a keyholder
 // accepts an invite / assigns a task / reviews a task (to the wearer), a wearer reports a task done
-// (to the keyholder), a report is reviewed (to the reporter), an age check is decided (to the account).
+// (to the keyholder), a report is reviewed (to the reporter), an age check is decided (to the account),
+// and admins hear about anything new waiting in the admin console (adminPushSubscriptions).
 // Runs every 5 minutes as a step of .github/workflows/password-resets.yml (started by cron-job.org).
 // Nothing is written by clients for this: the job reads what changed since its last run and keeps its
 // own cursor in pushEventState/main (no client can read or write it).
@@ -8,7 +9,7 @@
 import { initializeApp, cert } from "firebase-admin/app";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import webpush from "web-push";
-import { buildEvents, eventAllowed, eventPayload, pruneSent, scanWindow } from "./events.mjs";
+import { buildEvents, buildAdminEvents, adminPayload, eventAllowed, eventPayload, pruneSent, scanWindow } from "./events.mjs";
 
 const missing = ["FIREBASE_SERVICE_ACCOUNT", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"].filter(name => !process.env[name]);
 if (missing.length) {
@@ -61,34 +62,56 @@ for (const wearerId of wearerIds) {
   if (link.exists) linksByWearer.set(wearerId, link.data());
 }
 
-const events = buildEvents({ submissions, links, tasksCreated, tasksDone, tasksReviewed, reports, verifications, lockProofs }, linksByWearer)
+// Admin console work: new age checks, lock-wearing proofs, reports, feedback, task ideas, self-deleted accounts.
+// Every query is optional so one missing index never blocks the member pushes above.
+const optional = promise => promise.catch(error => { console.error(`Admin push query failed: ${error?.message || error}`); return []; });
+const adminDevices = await optional(db.collection("adminPushSubscriptions").get().then(rows));
+let adminEvents = [];
+if (adminDevices.length) {
+  const adminIds = (await db.collection("admins").get()).docs.map(item => item.id);
+  const [memberChecks, keyholderChecks, newLockProofs, newReports, newFeedback, newIdeas, deletions] = await Promise.all([
+    optional(recent("members", "verification.submittedAt", ["verification", "profile.displayName", "username"])),
+    optional(recent("keyholders", "verification.submittedAt", ["verification", "displayName", "username"])),
+    optional(recent("members", "lockProof.submittedAt", ["lockProof", "profile.displayName", "username"])),
+    optional(recent("reports", "createdAt", ["status", "createdAt"])),
+    optional(recent("feedback", "createdAtIso", ["displayName", "username", "createdAtIso"])),
+    optional(recent("taskIdeas", "createdAt", ["displayName", "status", "createdAt"])),
+    optional(recent("members", "deletedAt", ["username", "deactivation", "deletedAt"]))
+  ]);
+  const devices = new Set(adminDevices.map(item => item.id));
+  adminEvents = buildAdminEvents({ ageChecks: [...memberChecks, ...keyholderChecks], lockProofs: newLockProofs, reports: newReports,
+    feedback: newFeedback, ideas: newIdeas, deletions }, adminIds.filter(id => devices.has(id)));
+}
+
+const events = [...buildEvents({ submissions, links, tasksCreated, tasksDone, tasksReviewed, reports, verifications, lockProofs }, linksByWearer), ...adminEvents]
   .filter(event => !sent[event.key]);
 let delivered = 0, noDevice = 0, switchedOff = 0, removed = 0, failed = 0;
-const subscriptions = new Map(), preferences = new Map();
+const subscriptions = new Map(), adminSubscriptions = new Map(), preferences = new Map();
 const cached = async (cache, name, uid) => {
   if (!cache.has(uid)) { const snap = await db.collection(name).doc(uid).get(); cache.set(uid, snap.exists ? { ref: snap.ref, data: snap.data() } : null); }
   return cache.get(uid);
 };
 
 for (const event of events) {
-  const subscription = await cached(subscriptions, "pushSubscriptions", event.recipient);
+  const admin = event.channel === "admin";
+  const subscription = admin ? await cached(adminSubscriptions, "adminPushSubscriptions", event.recipient) : await cached(subscriptions, "pushSubscriptions", event.recipient);
   // Handled either way: an event is never sent later, e.g. when the member turns push on tomorrow.
   sent[event.key] = now.toISOString();
   if (!subscription) { noDevice++; continue; }
-  const prefs = await cached(preferences, "memberPreferences", event.recipient);
-  if (!eventAllowed(event, prefs?.data)) { switchedOff++; continue; }
+  const prefs = admin ? null : await cached(preferences, "memberPreferences", event.recipient);
+  if (!admin && !eventAllowed(event, prefs?.data)) { switchedOff++; continue; }
   const data = subscription.data;
   try {
     await webpush.sendNotification(
       { endpoint: data.endpoint, keys: { p256dh: data.p256dh, auth: data.auth } },
-      JSON.stringify(eventPayload(event, data.language)),
+      JSON.stringify(admin ? adminPayload(event) : eventPayload(event, data.language)),
       { TTL: 24 * 60 * 60, urgency: "normal" }
     );
     delivered++;
   } catch (error) {
     if (error?.statusCode === 404 || error?.statusCode === 410) {
       await subscription.ref.delete();
-      subscriptions.set(event.recipient, null);
+      (admin ? adminSubscriptions : subscriptions).set(event.recipient, null);
       removed++;
     } else {
       failed++;
