@@ -59,6 +59,17 @@ await check('push hour range', assertFails(setDoc(doc(alice, 'pushSubscriptions/
 await check('push extra key refused', assertFails(setDoc(doc(alice, 'pushSubscriptions/alice'), { ...push, evil: 1 })));
 await check('bob cannot read push', assertFails(getDoc(doc(bob, 'pushSubscriptions/alice'))));
 await check('push delete', assertSucceeds(deleteDoc(doc(alice, 'pushSubscriptions/alice'))));
+// Activity pushes (v4.5.0): keyholder-only accounts may register a device; per-type opt-out list.
+await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), 'keyholders/kate'), { username: 'kate', verification: { status: 'pending' } }));
+const kate = env.authenticatedContext('kate').firestore();
+const stranger = env.authenticatedContext('nobody').firestore();
+await check('keyholder account can register push', assertSucceeds(setDoc(doc(kate, 'pushSubscriptions/kate'), push)));
+await check('account without profile cannot register push', assertFails(setDoc(doc(stranger, 'pushSubscriptions/nobody'), push)));
+await check('push opt-out list saved', assertSucceeds(setDoc(doc(alice, 'memberPreferences/alice'), { pushOff: ['taskDone', 'reportReviewed'], updatedAt: 'x' })));
+await check('push opt-out merges with task props', assertSucceeds(setDoc(doc(alice, 'memberPreferences/alice'), { taskProps: ['collar'] }, { merge: true })));
+await check('unknown push type refused', assertFails(setDoc(doc(alice, 'memberPreferences/alice'), { pushOff: ['everything'] })));
+await check('keyholder saves push opt-out', assertSucceeds(setDoc(doc(kate, 'memberPreferences/kate'), { pushOff: [] })));
+await check('nobody reads push state', assertFails(getDoc(doc(alice, 'pushEventState/main'))));
 await check('daily task with past date refused', assertFails(setDoc(doc(alice, 'dailyMemberTasks/alice_2026-01-01'), { ownerId: 'alice', taskDate: '2026-01-01', taskCode: 'ABCDEF', type: '驗證任務碼', instruction: 'i', sourceIdeaId: '', createdAt: 'x' })));
 await check('daily task today allowed', assertSucceeds(setDoc(doc(alice, `dailyMemberTasks/alice_${tomorrow3}`.replace(tomorrow3, today)), { ownerId: 'alice', taskDate: today, taskCode: 'ABCDEF', type: '驗證任務碼', instruction: 'i', sourceIdeaId: '', createdAt: 'x' })));
 await env.cleanup();
@@ -66,5 +77,5 @@ await env.cleanup();
 test('streak, push subscription and Taipei date rules', () => {
   const failures = results.filter(r => r[0] === 'FAIL');
   assert.deepEqual(failures, [], failures.map(r => r.join(' | ')).join('\n'));
-  assert.equal(results.length, 28);
+  assert.equal(results.length, 35);
 });

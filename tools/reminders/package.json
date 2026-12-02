@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "send": "node send-reminders.mjs",
-    "broadcast": "node send-broadcast.mjs"
+    "broadcast": "node send-broadcast.mjs",
+    "events": "node send-events.mjs"
   },
   "dependencies": {
     "firebase-admin": "13.10.0",

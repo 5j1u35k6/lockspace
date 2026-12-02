@@ -142,10 +142,19 @@ service cloud.firestore {
       allow read: if signedIn()
         && (request.auth.uid == memberId || isAdmin());
 
+      // pushOff: activity push types this member switched off (push-events.js).
       allow create, update: if signedIn()
         && request.auth.uid == memberId
-        && request.resource.data.keys().hasOnly(["taskProps", "updatedAt"])
-        && request.resource.data.taskProps is list
+        && request.resource.data.keys().hasOnly(["taskProps", "pushOff", "updatedAt"])
+        && (!("pushOff" in request.resource.data)
+          || (request.resource.data.pushOff is list
+            && request.resource.data.pushOff.size() <= 10
+            && request.resource.data.pushOff.hasOnly([
+              "wearerSubmitted", "taskDone", "keyholderJoined", "keyholderTask",
+              "taskReviewed", "reportReviewed", "verificationReviewed"
+            ])))
+        && (!("taskProps" in request.resource.data) || (
+        request.resource.data.taskProps is list
         && request.resource.data.taskProps.size() <= 40
         && request.resource.data.taskProps.hasOnly([
           "collar", "leather-collar", "metal-collar", "dog-tag",
@@ -156,7 +165,7 @@ service cloud.firestore {
           "blindfold", "earmuffs", "mouth-accessory", "paddle", "whip",
           "cane", "crop", "slapper", "feather", "pup-hood", "pup-mask",
           "dog-ears", "dog-tail", "harness", "leather-harness"
-        ]);
+        ])));
 
       allow delete: if signedIn()
         && (request.auth.uid == memberId || isAdmin());
@@ -582,7 +591,9 @@ service cloud.firestore {
     match /pushSubscriptions/{memberId} {
       allow read: if signedIn() && (request.auth.uid == memberId || isAdmin());
 
-      allow create, update: if isRegistered()
+      // Keyholder-only accounts may register a device too (activity pushes only;
+      // the daily reminder sender skips accounts without a member profile).
+      allow create, update: if (isRegistered() || isKeyholderAccount())
         && request.auth.uid == memberId
         && request.resource.data.keys().hasOnly([
           "endpoint", "p256dh", "auth", "timeZone", "reminderHour",

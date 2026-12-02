@@ -1,0 +1,191 @@
+// Activity push notifications (v4.5.0): which events exist, the settings copy shown in
+// the notification settings, and the push text the sender (tools/reminders/send-events.mjs)
+// puts on the lock screen. Shared by index.html, keyholder.html and the sender.
+//
+// Push text is shown on lock screens, so it stays discreet: no lock or device wording.
+
+// Each type can be switched off per member in memberPreferences/{uid}.pushOff.
+export const PUSH_EVENT_TYPES = [
+  "wearerSubmitted", "taskDone",           // to the keyholder
+  "keyholderJoined", "keyholderTask", "taskReviewed", // to the wearer
+  "reportReviewed", "verificationReviewed"  // to anyone
+];
+export const PUSH_EVENT_GROUPS = [
+  { key: "asWearer", types: ["keyholderJoined", "keyholderTask", "taskReviewed"] },
+  { key: "asKeyholder", types: ["wearerSubmitted", "taskDone"] },
+  { key: "account", types: ["reportReviewed", "verificationReviewed"] }
+];
+
+export const PUSH_LANGUAGES = ["zh-Hant", "en", "ja", "ko", "vi", "ms", "fil"];
+
+// Settings copy (notification settings dialog on index.html and the panel on keyholder.html).
+const SETTINGS = {
+  "zh-Hant": {
+    menu: "推播通知", title: "推播通知", close: "關閉",
+    intro: "選擇要收到哪些通知。事件發生後約 5 分鐘內送達這個裝置。",
+    off: "這個裝置還沒開啟推播通知。", on: "這個裝置已開啟推播通知。",
+    enable: "開啟推播通知", disable: "關閉推播通知", working: "處理中…",
+    saved: "已儲存。", saveFailed: "無法儲存，請稍後再試。",
+    ios: "iPhone／iPad 請先用 Safari「加入主畫面」，再從主畫面開啟 Lockspace，才能開啟推播。",
+    unsupported: "這個瀏覽器不支援推播通知。", denied: "通知權限已被封鎖，請到瀏覽器設定允許 Lockspace 發送通知。", failed: "推播設定失敗，請稍後再試。",
+    asWearer: "我的持鑰者", asKeyholder: "我持有鑰匙的配戴者", account: "帳號",
+    wearerSubmitted: "配戴者上傳今日驗證", taskDone: "配戴者回報任務完成",
+    keyholderJoined: "持鑰者接受我的邀請", keyholderTask: "持鑰者指派新任務", taskReviewed: "持鑰者確認任務結果",
+    reportReviewed: "我的檢舉處理結果", verificationReviewed: "年齡查驗結果"
+  },
+  en: {
+    menu: "Notifications", title: "Push notifications", close: "Close",
+    intro: "Choose what you want to be notified about. Notifications reach this device about 5 minutes after it happens.",
+    off: "Push notifications are off on this device.", on: "Push notifications are on for this device.",
+    enable: "Turn on push notifications", disable: "Turn off push notifications", working: "Working…",
+    saved: "Saved.", saveFailed: "Could not save. Please try again later.",
+    ios: "On iPhone or iPad, add Lockspace to your Home Screen in Safari and open it from there to turn on notifications.",
+    unsupported: "This browser does not support push notifications.", denied: "Notifications are blocked. Allow them for Lockspace in your browser settings.", failed: "Could not set up notifications. Please try again later.",
+    asWearer: "My keyholder", asKeyholder: "Wearers whose key I hold", account: "Account",
+    wearerSubmitted: "A wearer uploads today's verification", taskDone: "A wearer reports a task done",
+    keyholderJoined: "My keyholder accepts my invite", keyholderTask: "My keyholder assigns a task", taskReviewed: "My keyholder reviews a task",
+    reportReviewed: "Updates on my reports", verificationReviewed: "Age check result"
+  },
+  ja: {
+    menu: "プッシュ通知", title: "プッシュ通知", close: "閉じる",
+    intro: "受け取る通知を選んでください。出来事から約5分以内にこの端末へ届きます。",
+    off: "この端末ではプッシュ通知がオフです。", on: "この端末ではプッシュ通知がオンです。",
+    enable: "プッシュ通知をオン", disable: "プッシュ通知をオフ", working: "処理中…",
+    saved: "保存しました。", saveFailed: "保存できませんでした。後でもう一度お試しください。",
+    ios: "iPhone／iPadではSafariで「ホーム画面に追加」し、ホーム画面から開くと通知を有効にできます。",
+    unsupported: "このブラウザはプッシュ通知に対応していません。", denied: "通知がブロックされています。ブラウザ設定でLockspaceの通知を許可してください。", failed: "通知を設定できませんでした。後でもう一度お試しください。",
+    asWearer: "私のキーホルダー", asKeyholder: "鍵を預かっている装着者", account: "アカウント",
+    wearerSubmitted: "装着者が今日の認証をアップロード", taskDone: "装着者がタスク完了を報告",
+    keyholderJoined: "キーホルダーが招待を承認", keyholderTask: "キーホルダーが新しいタスクを指示", taskReviewed: "キーホルダーがタスク結果を確認",
+    reportReviewed: "通報の処理結果", verificationReviewed: "年齢確認の結果"
+  },
+  ko: {
+    menu: "푸시 알림", title: "푸시 알림", close: "닫기",
+    intro: "받을 알림을 선택하세요. 일이 생긴 뒤 약 5분 안에 이 기기로 전달됩니다.",
+    off: "이 기기에서 푸시 알림이 꺼져 있습니다.", on: "이 기기에서 푸시 알림이 켜져 있습니다.",
+    enable: "푸시 알림 켜기", disable: "푸시 알림 끄기", working: "처리 중…",
+    saved: "저장했습니다.", saveFailed: "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    ios: "iPhone/iPad에서는 Safari에서 '홈 화면에 추가'한 뒤 홈 화면에서 열어야 알림을 켤 수 있습니다.",
+    unsupported: "이 브라우저는 푸시 알림을 지원하지 않습니다.", denied: "알림이 차단되어 있습니다. 브라우저 설정에서 Lockspace 알림을 허용해 주세요.", failed: "알림을 설정하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    asWearer: "나의 키홀더", asKeyholder: "내가 열쇠를 가진 착용자", account: "계정",
+    wearerSubmitted: "착용자가 오늘의 인증을 업로드", taskDone: "착용자가 과제 완료를 보고",
+    keyholderJoined: "키홀더가 초대를 수락", keyholderTask: "키홀더가 새 과제를 지정", taskReviewed: "키홀더가 과제 결과를 확인",
+    reportReviewed: "내 신고 처리 결과", verificationReviewed: "연령 확인 결과"
+  },
+  vi: {
+    menu: "Thông báo đẩy", title: "Thông báo đẩy", close: "Đóng",
+    intro: "Chọn những thông báo bạn muốn nhận. Thông báo đến thiết bị này khoảng 5 phút sau khi sự việc xảy ra.",
+    off: "Thông báo đẩy đang tắt trên thiết bị này.", on: "Thông báo đẩy đang bật trên thiết bị này.",
+    enable: "Bật thông báo đẩy", disable: "Tắt thông báo đẩy", working: "Đang xử lý…",
+    saved: "Đã lưu.", saveFailed: "Không thể lưu. Vui lòng thử lại sau.",
+    ios: "Trên iPhone/iPad, hãy dùng Safari để “Thêm vào Màn hình chính” rồi mở Lockspace từ đó để bật thông báo.",
+    unsupported: "Trình duyệt này không hỗ trợ thông báo đẩy.", denied: "Thông báo đang bị chặn. Hãy cho phép Lockspace trong cài đặt trình duyệt.", failed: "Không thể bật thông báo. Vui lòng thử lại sau.",
+    asWearer: "Người giữ khóa của tôi", asKeyholder: "Người đeo mà tôi giữ khóa", account: "Tài khoản",
+    wearerSubmitted: "Người đeo tải lên xác minh hôm nay", taskDone: "Người đeo báo đã xong nhiệm vụ",
+    keyholderJoined: "Người giữ khóa chấp nhận lời mời", keyholderTask: "Người giữ khóa giao nhiệm vụ mới", taskReviewed: "Người giữ khóa xem xét nhiệm vụ",
+    reportReviewed: "Kết quả xử lý báo cáo của tôi", verificationReviewed: "Kết quả kiểm tra tuổi"
+  },
+  ms: {
+    menu: "Pemberitahuan tolak", title: "Pemberitahuan tolak", close: "Tutup",
+    intro: "Pilih pemberitahuan yang anda mahu terima. Ia sampai ke peranti ini kira-kira 5 minit selepas sesuatu berlaku.",
+    off: "Pemberitahuan tolak dimatikan pada peranti ini.", on: "Pemberitahuan tolak dihidupkan pada peranti ini.",
+    enable: "Hidupkan pemberitahuan tolak", disable: "Matikan pemberitahuan tolak", working: "Sedang diproses…",
+    saved: "Disimpan.", saveFailed: "Tidak dapat disimpan. Sila cuba lagi nanti.",
+    ios: "Pada iPhone/iPad, tambah Lockspace ke Skrin Utama melalui Safari dan buka dari situ untuk menghidupkan pemberitahuan.",
+    unsupported: "Pelayar ini tidak menyokong pemberitahuan tolak.", denied: "Pemberitahuan disekat. Benarkan Lockspace dalam tetapan pelayar.", failed: "Pemberitahuan tidak dapat disediakan. Sila cuba lagi nanti.",
+    asWearer: "Pemegang kunci saya", asKeyholder: "Pemakai yang kuncinya saya pegang", account: "Akaun",
+    wearerSubmitted: "Pemakai memuat naik pengesahan hari ini", taskDone: "Pemakai melaporkan tugasan selesai",
+    keyholderJoined: "Pemegang kunci menerima jemputan saya", keyholderTask: "Pemegang kunci memberi tugasan baharu", taskReviewed: "Pemegang kunci menyemak tugasan",
+    reportReviewed: "Keputusan laporan saya", verificationReviewed: "Keputusan semakan umur"
+  },
+  fil: {
+    menu: "Push notification", title: "Push notification", close: "Isara",
+    intro: "Piliin kung aling notification ang gusto mong matanggap. Darating ito sa device na ito mga 5 minuto matapos mangyari.",
+    off: "Naka-off ang push notification sa device na ito.", on: "Naka-on ang push notification sa device na ito.",
+    enable: "I-on ang push notification", disable: "I-off ang push notification", working: "Pinoproseso…",
+    saved: "Na-save.", saveFailed: "Hindi na-save. Pakisubukan muli mamaya.",
+    ios: "Sa iPhone/iPad, idagdag ang Lockspace sa Home Screen gamit ang Safari at buksan ito mula roon para ma-on ang notification.",
+    unsupported: "Hindi sinusuportahan ng browser na ito ang push notification.", denied: "Naka-block ang notifications. Payagan ang Lockspace sa settings ng browser.", failed: "Hindi na-set up ang notification. Pakisubukan muli mamaya.",
+    asWearer: "Ang keyholder ko", asKeyholder: "Mga wearer na hawak ko ang susi", account: "Account",
+    wearerSubmitted: "Nag-upload ang wearer ng verification ngayon", taskDone: "Iniulat ng wearer na tapos ang task",
+    keyholderJoined: "Tinanggap ng keyholder ang imbitasyon ko", keyholderTask: "Nagbigay ang keyholder ng bagong task", taskReviewed: "Sinuri ng keyholder ang task",
+    reportReviewed: "Resulta ng report ko", verificationReviewed: "Resulta ng age check"
+  }
+};
+
+export function pushSettingsText(language, key) {
+  return (SETTINGS[language] || SETTINGS["zh-Hant"])[key] ?? SETTINGS["zh-Hant"][key] ?? key;
+}
+
+// Lock-screen text. {name} is a display name, {date} a due date (YYYY-MM-DD).
+const MESSAGES = {
+  "zh-Hant": {
+    wearerSubmitted: "{name} 剛上傳了今天的驗證。", taskDone: "{name} 回報任務已完成，等你確認。",
+    keyholderJoined: "{name} 已接受你的邀請。", keyholderTask: "你收到一項新任務，期限 {date}。",
+    taskApproved: "你回報的任務已確認通過。", taskRejected: "你回報的任務未通過，請查看。",
+    reportAccepted: "你的檢舉已處理：已採納，謝謝你。", reportRejected: "你的檢舉已處理：未採納。",
+    verificationApproved: "你的年齡查驗已通過，歡迎加入。", verificationRejected: "你的年齡查驗未通過，請重新上傳。"
+  },
+  en: {
+    wearerSubmitted: "{name} just uploaded today's verification.", taskDone: "{name} reported a task done. It's waiting for you.",
+    keyholderJoined: "{name} accepted your invite.", keyholderTask: "You have a new task, due {date}.",
+    taskApproved: "The task you reported was approved.", taskRejected: "The task you reported was not approved. Take a look.",
+    reportAccepted: "Your report was reviewed and upheld. Thank you.", reportRejected: "Your report was reviewed and not upheld.",
+    verificationApproved: "Your age check passed. Welcome!", verificationRejected: "Your age check did not pass. Please upload again."
+  },
+  ja: {
+    wearerSubmitted: "{name}さんが今日の認証をアップロードしました。", taskDone: "{name}さんがタスク完了を報告しました。確認してください。",
+    keyholderJoined: "{name}さんが招待を承認しました。", keyholderTask: "新しいタスクが届きました。期限は{date}です。",
+    taskApproved: "報告したタスクが承認されました。", taskRejected: "報告したタスクは承認されませんでした。確認してください。",
+    reportAccepted: "通報が処理されました：採用されました。ありがとうございます。", reportRejected: "通報が処理されました：不採用でした。",
+    verificationApproved: "年齢確認が完了しました。ようこそ。", verificationRejected: "年齢確認が通りませんでした。もう一度アップロードしてください。"
+  },
+  ko: {
+    wearerSubmitted: "{name}님이 오늘의 인증을 업로드했습니다.", taskDone: "{name}님이 과제 완료를 보고했습니다. 확인해 주세요.",
+    keyholderJoined: "{name}님이 초대를 수락했습니다.", keyholderTask: "새 과제가 도착했습니다. 기한은 {date}입니다.",
+    taskApproved: "보고한 과제가 승인되었습니다.", taskRejected: "보고한 과제가 승인되지 않았습니다. 확인해 주세요.",
+    reportAccepted: "신고가 처리되었습니다: 채택되었습니다. 감사합니다.", reportRejected: "신고가 처리되었습니다: 채택되지 않았습니다.",
+    verificationApproved: "연령 확인이 통과되었습니다. 환영합니다.", verificationRejected: "연령 확인이 통과되지 않았습니다. 다시 업로드해 주세요."
+  },
+  vi: {
+    wearerSubmitted: "{name} vừa tải lên xác minh hôm nay.", taskDone: "{name} báo đã xong một nhiệm vụ, đang chờ bạn xác nhận.",
+    keyholderJoined: "{name} đã chấp nhận lời mời của bạn.", keyholderTask: "Bạn có nhiệm vụ mới, hạn {date}.",
+    taskApproved: "Nhiệm vụ bạn báo cáo đã được duyệt.", taskRejected: "Nhiệm vụ bạn báo cáo chưa được duyệt. Hãy xem lại.",
+    reportAccepted: "Báo cáo của bạn đã được xử lý và chấp nhận. Cảm ơn bạn.", reportRejected: "Báo cáo của bạn đã được xử lý và không được chấp nhận.",
+    verificationApproved: "Bạn đã qua kiểm tra tuổi. Chào mừng bạn!", verificationRejected: "Bạn chưa qua kiểm tra tuổi. Vui lòng tải lên lại."
+  },
+  ms: {
+    wearerSubmitted: "{name} baru memuat naik pengesahan hari ini.", taskDone: "{name} melaporkan tugasan selesai dan menunggu semakan anda.",
+    keyholderJoined: "{name} telah menerima jemputan anda.", keyholderTask: "Anda menerima tugasan baharu, tarikh akhir {date}.",
+    taskApproved: "Tugasan yang anda laporkan telah diluluskan.", taskRejected: "Tugasan yang anda laporkan tidak diluluskan. Sila semak.",
+    reportAccepted: "Laporan anda telah disemak dan diterima. Terima kasih.", reportRejected: "Laporan anda telah disemak dan tidak diterima.",
+    verificationApproved: "Semakan umur anda lulus. Selamat datang!", verificationRejected: "Semakan umur anda tidak lulus. Sila muat naik semula."
+  },
+  fil: {
+    wearerSubmitted: "Kaka-upload lang ni {name} ng verification ngayon.", taskDone: "Iniulat ni {name} na tapos ang task. Hinihintay ka niya.",
+    keyholderJoined: "Tinanggap ni {name} ang imbitasyon mo.", keyholderTask: "May bago kang task, hanggang {date}.",
+    taskApproved: "Naaprubahan ang task na iniulat mo.", taskRejected: "Hindi naaprubahan ang task na iniulat mo. Tingnan mo.",
+    reportAccepted: "Nasuri at tinanggap ang report mo. Salamat.", reportRejected: "Nasuri ang report mo at hindi ito tinanggap.",
+    verificationApproved: "Pumasa ang age check mo. Maligayang pagdating!", verificationRejected: "Hindi pumasa ang age check mo. Paki-upload muli."
+  }
+};
+export const PUSH_MESSAGE_KEYS = Object.keys(MESSAGES["zh-Hant"]);
+
+// Display names come from members; keep them short and on one line.
+export function cleanName(value) {
+  const name = String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  return name || "Lockspace";
+}
+
+export function pushEventMessage(language, key, vars = {}) {
+  const copy = MESSAGES[language] || MESSAGES["zh-Hant"];
+  const template = copy[key] ?? MESSAGES["zh-Hant"][key];
+  if (!template) throw new Error(`unknown-message:${key}`);
+  const body = template.replaceAll("{name}", cleanName(vars.name)).replaceAll("{date}", String(vars.date || ""));
+  return body;
+}
+
+// Off-list stored in memberPreferences/{uid}.pushOff: only known types, no repeats.
+export function normalizePushOff(list) {
+  return [...new Set((Array.isArray(list) ? list : []).filter(type => PUSH_EVENT_TYPES.includes(type)))];
+}

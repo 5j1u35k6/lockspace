@@ -2,6 +2,15 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.5.0 — 2026-12-02
+
+- Activity pushes, sent within about 5 minutes: a wearer uploads today's verification (to their keyholder), a keyholder accepts the invite, assigns a task or approves/rejects a reported task (to the wearer), a wearer reports a keyholder task done (to the keyholder), an admin decides a report (to the reporter), an admin approves or rejects an age check (to the member or keyholder). Lock-screen text stays discreet and comes in the 7 languages (`push-events.js`).
+- Sender: `tools/reminders/send-events.mjs`, run as an extra step of `password-resets.yml` (already started every 5 minutes by cron-job.org; no new scheduler). Clients write nothing new: the job reads documents created or reviewed since its last run (20-minute overlap, because `createdAt` comes from the member's clock) and remembers what it sent in `pushEventState/main` (2 days). It exits quietly without the VAPID settings and never blocks password resets.
+- Notification settings: 我的帳號 → 推播通知 (index.html) and a 推播通知 panel on keyholder.html (`push-settings.js`): turn this device's push on/off and switch each kind off. Switched-off kinds are stored in `memberPreferences/{uid}.pushOff`.
+- Keyholder-only accounts can now turn on push (`pushSubscriptions` rule allows `keyholders/{uid}` accounts); the daily reminder sender skips accounts with no member profile. Keyholder sign-out and account deletion remove the device subscription.
+- Admin console stamps `verification.reviewedAt` (server time) when approving or rejecting an age check. keyholder.html resubmits a proof with `mergeFields` so that stamp does not linger.
+- `firestore.rules`: `memberPreferences` accepts `pushOff` (known types only) and no longer requires `taskProps`.
+
 ## 4.4.1 — 2026-12-02
 
 - Keyholder page: hide 「← 回首頁」 for keyholder-only accounts. They have no member home, so index.html flashed the age gate and signup screen and then redirected straight back to keyholder.html.

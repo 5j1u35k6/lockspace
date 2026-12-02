@@ -31,6 +31,9 @@ for (const item of subscriptions.docs) {
     const timeZone = isValidTimeZone(streak?.timeZone) ? streak.timeZone : subscription.timeZone;
     const due = reminderDue({ ...subscription, timeZone }, streak, now);
     if (!due) { skipped++; continue; }
+    // Keyholder-only accounts can turn on push (for activity pushes) but have no daily task.
+    const member = await db.collection("members").doc(uid).get();
+    if (!member.exists || member.get("deleted") === true) { skipped++; continue; }
     // The streak write is best-effort on the client, so confirm against the submission itself.
     // select() keeps the photo out of the read.
     const submitted = await db.collection("submissions")
