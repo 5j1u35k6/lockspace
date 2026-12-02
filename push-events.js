@@ -21,6 +21,7 @@ export const PUSH_LANGUAGES = ["zh-Hant", "en", "ja", "ko", "vi", "ms", "fil"];
 // Settings copy (notification settings dialog on index.html and the panel on keyholder.html).
 const SETTINGS = {
   "zh-Hant": {
+    deviceTitle: "這台裝置的推播", onShort: "已開啟，通知會送到這台裝置", offShort: "尚未開啟，開啟後才收得到通知", offHint: "先開啟上方的推播，下面選的通知才會送到這台裝置。", dailyHint: "另外，晚上 9 點還沒交任務時也會提醒你。", wearerSubmittedHint: "配戴者交了今天的驗證照片時", taskDoneHint: "配戴者回報完成，等你確認", keyholderJoinedHint: "對方用邀請連結成為你的持鑰者時", keyholderTaskHint: "持鑰者給你新任務與期限時", taskReviewedHint: "你回報的任務通過或未通過時", reportReviewedHint: "管理員處理完你的檢舉時", verificationReviewedHint: "年齡查驗通過或需要重新上傳時",
     menu: "推播通知", title: "推播通知", close: "關閉",
     intro: "選擇要收到哪些通知。事件發生後約 5 分鐘內送達這個裝置。",
     off: "這個裝置還沒開啟推播通知。", on: "這個裝置已開啟推播通知。",
@@ -34,6 +35,7 @@ const SETTINGS = {
     reportReviewed: "我的檢舉處理結果", verificationReviewed: "年齡查驗結果"
   },
   en: {
+    deviceTitle: "Push on this device", onShort: "On. Notifications come to this device", offShort: "Off. Turn it on to get notifications", offHint: "Turn on push above so the notifications you pick below reach this device.", dailyHint: "You'll also get a reminder at 9 PM if today's task isn't in.", wearerSubmittedHint: "When a wearer sends today's verification photo", taskDoneHint: "A wearer finished a task and waits for you", keyholderJoinedHint: "When someone accepts your invite link", keyholderTaskHint: "When your keyholder gives you a task and due date", taskReviewedHint: "When a task you reported is approved or not", reportReviewedHint: "When an admin has handled your report", verificationReviewedHint: "When your age check passes or needs a new upload",
     menu: "Notifications", title: "Push notifications", close: "Close",
     intro: "Choose what you want to be notified about. Notifications reach this device about 5 minutes after it happens.",
     off: "Push notifications are off on this device.", on: "Push notifications are on for this device.",
@@ -47,6 +49,7 @@ const SETTINGS = {
     reportReviewed: "Updates on my reports", verificationReviewed: "Age check result"
   },
   ja: {
+    deviceTitle: "この端末のプッシュ通知", onShort: "オン：この端末に通知が届きます", offShort: "オフ：オンにすると通知が届きます", offHint: "上のプッシュ通知をオンにすると、下で選んだ通知がこの端末に届きます。", dailyHint: "今日のタスクが未提出なら、夜9時にもお知らせします。", wearerSubmittedHint: "装着者が今日の認証写真を送ったとき", taskDoneHint: "装着者がタスク完了を報告し、確認を待っています", keyholderJoinedHint: "招待リンクから相手がキーホルダーになったとき", keyholderTaskHint: "キーホルダーから新しいタスクと期限が届いたとき", taskReviewedHint: "報告したタスクが承認・非承認されたとき", reportReviewedHint: "管理者が通報を処理したとき", verificationReviewedHint: "年齢確認が完了、または再アップロードが必要なとき",
     menu: "プッシュ通知", title: "プッシュ通知", close: "閉じる",
     intro: "受け取る通知を選んでください。出来事から約5分以内にこの端末へ届きます。",
     off: "この端末ではプッシュ通知がオフです。", on: "この端末ではプッシュ通知がオンです。",
@@ -60,6 +63,7 @@ const SETTINGS = {
     reportReviewed: "通報の処理結果", verificationReviewed: "年齢確認の結果"
   },
   ko: {
+    deviceTitle: "이 기기의 푸시 알림", onShort: "켜짐: 이 기기로 알림이 옵니다", offShort: "꺼짐: 켜야 알림을 받을 수 있어요", offHint: "위의 푸시 알림을 켜야 아래에서 고른 알림이 이 기기로 옵니다.", dailyHint: "오늘 과제를 제출하지 않았다면 밤 9시에도 알려 드려요.", wearerSubmittedHint: "착용자가 오늘의 인증 사진을 보냈을 때", taskDoneHint: "착용자가 과제 완료를 보고하고 확인을 기다릴 때", keyholderJoinedHint: "상대가 초대 링크로 키홀더가 되었을 때", keyholderTaskHint: "키홀더가 새 과제와 기한을 줄 때", taskReviewedHint: "보고한 과제가 승인되거나 거절될 때", reportReviewedHint: "관리자가 신고를 처리했을 때", verificationReviewedHint: "연령 확인이 통과되거나 다시 올려야 할 때",
     menu: "푸시 알림", title: "푸시 알림", close: "닫기",
     intro: "받을 알림을 선택하세요. 일이 생긴 뒤 약 5분 안에 이 기기로 전달됩니다.",
     off: "이 기기에서 푸시 알림이 꺼져 있습니다.", on: "이 기기에서 푸시 알림이 켜져 있습니다.",
@@ -73,6 +77,7 @@ const SETTINGS = {
     reportReviewed: "내 신고 처리 결과", verificationReviewed: "연령 확인 결과"
   },
   vi: {
+    deviceTitle: "Thông báo đẩy trên thiết bị này", onShort: "Đang bật: thông báo sẽ đến thiết bị này", offShort: "Đang tắt: bật lên để nhận thông báo", offHint: "Bật thông báo đẩy ở trên để các thông báo bạn chọn bên dưới đến được thiết bị này.", dailyHint: "Bạn cũng sẽ được nhắc lúc 9 giờ tối nếu chưa nộp nhiệm vụ hôm nay.", wearerSubmittedHint: "Khi người đeo gửi ảnh xác minh hôm nay", taskDoneHint: "Người đeo báo xong nhiệm vụ, chờ bạn xác nhận", keyholderJoinedHint: "Khi ai đó nhận lời mời qua liên kết của bạn", keyholderTaskHint: "Khi người giữ khóa giao nhiệm vụ và hạn chót", taskReviewedHint: "Khi nhiệm vụ bạn báo cáo được duyệt hay không", reportReviewedHint: "Khi quản trị viên xử lý xong báo cáo của bạn", verificationReviewedHint: "Khi kiểm tra tuổi đạt hoặc cần tải lên lại",
     menu: "Thông báo đẩy", title: "Thông báo đẩy", close: "Đóng",
     intro: "Chọn những thông báo bạn muốn nhận. Thông báo đến thiết bị này khoảng 5 phút sau khi sự việc xảy ra.",
     off: "Thông báo đẩy đang tắt trên thiết bị này.", on: "Thông báo đẩy đang bật trên thiết bị này.",
@@ -86,6 +91,7 @@ const SETTINGS = {
     reportReviewed: "Kết quả xử lý báo cáo của tôi", verificationReviewed: "Kết quả kiểm tra tuổi"
   },
   ms: {
+    deviceTitle: "Pemberitahuan tolak pada peranti ini", onShort: "Hidup: pemberitahuan sampai ke peranti ini", offShort: "Mati: hidupkan untuk menerima pemberitahuan", offHint: "Hidupkan pemberitahuan tolak di atas supaya pemberitahuan yang anda pilih di bawah sampai ke peranti ini.", dailyHint: "Anda juga akan diingatkan pada pukul 9 malam jika tugasan hari ini belum dihantar.", wearerSubmittedHint: "Apabila pemakai menghantar foto pengesahan hari ini", taskDoneHint: "Pemakai selesai tugasan dan menunggu semakan anda", keyholderJoinedHint: "Apabila seseorang menerima pautan jemputan anda", keyholderTaskHint: "Apabila pemegang kunci memberi tugasan dan tarikh akhir", taskReviewedHint: "Apabila tugasan yang dilaporkan diluluskan atau tidak", reportReviewedHint: "Apabila pentadbir selesai menyemak laporan anda", verificationReviewedHint: "Apabila semakan umur lulus atau perlu dimuat naik semula",
     menu: "Pemberitahuan tolak", title: "Pemberitahuan tolak", close: "Tutup",
     intro: "Pilih pemberitahuan yang anda mahu terima. Ia sampai ke peranti ini kira-kira 5 minit selepas sesuatu berlaku.",
     off: "Pemberitahuan tolak dimatikan pada peranti ini.", on: "Pemberitahuan tolak dihidupkan pada peranti ini.",
@@ -99,6 +105,7 @@ const SETTINGS = {
     reportReviewed: "Keputusan laporan saya", verificationReviewed: "Keputusan semakan umur"
   },
   fil: {
+    deviceTitle: "Push sa device na ito", onShort: "Naka-on: darating ang notification dito", offShort: "Naka-off: i-on para makatanggap", offHint: "I-on ang push sa itaas para dumating sa device na ito ang mga napili mo sa ibaba.", dailyHint: "Paaalalahanan ka rin nang 9 PM kung hindi pa naipapasa ang task ngayon.", wearerSubmittedHint: "Kapag nagpadala ang wearer ng verification photo ngayon", taskDoneHint: "Tapos na ang task ng wearer at hinihintay ka", keyholderJoinedHint: "Kapag may tumanggap ng invite link mo", keyholderTaskHint: "Kapag binigyan ka ng keyholder ng task at deadline", taskReviewedHint: "Kapag naaprubahan o hindi ang iniulat mong task", reportReviewedHint: "Kapag naasikaso na ng admin ang report mo", verificationReviewedHint: "Kapag pumasa ang age check o kailangang mag-upload muli",
     menu: "Push notification", title: "Push notification", close: "Isara",
     intro: "Piliin kung aling notification ang gusto mong matanggap. Darating ito sa device na ito mga 5 minuto matapos mangyari.",
     off: "Naka-off ang push notification sa device na ito.", on: "Naka-on ang push notification sa device na ito.",

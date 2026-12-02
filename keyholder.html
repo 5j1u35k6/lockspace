@@ -39,9 +39,6 @@
     @media(max-width:560px){body{padding:14px}.card{padding:19px 16px}.row{grid-template-columns:1fr}.actions .button{flex:1}.invite-link{flex-direction:column}}
     .push-dialog{width:min(460px,calc(100% - 28px));max-height:90dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}.push-dialog::backdrop{background:#000b}
     .push-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #ffffff18}.push-dialog-head h2{margin:0;font-size:17px}.push-dialog .push-settings{padding:4px 16px 16px}
-    .push-settings .push-device{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.push-settings .push-device-state{margin:0;font-size:14px}
-    .push-settings .push-type-group{margin:14px 0 0;padding:0;border:0}.push-settings .push-type-group legend{padding:0;color:var(--muted);font-size:13px;font-weight:700}
-    .push-settings .check-row{margin:10px 0}.push-settings .push-settings-note{margin:6px 0 0;color:var(--lime);font-size:13px}
     /* Instant tap feedback on every control. */
   html{-webkit-tap-highlight-color:transparent}button,a,summary,label{touch-action:manipulation}button:not(:disabled):active,a:active{transform:scale(.97);filter:brightness(1.18)}
 </style>
@@ -158,8 +155,8 @@
     document.addEventListener("touchstart", () => {}, { passive: true });
     import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
     import { keyholderCopy } from "./keyholder-copy.js?v=0.36.1";
-    import { createPushSettings } from "./push-settings.js?v=4.6.4";
-    import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=4.6.4";
+    import { createPushSettings } from "./push-settings.js?v=4.6.5";
+    import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=4.6.5";
     import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=0.28.1";
 
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
@@ -170,7 +167,7 @@
     const PUSH_PUBLIC_KEY="BGpb_zRIeD_sEEIyweB8qeMnjAFzS3c3p02iid9SDlWqy57ehS000hDEwZ9UKCA_KjDnyoGEs_safmn1teCSJ_E";
     const pageLanguage=()=>window.LockspaceI18n?.language()||"zh-Hant";
     // Keyholder-only accounts only see the keyholder and account pushes.
-    const pushSettings=createPushSettings({root:$("pushSettingsBody"),db,publicKey:PUSH_PUBLIC_KEY,fs:{doc,getDoc,setDoc,deleteDoc,serverTimestamp},language:pageLanguage,
+    const pushSettings=createPushSettings({root:$("pushSettingsBody"),showDaily:()=>Boolean(state.member),db,publicKey:PUSH_PUBLIC_KEY,fs:{doc,getDoc,setDoc,deleteDoc,serverTimestamp},language:pageLanguage,
       groups:()=>state.member?PUSH_EVENT_GROUPS:PUSH_EVENT_GROUPS.filter(group=>group.key!=="asWearer")});
 
     // Page copy in all seven languages lives in keyholder-copy.js.
