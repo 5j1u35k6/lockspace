@@ -256,6 +256,9 @@ input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px
 .review-actions { flex-wrap: wrap; }
 .review-actions .button { min-height: 44px; }
 .dialog, dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); }
+/* Scrolling inside a pop-up never carries on to the page behind it. */
+dialog, .account-menu .header-actions { overscroll-behavior: contain; }
+dialog::backdrop { overscroll-behavior: contain; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
 @media (min-width: 900px) {
   #authPage.auth-page { max-width: 1180px; padding: 42px 32px; grid-template-columns: minmax(0,1.1fr) minmax(340px,.9fr); gap: 56px; }
