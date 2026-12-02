@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.9.1 — 2026-12-02
+
+- Android: installing the admin console replaced the member app. `admin.webmanifest` now has its own `id` (`./admin.html?app=admin`), start URL and scope (`./admin.html`), and `manifest.webmanifest` states its id (`./`, same as before) explicitly, so Chrome installs them as two apps. `admin.html` registers `sw.js` on load.
+
 ## 4.9.0 — 2026-12-02
 
 - Admin console as a home-screen app: `admin.webmanifest` (start `admin.html`, name LS 後台) plus Apple meta tags in `admin.html`.

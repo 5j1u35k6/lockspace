@@ -40,7 +40,9 @@ test('admin console can be installed and turn pushes on', () => {
   assert.match(admin, /<link rel="manifest" href="admin.webmanifest">/);
   assert.match(admin, /doc\(db, "adminPushSubscriptions", uid\)/);
   const manifest = JSON.parse(read('../admin.webmanifest'));
-  assert.equal(manifest.start_url, './admin.html');
+  assert.equal(manifest.start_url, './admin.html?app=admin');
+  assert.equal(manifest.scope, './admin.html', 'own scope so Android installs it beside the member app');
+  assert.notEqual(manifest.id, JSON.parse(read('../manifest.webmanifest')).id);
   assert.match(read('../firestore.rules'), /match \/adminPushSubscriptions\/\{adminId\}/);
   assert.match(read('../tools/reminders/send-events.mjs'), /adminPushSubscriptions/);
 });
