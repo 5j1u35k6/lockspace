@@ -1,15 +1,15 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.6.0";
-    import { createOnboarding } from "./onboarding.js?v=4.6.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.6.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.6.1";
+    import { createOnboarding } from "./onboarding.js?v=4.6.1";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.6.1";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.6.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.6.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.6.1";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.6.1";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.6.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.6.1";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.6.0";
-    import { pushSettingsText } from "./push-events.js?v=4.6.0";
+    import { createPushSettings } from "./push-settings.js?v=4.6.1";
+    import { pushSettingsText } from "./push-events.js?v=4.6.1";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -161,8 +161,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.6.0";
+    const APP_VERSION = "4.6.1";
     const RELEASE_NOTES = [
+      { version:"4.6.1", date:"2026-12-02", changes:["修正重新整理後首頁兩張大卡片偶爾超出畫面底部"] },
       { version:"4.6.0", date:"2026-12-02", changes:["所有推播（每日提醒、活動通知、官方公告）都會依你在網站選擇的語言顯示；切換語言後，推播也會跟著改。"] },
       { version:"4.5.0", date:"2026-12-02", changes:["新增活動推播：配戴者上傳驗證、持鑰者接受邀請或指派任務、任務審核結果、檢舉處理進度、年齡查驗結果，都會在約 5 分鐘內推播通知。可在「我的帳號 → 推播通知」選擇要收到哪些通知。"] },
       { version:"4.4.1", date:"2026-12-02", changes:["持鑰者專用帳號的持鑰者頁面不再顯示「回首頁」，避免點了之後閃過年齡警告又跳回原頁。"] },
@@ -1231,6 +1232,9 @@
         if (top > 0 && top !== last) { last = top; document.documentElement.style.setProperty("--hero-top", `${top}px`); }
       };
       new ResizeObserver(measure).observe(bar);
+      addEventListener("resize", measure, { passive: true });
+      addEventListener("pageshow", measure);
+      document.fonts?.ready.then(measure);
     })();
     document.addEventListener("visibilitychange", () => { if (!document.hidden && state.member) renderHomeTiles(); });
     setInterval(() => { if (!document.hidden && state.member) renderHomeTiles(); }, 60000);

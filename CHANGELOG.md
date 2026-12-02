@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.6.1 — 2026-12-02
+
+- Member home on phones: the two big tiles could run past the bottom of the screen after a refresh, when the notices above them plus the tiles' own content were taller than the screen. The tiles now take only the space left (`grid-template-rows: minmax(0,1fr)`, `overflow: hidden`), and each tile is a size container: under 500px tall the idea list shrinks to the 🎲 line, under 320px the middle picture drops out. The hero top is also re-measured on resize, `pageshow` and after web fonts load.
+
 ## 4.6.0 — 2026-12-02
 
 - Every push now follows the language the member chose on the site. The device record (`pushSubscriptions/{uid}.language`) used to keep the language from the moment push was turned on; index.html and keyholder.html now update it on load and whenever the language changes, so daily reminders and activity pushes (already written in 7 languages) arrive in the current language.
