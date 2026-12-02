@@ -2,7 +2,7 @@
 // turn this device's push on or off, and choose which activity pushes to get.
 // The device subscription is pushSubscriptions/{uid} (one device per account, same doc
 // as the daily reminder); switched-off types are memberPreferences/{uid}.pushOff.
-import { PUSH_EVENT_GROUPS, pushSettingsText, normalizePushOff } from "./push-events.js?v=4.5.0";
+import { PUSH_EVENT_GROUPS, pushSettingsText, normalizePushOff } from "./push-events.js?v=4.6.0";
 
 export const PUSH_TIME_ZONE = "Asia/Taipei";
 export const PUSH_REMINDER_HOUR = 21;
@@ -34,7 +34,13 @@ export function createPushSettings({ root, db, fs, publicKey, language, groups =
     const subscription = await registration?.pushManager.getSubscription();
     if (!subscription || Notification.permission !== "granted") return false;
     const stored = await fs.getDoc(fs.doc(db, "pushSubscriptions", uid));
-    return stored.exists() && stored.data().endpoint === subscription.endpoint;
+    const enabled = stored.exists() && stored.data().endpoint === subscription.endpoint;
+    // Pushes are written in the language stored here: keep it in step with the page language.
+    if (enabled && stored.data().language !== (language() || "zh-Hant")) await syncLanguage(uid);
+    return enabled;
+  }
+  async function syncLanguage(uid) {
+    await fs.setDoc(fs.doc(db, "pushSubscriptions", uid), { language: language() || "zh-Hant", updatedAt: fs.serverTimestamp() }, { merge: true }).catch(() => {});
   }
   async function enableDevice(uid) {
     const permission = await Notification.requestPermission();
@@ -123,6 +129,8 @@ export function createPushSettings({ root, db, fs, publicKey, language, groups =
     load, render,
     reset() { Object.assign(state, { uid: null, enabled: false, checked: false, busy: false, off: [], note: "" }); if (root) root.innerHTML = ""; },
     get enabled() { return state.enabled; },
+    // Call when the page language changes, so pushes follow it.
+    async languageChanged() { if (state.enabled && state.uid) await syncLanguage(state.uid); },
     // Before signing out on a shared device: stop this account's pushes here.
     async signOutDevice() { if (state.enabled && state.uid) { await disableDevice(state.uid); state.enabled = false; } },
     // Removing the account: drop the device record and the preferences (keyholder-only accounts).
