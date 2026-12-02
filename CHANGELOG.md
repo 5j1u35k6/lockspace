@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.2.2 — 2026-12-02
+
+- Push notifications: Android Chrome drew a grey "L" letter circle on the right when no `icon` was given; the notification now passes a fully transparent `public/notification-blank.png` so that spot stays empty.
+
 ## 4.2.1 — 2026-12-02
 
 - Push notifications: removed the large lock picture on the right (the `icon` option) and replaced the status-bar badge (`favicon.svg`, which Android drew as a solid white square) with `public/badge-96.png`, a white lock on transparent.
