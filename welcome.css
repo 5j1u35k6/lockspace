@@ -529,4 +529,10 @@ html.touring { overflow-anchor: none; }
 @media (max-width: 780px) {
   /* Fill the real space under the top bar (measured in app.js as --hero-top), not a fixed guess. */
   .member-hero { min-height: calc(100dvh - var(--hero-top, 85px)); }
+  /* 4.6.1: the tiles take only the space left under the notices and never push past the screen bottom.
+     Each tile is a size container, so its middle picture shrinks or drops out when space is short. */
+  .member-action-grid { flex: 1 1 0; min-height: 240px; grid-template-rows: minmax(0, 1fr); }
+  .member-action { min-height: 0; height: auto; overflow: hidden; container-type: size; }
+  @container (max-height: 500px) { .tile-idea:not(.tile-pool), .tile-ideas::before, .tile-or { display: none !important; } .tile-ideas .tile-pool { display: flex !important; margin: 0; } }
+  @container (max-height: 320px) { .tile-visual { display: none !important; } }
 }
