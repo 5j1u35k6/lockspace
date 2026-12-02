@@ -1,0 +1,37 @@
+name: Deploy admin app
+# The admin console also lives on Firebase Hosting (https://lockspace-19edc.web.app, free on the Spark
+# plan) so Android installs it as its own app. Deploys whenever an admin file changes on main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'admin.html'
+      - 'admin-login.js'
+      - 'admin-startup.js'
+      - 'admin.webmanifest'
+      - 'sw.js'
+      - 'vendor/firebase-admin-*.js'
+      - 'firebase.json'
+      - 'scripts/build-admin-site.mjs'
+      - '.github/workflows/admin-hosting.yml'
+concurrency:
+  group: admin-hosting
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build admin site
+        run: node scripts/build-admin-site.mjs
+      - name: Deploy to Firebase Hosting
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@15.37.0 deploy --only hosting --project lockspace-19edc --non-interactive
