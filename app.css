@@ -131,6 +131,9 @@ textarea { resize: vertical; }
 .button.danger { border-color: #ff91a64f; color: var(--red); }
 .full { width: 100%; }
 .callout { padding: 13px 15px; border-radius: 13px; margin: 17px 0; font-size: 14px; }
+.keyholder-entry { display: grid; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #ffffff14; color: #d6d3dd; font-size: 14px; text-align: center; }
+.keyholder-switch { display: grid; gap: 8px; background: #b6ff700a; border: 1px solid #b6ff7033; color: #d6d3dd; }
+.keyholder-switch .button { justify-self: start; }
 .warning { background: #f4be630d; border: 1px solid #f4be6331; color: #ead7ae; }
 .check-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #d6d3dd; font-size: 14px; }
 .check-row input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--lime); }

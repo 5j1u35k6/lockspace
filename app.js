@@ -1,12 +1,12 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.3.0";
-    import { createOnboarding } from "./onboarding.js?v=4.3.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.3.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.4.0";
+    import { createOnboarding } from "./onboarding.js?v=4.4.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.4.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.3.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.3.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.4.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.4.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.3.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.4.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -159,9 +159,10 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.3.0";
+    const APP_VERSION = "4.4.0";
     const RELEASE_NOTES = [
-      { version:"4.3.0", date:"2026-12-02", changes:["「我的帳號」新增「刪除帳號」：輸入帳號名稱和密碼確認後，就能自己永久刪除帳號與所有資料，帳號名稱約 5 分鐘內釋出。"] },
+      { version:"4.4.0", date:"2026-12-02", changes:["「我的帳號」新增「刪除帳號」：輸入帳號名稱和密碼確認後，就能自己永久刪除帳號與所有資料，帳號名稱約 5 分鐘內釋出。"] },
+      { version:"4.3.0", date:"2026-12-02", changes:["只當持鑰者、不配戴貞操鎖的人，可以直接建立持鑰者帳號，不用填身體與貞操鎖資料（仍需通過 18 歲生日查驗）。"] },
       { version:"4.2.8", date:"2026-12-02", changes:["打開網頁時直接顯示你上次的首頁，不再先出現空白畫面。"] },
       { version:"4.2.7", date:"2026-12-02", changes:["徹底修正打開網頁時閃過「年齡驗證未通過」畫面的問題。","打開首頁時，連續天數與提醒通知會直接出現，不再晚一步跳出來。"] },
       { version:"4.2.6", date:"2026-12-02", changes:["修正打開網頁時會先閃過「年齡驗證未通過」畫面，之後才出現你真正首頁的問題。"] },
@@ -1754,6 +1755,8 @@
     function setProfileMode(editing) {
       hideError("profileError");
       document.getElementById("profileBackButton").classList.toggle("hidden", !editing);
+      // New accounts that only hold someone's key can skip the wearer profile.
+      document.getElementById("keyholderSwitch").classList.toggle("hidden", editing);
       document.getElementById("profilePageTitle").textContent = editing ? "修改會員資料" : "完成會員註冊資料";
       document.getElementById("profilePageDescription").textContent = editing ? "更新你的會員檔案。" : "建立你的會員檔案。";
       document.getElementById("profileSubmitButton").textContent = editing ? "儲存" : "完成註冊並進入任務";
