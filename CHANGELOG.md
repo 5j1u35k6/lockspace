@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.4.1 — 2026-12-02
+
+- Keyholder page: hide 「← 回首頁」 for keyholder-only accounts. They have no member home, so index.html flashed the age gate and signup screen and then redirected straight back to keyholder.html.
+
 ## 4.4.0 — 2026-12-02
 
 - Members can delete their own account: 我的帳號 → 刪除帳號 opens a dialog that asks for the account name, the current password (re-authentication) and an optional reason. The app removes the member's content while still signed in (`account-delete.js`, copy in 7 languages), then in one batch replaces `members/{uid}` with a deactivation record (`deactivation.method: "self-delete"`) and files `accountDeletions/{uid}`; the member is signed out. The existing `password-resets.yml` job (cron-job.org, every 5 minutes) removes the login and frees the name, as for an admin's 永久刪除. Admin accounts cannot delete themselves.
