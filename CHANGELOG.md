@@ -2,6 +2,12 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.9.0 — 2026-12-02
+
+- Admin console as a home-screen app: `admin.webmanifest` (start `admin.html`, name LS 後台) plus Apple meta tags in `admin.html`.
+- Admin pushes: header button 後台推播 registers the device in `adminPushSubscriptions/{adminUid}` (rules: the admin themself only). `tools/reminders/send-events.mjs` (every 5 min) now also pushes each admin device about new age checks (members and keyholders), lock-wearing proofs, open reports, feedback, pending task ideas and members who deleted their own account. Admin queries are optional so a failure never blocks member pushes. Text is Traditional Chinese and avoids device wording.
+- `sw.js`: tapping a push focuses a window on the same page first; admin pushes open `admin.html` instead of the member app.
+
 ## 4.8.0 — 2026-12-02
 
 - Lock-wearing proof (`lock-proof.js`). Signup has a new step 配戴證明 (5 steps now): a photo of the member wearing the lock with a handwritten note showing that day's Taipei date. It is stored like the ID photo, in `lockProofs/{uid}` (`dataUrl`, `noteDate`), readable only by the member and admins, and `members/{uid}.lockProof` = `{status:"pending", noteDate, submittedAt}`.

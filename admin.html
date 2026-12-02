@@ -6,8 +6,13 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="application-version" content="4.8.0">
+  <meta name="application-version" content="4.9.0">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="admin.webmanifest">
+  <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
+  <meta name="theme-color" content="#090a09">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LS 後台">
   <link rel="modulepreload" href="vendor/firebase-admin-12.3.0.min.js?v=3">
   <title>lockspace. 後台管理</title>
   <style>
@@ -34,11 +39,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v4.8.0</p>
+    <p class="version-stamp">Lockspace Admin v4.9.0</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.8.0</span></div><div class="actions"><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.9.0</span></div><div class="actions"><button id="adminPushButton" class="button" type="button" data-no-translate title="有新的待審項目時推播到這台裝置">後台推播</button><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -84,7 +89,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="4.8.0";
+    const APP_VERSION="4.9.0";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -288,12 +293,14 @@
     }
     async function loadAll() {
       if (allLoadPromise) return allLoadPromise;
+      void refreshAdminPush();
       allLoadPromise = Promise.all(Object.keys(sectionLoaders).map(loadSection));
       updateOperationButtons();
       try { return await allLoadPromise; }
       finally { allLoadPromise = null; updateOperationButtons(); }
     }
     document.getElementById("refreshAll").addEventListener("click", loadAll);
+    document.getElementById("adminPushButton").addEventListener("click", () => void toggleAdminPush());
     document.querySelectorAll("[data-retry-section]").forEach(button => button.addEventListener("click", () => loadSection(button.dataset.retrySection)));
     document.getElementById("memberSearch").addEventListener("input", renderMembers);
     document.getElementById("memberStatusFilter").addEventListener("change", renderMembers);
@@ -1002,6 +1009,63 @@
           if (error?.message !== "lock-stale") lockDecisionButtons(true);
         }
       } finally { lockViewer.saving = false; }
+    }
+    // Admin pushes (tools/reminders/send-events.mjs): new age checks, lock-wearing proofs, reports,
+    // feedback, task ideas and self-deleted accounts are pushed to adminPushSubscriptions/{adminUid}.
+    // On iPhone this needs the console added to the Home Screen (admin.webmanifest).
+    const ADMIN_PUSH_KEY = "BGpb_zRIeD_sEEIyweB8qeMnjAFzS3c3p02iid9SDlWqy57ehS000hDEwZ9UKCA_KjDnyoGEs_safmn1teCSJ_E";
+    const adminPush = { on:false, busy:false };
+    function adminPushKeyBytes(key) {
+      const base64 = (key + "=".repeat((4 - key.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+      return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+    }
+    function adminPushBlocker() {
+      const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) return "iPhone／iPad 請先在 Safari 按「分享 → 加入主畫面」，從主畫面的「LS 後台」打開後再開啟推播。";
+      if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) return "這個瀏覽器不支援推播。";
+      return "";
+    }
+    function renderAdminPushButton() {
+      const button = document.getElementById("adminPushButton");
+      button.disabled = adminPush.busy;
+      button.textContent = adminPush.busy ? "處理中…" : adminPush.on ? "後台推播：開啟中" : "後台推播：關閉";
+      button.classList.toggle("primary", adminPush.on);
+    }
+    async function refreshAdminPush() {
+      const uid = auth.currentUser?.uid;
+      if (!uid) return;
+      try { adminPush.on = (await getDoc(doc(db, "adminPushSubscriptions", uid))).exists(); } catch {}
+      renderAdminPushButton();
+    }
+    async function toggleAdminPush() {
+      const uid = auth.currentUser?.uid;
+      if (!uid || adminPush.busy) return;
+      if (adminPush.on) {
+        if (!confirm("關閉這個管理員帳號的後台推播？")) return;
+        adminPush.busy = true; renderAdminPushButton();
+        // The device subscription itself is kept: the member app may share it.
+        try { await deleteDoc(doc(db, "adminPushSubscriptions", uid)); adminPush.on = false; }
+        catch { alert("未能關閉推播，請稍後再試。"); }
+        finally { adminPush.busy = false; renderAdminPushButton(); }
+        return;
+      }
+      const blocker = adminPushBlocker();
+      if (blocker) { alert(blocker); return; }
+      adminPush.busy = true; renderAdminPushButton();
+      try {
+        if (await Notification.requestPermission() !== "granted") { alert("通知被封鎖了。請在系統或瀏覽器設定中允許 Lockspace 的通知。"); return; }
+        await navigator.serviceWorker.register("sw.js", { scope:"./", updateViaCache:"none" });
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription()
+          || await registration.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:adminPushKeyBytes(ADMIN_PUSH_KEY) });
+        const json = subscription.toJSON();
+        await setDoc(doc(db, "adminPushSubscriptions", uid), { endpoint:json.endpoint, p256dh:json.keys.p256dh, auth:json.keys.auth, updatedAt:serverTimestamp() });
+        adminPush.on = true;
+        alert("已開啟。之後有新的年齡查驗、配戴證明、檢舉、回饋、任務提案或會員自行刪除帳號時，約 5 分鐘內會推播到這台裝置。");
+      } catch (error) {
+        console.warn("Admin push could not be enabled.", error);
+        alert("未能開啟推播，請稍後再試。");
+      } finally { adminPush.busy = false; renderAdminPushButton(); }
     }
     async function loadTasks() {
       const reportSnapshot = await getDocs(collection(db, "reports"));
