@@ -376,6 +376,15 @@ html:not(.home-known) .member-loading .member-action-grid,html:not(.home-known) 
 .lock-proof-upload label{display:grid;gap:6px;font-size:14px}
 .lock-proof-upload .button{min-height:44px}
 .lock-proof-date{font-weight:700;color:var(--text,#fff)!important}
+.lock-proof-warning{display:grid;gap:10px;margin:12px 0;padding:14px;border:2px solid #ffd270;border-radius:12px;background:#ffd2701a}
+.lock-proof-warning strong{font-size:17px;color:#ffd270}
+.lock-proof-warning p{margin:0;line-height:1.55}
+.lock-proof-note-date{display:inline-block;justify-self:start;padding:8px 14px;border:2px dashed #b6ff70;border-radius:6px;background:#fffbe9;color:#1b1b1b;font:800 22px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em;transform:rotate(-2deg)}
+.lock-proof-examples{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lock-proof-example{padding:10px;border-radius:8px;font-size:13px;line-height:1.45}
+.lock-proof-example.good{border:1px solid #b6ff7080;background:#b6ff7014}
+.lock-proof-example.bad{border:1px solid #ff91a680;background:#ff91a614}
+.lock-proof-example b{display:block;font-size:20px;margin-bottom:4px}
 .lock-proof-upload .hidden{display:none}
 
 /* Coach-mark tour (onboarding.js): the page stays live underneath; the spot's huge shadow dims everything else. */

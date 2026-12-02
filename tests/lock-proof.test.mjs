@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { taipeiDate, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, validLockProofFile, LOCK_PROOF_LANGUAGES } from '../lock-proof.js';
+import { LOCK_PROOF_REASONS, taipeiDate, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, validLockProofFile, LOCK_PROOF_LANGUAGES } from '../lock-proof.js';
 import { buildEvents } from '../tools/reminders/events.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -31,7 +31,7 @@ test('files are checked before upload', () => {
 
 test('every language has every text and the date is filled in', () => {
   for (const language of LOCK_PROOF_LANGUAGES) {
-    for (const key of ['stepTitle', 'intro', 'note', 'privacy', 'fileLabel', 'confirm', 'missing', 'uploadTitle', 'uploadBody', 'rejectedTitle', 'rejectedBody', 'pendingTitle', 'pendingBody', 'upload', 'uploading', 'uploaded', 'noFile', 'invalid', 'failed', 'check', 'checking']) {
+    for (const key of ['stepTitle', 'intro', 'note', 'privacy', 'fileLabel', 'confirm', 'missing', 'uploadTitle', 'uploadBody', 'rejectedTitle', 'rejectedBody', 'pendingTitle', 'pendingBody', 'upload', 'uploading', 'uploaded', 'noFile', 'invalid', 'failed', 'check', 'checking', 'warnTitle', 'warnWrite', 'good', 'bad', 'noConfirm', 'reasonLabel', ...LOCK_PROOF_REASONS.map(reason => `reason_${reason}`)]) {
       const text = lockProofText(language, key, { date: '2026-12-02' });
       assert.ok(text && text !== key && !text.includes('{'), `${language}.${key}`);
     }
@@ -63,5 +63,9 @@ test('signup, home gate, rules and admin are wired up', () => {
   assert.match(rules, /match \/lockProofs\/\{memberId\}/);
   assert.match(rules, /get\("lockProof", \{"status": "approved"\}\)/);
   assert.match(admin, /data-lock-request=/);
+  for (const reason of LOCK_PROOF_REASONS) assert.match(admin, new RegExp(`data-lock-reject="${reason}"`));
+  assert.match(html, /id="lockProofStep"[\s\S]*data-lock-warning/);
+  assert.match(html, /id="lockProofGateConfirm"/);
+  assert.match(app, /if \(!confirmBox\.checked\)/);
   assert.match(admin, /deleteDoc\(doc\(db, "lockProofs", memberId\)\)/);
 });
