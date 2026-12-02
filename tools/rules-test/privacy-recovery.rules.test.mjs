@@ -10,6 +10,8 @@ const dbs = new Map();
 const db = uid => dbs.get(uid) || dbs.set(uid, env.authenticatedContext(uid).firestore()).get(uid);
 const anon = () => env.unauthenticatedContext().firestore();
 const approved = { status: 'approved', proofReady: true };
+const TODAY = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const lockProof = { status: 'pending', noteDate: TODAY, submittedAt: 'x' };
 const HASH = 'a'.repeat(64);
 const CODE = 'ABCDEFGHIJKLMNOPQRSTUVWX';
 const STATUS = 'Abcdefghijklmnopqrstuvwxyz012345';
@@ -26,13 +28,14 @@ async function seed() {
 
 test('birth dates stay out of the profile and are private', async () => {
   await seed();
-  const newProfile = { username: 'carol', profile: { displayName: 'C' }, verification: { status: 'pending', proofReady: true }, updatedAt: serverTimestamp() };
+  const newProfile = { username: 'carol', profile: { displayName: 'C' }, verification: { status: 'pending', proofReady: true }, lockProof, updatedAt: serverTimestamp() };
   const leaky = writeBatch(db('carol'));
   leaky.set(doc(db('carol'), 'members', 'carol'), { ...newProfile, profile: { displayName: 'C', birthDate: '1990-01-01' } });
   await assertFails(leaky.commit());
   const ok = writeBatch(db('carol'));
   ok.set(doc(db('carol'), 'memberPrivate', 'carol'), { birthDate: '1990-01-01', updatedAt: serverTimestamp() });
   ok.set(doc(db('carol'), 'members', 'carol'), newProfile);
+  ok.set(doc(db('carol'), 'lockProofs', 'carol'), { dataUrl: 'data:image/jpeg;base64,AA', noteDate: TODAY, updatedAt: serverTimestamp() });
   await assertSucceeds(ok.commit());
   await assertFails(setDoc(doc(db('dave'), 'memberPrivate', 'dave'), { birthDate: '2020-01-01', updatedAt: serverTimestamp() }));
   await assertSucceeds(getDoc(doc(db('alice'), 'memberPrivate', 'alice')));

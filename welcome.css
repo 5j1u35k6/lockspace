@@ -369,6 +369,14 @@ html:not([lang="zh-Hant"]) #authPage > .auth-card { grid-row: 1; grid-column: 1;
 .recovery-code-box code{font-size:18px;letter-spacing:.06em;word-break:break-all;color:var(--lime,#b6ff70);user-select:all}
 html:not(.home-known) .member-loading .member-action-grid,html:not(.home-known) .member-loading #streakCard{visibility:hidden}
 .verification-locked #feedSection,.verification-locked #openTaskButton,.verification-locked #streakCard,.verification-locked #badgeButton{display:none!important}
+/* Lock-wearing proof gate (lock-proof.js): only the review card is shown until it is approved. */
+.lockproof-locked .member-action-grid,.lockproof-locked #recoveryReminder,.lockproof-locked #pushReminder,.lockproof-locked #inviteButton{display:none!important}
+.lock-proof-upload{display:grid;gap:10px;margin-top:12px}
+.lock-proof-upload.hidden{display:none}
+.lock-proof-upload label{display:grid;gap:6px;font-size:14px}
+.lock-proof-upload .button{min-height:44px}
+.lock-proof-date{font-weight:700;color:var(--text,#fff)!important}
+.lock-proof-upload .hidden{display:none}
 
 /* Coach-mark tour (onboarding.js): the page stays live underneath; the spot's huge shadow dims everything else. */
 .tour-layer { position: fixed; inset: 0; z-index: 1000; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

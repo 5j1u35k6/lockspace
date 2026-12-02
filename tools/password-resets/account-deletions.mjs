@@ -14,7 +14,7 @@ export const OWNED_CONTENT = [
   ["keyholderTasks", "keyholderId"], ["keyholderLinks", "keyholderId"]
 ];
 // Single documents keyed by the member's uid.
-export const OWN_DOCUMENTS = ["keyholders", "memberPrivate", "birthProofs", "recoveryKeys", "memberPreferences", "memberStreaks",
+export const OWN_DOCUMENTS = ["keyholders", "memberPrivate", "birthProofs", "lockProofs", "recoveryKeys", "memberPreferences", "memberStreaks",
   "pushSubscriptions", "memberReferrals", "referrals", "keyholderLinks"];
 
 async function sweepOwnedContent(db, uid) {

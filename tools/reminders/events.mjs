@@ -70,6 +70,17 @@ export function buildEvents(sources = {}, linksByWearer = new Map()) {
       recipient: account.id, messageKey: status === "approved" ? "verificationApproved" : "verificationRejected", vars: {},
       url: account.kind === "keyholder" ? KEYHOLDER_PAGE : "./" });
   }
+  // Lock-wearing proof (lock-proof.js): an admin asks a member for one, or decides an upload.
+  for (const account of sources.lockProofs || []) {
+    const proof = account.lockProof || {};
+    if (proof.status === "requested" && proof.requestedAt) {
+      add({ key: `lockReq:${account.id}:${proof.requestedAt}`, type: "verificationReviewed", recipient: account.id,
+        messageKey: "lockProofRequested", vars: {}, url: "./" });
+    } else if ((proof.status === "approved" || proof.status === "rejected") && proof.reviewedAt) {
+      add({ key: `lockReview:${account.id}:${proof.status}:${proof.reviewedAt}`, type: "verificationReviewed", recipient: account.id,
+        messageKey: proof.status === "approved" ? "lockProofApproved" : "lockProofRejected", vars: {}, url: "./" });
+    }
+  }
   return events;
 }
 
