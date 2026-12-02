@@ -6,21 +6,21 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
-  <meta name="application-version" content="4.7.1">
+  <meta name="application-version" content="4.8.0">
   <meta name="translations-version" content="6584d50c28">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="modulepreload" href="app.js?v=4.7.1">
+  <link rel="modulepreload" href="app.js?v=4.8.0">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
-  <link rel="modulepreload" href="confirmed-actions.js?v=4.7.1">
-  <link rel="modulepreload" href="onboarding.js?v=4.7.1">
-  <link rel="modulepreload" href="return-cache.js?v=4.7.1">
+  <link rel="modulepreload" href="confirmed-actions.js?v=4.8.0">
+  <link rel="modulepreload" href="onboarding.js?v=4.8.0">
+  <link rel="modulepreload" href="return-cache.js?v=4.8.0">
   <link rel="modulepreload" href="streak.js?v=0.30.0">
-  <link rel="modulepreload" href="badge-streak.js?v=4.7.1">
-  <link rel="modulepreload" href="badge-copy.js?v=4.7.1">
+  <link rel="modulepreload" href="badge-streak.js?v=4.8.0">
+  <link rel="modulepreload" href="badge-copy.js?v=4.8.0">
   <link rel="modulepreload" href="photo-encode.js?v=0.32.0">
   <link rel="modulepreload" href="referral.js?v=0.36.1">
   <link rel="modulepreload" href="recovery.js?v=0.38.0">
@@ -33,14 +33,14 @@
       if (mobile && !standalone && !/bot|crawler|spider|Lighthouse/i.test(ua)) document.documentElement.classList.add("install-gate");
     })();
   </script>
-  <script src="install-gate.js?v=4.7.1" defer></script>
+  <script src="install-gate.js?v=4.8.0" defer></script>
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v3"))
         document.documentElement.classList.add("restoring-session");
       // Last known age-verification status lays out the home before any script loads.
       const homeStatus = localStorage.getItem("lockspace-home-status");
-      if (homeStatus) document.documentElement.classList.add("home-known", ...(homeStatus === "approved" ? [] : ["verification-locked"]));
+      if (homeStatus) document.documentElement.classList.add("home-known", ...(homeStatus === "approved" ? [] : ["verification-locked"]), ...(homeStatus === "lockproof" ? ["lockproof-locked"] : []));
     } catch {}
     // Bind navigation before the Firebase module downloads. Only navigation is replayed.
     const homeNavigation = (() => {
@@ -97,8 +97,8 @@
   <meta property="og:url" content="https://lockspace-app.github.io/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@LockspaceTW">
-  <link rel="stylesheet" href="app.css?v=4.7.1">
-  <link rel="stylesheet" href="welcome.css?v=4.7.1">
+  <link rel="stylesheet" href="app.css?v=4.8.0">
+  <link rel="stylesheet" href="welcome.css?v=4.8.0">
 </head>
 <body>
   <div id="installGate" class="install-gate-screen" role="main" data-no-translate></div>
@@ -194,7 +194,7 @@
       </form>
       <div class="keyholder-entry"><span>只當持鑰者、不配戴貞操鎖？</span><a id="keyholderSignupLink" class="button secondary full" href="keyholder.html?signup=1">建立持鑰者帳號</a><span class="field-help">持鑰者不用填身體與貞操鎖資料，只要通過 18 歲生日查驗。</span></div>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v4.7.1</p>
+      <p class="version-stamp">Lockspace v4.8.0</p>
     </section>
   </main>
 
@@ -209,7 +209,7 @@
 
       <div id="profileProgressBar" class="form-progress" aria-live="polite">
         <div class="form-progress-track" aria-hidden="true"><span></span></div>
-        <p><b data-progress-count>第 1 / 4 步</b> · <span data-progress-title>基本資料與生日查驗</span></p>
+        <p><b data-progress-count>第 1 / 5 步</b> · <span data-progress-title>基本資料與生日查驗</span></p>
       </div>
 
       <section class="form-step" data-step-title="基本資料與生日查驗">
@@ -328,6 +328,19 @@
       </div>
       </section>
 
+      <section id="lockProofStep" class="form-step" data-step-title="配戴證明">
+      <div class="form-section" data-no-translate>
+        <h2 data-lock-proof="stepTitle">配戴證明</h2>
+        <p class="muted" data-lock-proof="intro"></p>
+        <p class="callout lock-proof-date" data-lock-proof="note"></p>
+        <p class="proof-policy" data-lock-proof="privacy"></p>
+        <label><span data-lock-proof="fileLabel"></span>
+          <input name="lockProof" type="file" accept="image/jpeg,image/png,image/webp" required>
+        </label>
+        <label class="check-row"><input type="checkbox" name="lockProofConfirmed" required><span data-lock-proof="confirm"></span></label>
+      </div>
+      </section>
+
       <section class="form-step" data-step-title="確認並送出">
       <div class="callout warning">標示公開的資料會顯示給已登入會員。</div>
       <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span>我已年滿 18 歲，並確認會員帳號由我本人使用。</span></label>
@@ -340,7 +353,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v4.7.1</p>
+      <p class="version-stamp">Lockspace v4.8.0</p>
     </form>
   </main>
 
@@ -377,6 +390,13 @@
             <div>
               <h2 id="verificationGateTitle"></h2>
               <p id="verificationGateBody"></p>
+              <div id="lockProofUpload" class="lock-proof-upload hidden">
+                <p class="lock-proof-date" id="lockProofGateNote"></p>
+                <p class="proof-policy" id="lockProofGatePrivacy"></p>
+                <label><span id="lockProofGateLabel"></span><input id="lockProofGateFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                <button id="lockProofGateSubmit" class="button primary" type="button"></button>
+                <p id="lockProofGateStatus" class="muted hidden" role="status" aria-live="polite"></p>
+              </div>
               <div class="verification-gate-actions">
                 <button id="verificationGateCheck" class="button secondary" type="button"></button>
                 <button id="verificationGateEdit" class="button primary hidden" type="button"></button>
@@ -411,7 +431,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.7.1</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.8.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -437,7 +457,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.7.1</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.8.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -587,8 +607,8 @@
       <button id="passwordResetCheck" class="button secondary full hidden" type="button" data-recovery="check"></button>
     </form>
   </dialog>
-  <script src="scroll-lock.js?v=4.7.1"></script>
+  <script src="scroll-lock.js?v=4.8.0"></script>
   <script src="entry.js?v=0.30.0"></script>
-  <script type="module" src="app.js?v=4.7.1"></script>
+  <script type="module" src="app.js?v=4.8.0"></script>
 </body>
 </html>

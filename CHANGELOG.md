@@ -2,6 +2,14 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.8.0 — 2026-12-02
+
+- Lock-wearing proof (`lock-proof.js`). Signup has a new step 配戴證明 (5 steps now): a photo of the member wearing the lock with a handwritten note showing that day's Taipei date. It is stored like the ID photo, in `lockProofs/{uid}` (`dataUrl`, `noteDate`), readable only by the member and admins, and `members/{uid}.lockProof` = `{status:"pending", noteDate, submittedAt}`.
+- Admin console: each member row shows the lock-proof state and offers 要求補傳配戴證明 / 取消補傳要求 / 審核配戴證明; 列表全部要求補傳 asks every member in the current list who was never asked (admins skipped); a 配戴證明待審 stat and four filters. Approving or rejecting deletes the photo. Cancelling a request stores `{status:"approved", waived:true}` without `reviewedAt`, so no push.
+- Members with `lockProof` not approved only see a review card on the home screen (upload form when requested or rejected, waiting card when pending); feed, task, ideas and invite are hidden. Members never asked (no `lockProof`) and keyholder-only accounts are not affected.
+- `firestore.rules`: `memberApproved` also needs `lockProof` approved when present; member create now requires a pending `lockProof` with a `lockProofs` photo whose `noteDate` is today in Taipei; members may only set their own `lockProof` to pending with a fresh photo. Publish the rules after merging.
+- Activity pushes (`tools/reminders/events.mjs`): admin requests (`lockProof.requestedAt`) and decisions (`lockProof.reviewedAt`) notify the member under the existing 帳號審核結果 setting, with discreet lock-screen text. Account deletion (member, admin and the scheduled job) also removes `lockProofs/{uid}`.
+
 ## 4.7.1 — 2026-12-02
 
 - Removed six chastity-lock fields from signup and profile edit (index.html) and from the public member profile and required-field checks (app.js): 材質 (`lockMaterial`/`lockMaterialOther`), 籠體形式 (`cageStyle`), 環型 (`ringShape`), 固定方式 (`fixationMethod`), 環內徑 (`ringDiameterMm`), 環籠間距 (`cageGapMm`). Values already stored on member docs are left in place but no longer shown. The 尺寸與合身 rows now read 籠長／籠寬／未配戴長度／未配戴周長, then 合身狀態／包皮狀態.

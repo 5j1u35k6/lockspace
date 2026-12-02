@@ -33,7 +33,7 @@ const rows = snapshot => snapshot.docs.map(item => ({ id: item.id, ...item.data(
 const iso = value => typeof value?.toDate === "function" ? value.toDate().toISOString() : value;
 // createdAt/completedAt/reviewedAt on these are ISO strings written by the client.
 const recent = (name, field, fields) => db.collection(name).where(field, ">", since).select(...fields).get().then(rows);
-const [submissions, links, tasksCreated, tasksDone, tasksReviewed, reports, members, keyholders] = await Promise.all([
+const [submissions, links, tasksCreated, tasksDone, tasksReviewed, reports, members, keyholders, lockRequested, lockReviewed] = await Promise.all([
   recent("submissions", "createdAt", ["ownerId", "displayName", "createdAt"]),
   recent("keyholderLinks", "createdAt", ["wearerId", "keyholderId", "keyholderName", "wearerName", "createdAt"]),
   recent("keyholderTasks", "createdAt", ["wearerId", "keyholderId", "dueDate", "status", "createdAt"]),
@@ -42,8 +42,12 @@ const [submissions, links, tasksCreated, tasksDone, tasksReviewed, reports, memb
   // Admin decisions carry server timestamps.
   db.collection("reports").where("reviewedAt", ">", sinceTs).select("reporterId", "status", "reviewedAt").get().then(rows),
   db.collection("members").where("verification.reviewedAt", ">", sinceTs).select("verification").get().then(rows),
-  db.collection("keyholders").where("verification.reviewedAt", ">", sinceTs).select("verification").get().then(rows)
+  db.collection("keyholders").where("verification.reviewedAt", ">", sinceTs).select("verification").get().then(rows),
+  db.collection("members").where("lockProof.requestedAt", ">", sinceTs).select("lockProof").get().then(rows),
+  db.collection("members").where("lockProof.reviewedAt", ">", sinceTs).select("lockProof").get().then(rows)
 ]);
+const lockProofs = [...lockRequested, ...lockReviewed].map(item => ({ ...item,
+  lockProof: { ...item.lockProof, requestedAt: iso(item.lockProof?.requestedAt), reviewedAt: iso(item.lockProof?.reviewedAt) } }));
 const verifications = [
   ...members.map(item => ({ ...item, kind: "member" })),
   ...keyholders.map(item => ({ ...item, kind: "keyholder" }))
@@ -57,7 +61,7 @@ for (const wearerId of wearerIds) {
   if (link.exists) linksByWearer.set(wearerId, link.data());
 }
 
-const events = buildEvents({ submissions, links, tasksCreated, tasksDone, tasksReviewed, reports, verifications }, linksByWearer)
+const events = buildEvents({ submissions, links, tasksCreated, tasksDone, tasksReviewed, reports, verifications, lockProofs }, linksByWearer)
   .filter(event => !sent[event.key]);
 let delivered = 0, noDevice = 0, switchedOff = 0, removed = 0, failed = 0;
 const subscriptions = new Map(), preferences = new Map();

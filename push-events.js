@@ -33,7 +33,7 @@ const SETTINGS = {
     asWearer: "我的持鑰者", asKeyholder: "我持有鑰匙的配戴者", account: "帳號",
     wearerSubmitted: "配戴者上傳今日驗證", taskDone: "配戴者回報任務完成",
     keyholderJoined: "持鑰者接受我的邀請", keyholderTask: "持鑰者指派新任務", taskReviewed: "持鑰者確認任務結果",
-    reportReviewed: "我的檢舉處理結果", verificationReviewed: "年齡查驗結果"
+    reportReviewed: "我的檢舉處理結果", verificationReviewed: "帳號審核結果（年齡、驗證照片）"
   },
   en: {
     askTitle: "Turn on notifications?", askBody: "Lockspace will let you know when your keyholder gives you a task, when your checks get a result, and in the evening if today's task isn't in. You can change this later in My account → Notifications.", askYes: "Turn on", askLater: "Not now",
@@ -48,7 +48,7 @@ const SETTINGS = {
     asWearer: "My keyholder", asKeyholder: "Wearers whose key I hold", account: "Account",
     wearerSubmitted: "A wearer uploads today's verification", taskDone: "A wearer reports a task done",
     keyholderJoined: "My keyholder accepts my invite", keyholderTask: "My keyholder assigns a task", taskReviewed: "My keyholder reviews a task",
-    reportReviewed: "Updates on my reports", verificationReviewed: "Age check result"
+    reportReviewed: "Updates on my reports", verificationReviewed: "Account review results (age, verification photo)"
   },
   ja: {
     askTitle: "通知をオンにしますか？", askBody: "キーホルダーからのタスク、認証の結果、夜までに未提出のときなどをすぐにお知らせします。あとから「マイアカウント → プッシュ通知」で変更できます。", askYes: "オンにする", askLater: "あとで",
@@ -63,7 +63,7 @@ const SETTINGS = {
     asWearer: "私のキーホルダー", asKeyholder: "鍵を預かっている装着者", account: "アカウント",
     wearerSubmitted: "装着者が今日の認証をアップロード", taskDone: "装着者がタスク完了を報告",
     keyholderJoined: "キーホルダーが招待を承認", keyholderTask: "キーホルダーが新しいタスクを指示", taskReviewed: "キーホルダーがタスク結果を確認",
-    reportReviewed: "通報の処理結果", verificationReviewed: "年齢確認の結果"
+    reportReviewed: "通報の処理結果", verificationReviewed: "アカウント審査の結果（年齢・確認写真）"
   },
   ko: {
     askTitle: "알림을 켤까요?", askBody: "키홀더가 과제를 주거나, 인증 결과가 나오거나, 밤까지 과제를 제출하지 않았을 때 바로 알려 드려요. 나중에 '내 계정 → 푸시 알림'에서 바꿀 수 있어요.", askYes: "켜기", askLater: "나중에",
@@ -78,7 +78,7 @@ const SETTINGS = {
     asWearer: "나의 키홀더", asKeyholder: "내가 열쇠를 가진 착용자", account: "계정",
     wearerSubmitted: "착용자가 오늘의 인증을 업로드", taskDone: "착용자가 과제 완료를 보고",
     keyholderJoined: "키홀더가 초대를 수락", keyholderTask: "키홀더가 새 과제를 지정", taskReviewed: "키홀더가 과제 결과를 확인",
-    reportReviewed: "내 신고 처리 결과", verificationReviewed: "연령 확인 결과"
+    reportReviewed: "내 신고 처리 결과", verificationReviewed: "계정 심사 결과 (연령, 확인 사진)"
   },
   vi: {
     askTitle: "Bật thông báo?", askBody: "Lockspace sẽ báo cho bạn khi người giữ khóa giao nhiệm vụ, khi có kết quả xác minh, và buổi tối nếu chưa nộp nhiệm vụ. Bạn có thể đổi sau trong Tài khoản → Thông báo đẩy.", askYes: "Bật", askLater: "Để sau",
@@ -93,7 +93,7 @@ const SETTINGS = {
     asWearer: "Người giữ khóa của tôi", asKeyholder: "Người đeo mà tôi giữ khóa", account: "Tài khoản",
     wearerSubmitted: "Người đeo tải lên xác minh hôm nay", taskDone: "Người đeo báo đã xong nhiệm vụ",
     keyholderJoined: "Người giữ khóa chấp nhận lời mời", keyholderTask: "Người giữ khóa giao nhiệm vụ mới", taskReviewed: "Người giữ khóa xem xét nhiệm vụ",
-    reportReviewed: "Kết quả xử lý báo cáo của tôi", verificationReviewed: "Kết quả kiểm tra tuổi"
+    reportReviewed: "Kết quả xử lý báo cáo của tôi", verificationReviewed: "Kết quả xét duyệt tài khoản (tuổi, ảnh xác minh)"
   },
   ms: {
     askTitle: "Hidupkan pemberitahuan?", askBody: "Lockspace akan memberitahu anda apabila pemegang kunci memberi tugasan, apabila semakan anda ada keputusan, dan pada waktu malam jika tugasan hari ini belum dihantar. Anda boleh menukarnya kemudian di Akaun saya → Pemberitahuan tolak.", askYes: "Hidupkan", askLater: "Nanti",
@@ -108,7 +108,7 @@ const SETTINGS = {
     asWearer: "Pemegang kunci saya", asKeyholder: "Pemakai yang kuncinya saya pegang", account: "Akaun",
     wearerSubmitted: "Pemakai memuat naik pengesahan hari ini", taskDone: "Pemakai melaporkan tugasan selesai",
     keyholderJoined: "Pemegang kunci menerima jemputan saya", keyholderTask: "Pemegang kunci memberi tugasan baharu", taskReviewed: "Pemegang kunci menyemak tugasan",
-    reportReviewed: "Keputusan laporan saya", verificationReviewed: "Keputusan semakan umur"
+    reportReviewed: "Keputusan laporan saya", verificationReviewed: "Keputusan semakan akaun (umur, foto pengesahan)"
   },
   fil: {
     askTitle: "I-on ang notifications?", askBody: "Sasabihan ka ng Lockspace kapag binigyan ka ng task ng keyholder, kapag may resulta ang check mo, at sa gabi kung hindi pa naipapasa ang task ngayon. Mababago mo ito sa My account → Push notification.", askYes: "I-on", askLater: "Mamaya na",
@@ -123,7 +123,7 @@ const SETTINGS = {
     asWearer: "Ang keyholder ko", asKeyholder: "Mga wearer na hawak ko ang susi", account: "Account",
     wearerSubmitted: "Nag-upload ang wearer ng verification ngayon", taskDone: "Iniulat ng wearer na tapos ang task",
     keyholderJoined: "Tinanggap ng keyholder ang imbitasyon ko", keyholderTask: "Nagbigay ang keyholder ng bagong task", taskReviewed: "Sinuri ng keyholder ang task",
-    reportReviewed: "Resulta ng report ko", verificationReviewed: "Resulta ng age check"
+    reportReviewed: "Resulta ng report ko", verificationReviewed: "Resulta ng pagsusuri ng account (edad, verification photo)"
   }
 };
 
@@ -138,49 +138,56 @@ const MESSAGES = {
     keyholderJoined: "{name} 已接受你的邀請。", keyholderTask: "你收到一項新任務，期限 {date}。",
     taskApproved: "你回報的任務已確認通過。", taskRejected: "你回報的任務未通過，請查看。",
     reportAccepted: "你的檢舉已處理：已採納，謝謝你。", reportRejected: "你的檢舉已處理：未採納。",
-    verificationApproved: "你的年齡查驗已通過，歡迎加入。", verificationRejected: "你的年齡查驗未通過，請重新上傳。"
+    verificationApproved: "你的年齡查驗已通過，歡迎加入。", verificationRejected: "你的年齡查驗未通過，請重新上傳。",
+    lockProofRequested: "管理員請你補上一張會員驗證照片，完成前暫時無法使用。", lockProofApproved: "你的會員驗證照片已通過。", lockProofRejected: "你的會員驗證照片未通過，請重新上傳。"
   },
   en: {
     wearerSubmitted: "{name} just uploaded today's verification.", taskDone: "{name} reported a task done. It's waiting for you.",
     keyholderJoined: "{name} accepted your invite.", keyholderTask: "You have a new task, due {date}.",
     taskApproved: "The task you reported was approved.", taskRejected: "The task you reported was not approved. Take a look.",
     reportAccepted: "Your report was reviewed and upheld. Thank you.", reportRejected: "Your report was reviewed and not upheld.",
-    verificationApproved: "Your age check passed. Welcome!", verificationRejected: "Your age check did not pass. Please upload again."
+    verificationApproved: "Your age check passed. Welcome!", verificationRejected: "Your age check did not pass. Please upload again.",
+    lockProofRequested: "An admin asked you for a member verification photo. Your account is paused until you add it.", lockProofApproved: "Your member verification photo was approved.", lockProofRejected: "Your member verification photo was not approved. Please upload again."
   },
   ja: {
     wearerSubmitted: "{name}さんが今日の認証をアップロードしました。", taskDone: "{name}さんがタスク完了を報告しました。確認してください。",
     keyholderJoined: "{name}さんが招待を承認しました。", keyholderTask: "新しいタスクが届きました。期限は{date}です。",
     taskApproved: "報告したタスクが承認されました。", taskRejected: "報告したタスクは承認されませんでした。確認してください。",
     reportAccepted: "通報が処理されました：採用されました。ありがとうございます。", reportRejected: "通報が処理されました：不採用でした。",
-    verificationApproved: "年齢確認が完了しました。ようこそ。", verificationRejected: "年齢確認が通りませんでした。もう一度アップロードしてください。"
+    verificationApproved: "年齢確認が完了しました。ようこそ。", verificationRejected: "年齢確認が通りませんでした。もう一度アップロードしてください。",
+    lockProofRequested: "管理者から会員確認用の写真の提出をお願いしています。提出までご利用いただけません。", lockProofApproved: "会員確認用の写真が承認されました。", lockProofRejected: "会員確認用の写真が承認されませんでした。もう一度アップロードしてください。"
   },
   ko: {
     wearerSubmitted: "{name}님이 오늘의 인증을 업로드했습니다.", taskDone: "{name}님이 과제 완료를 보고했습니다. 확인해 주세요.",
     keyholderJoined: "{name}님이 초대를 수락했습니다.", keyholderTask: "새 과제가 도착했습니다. 기한은 {date}입니다.",
     taskApproved: "보고한 과제가 승인되었습니다.", taskRejected: "보고한 과제가 승인되지 않았습니다. 확인해 주세요.",
     reportAccepted: "신고가 처리되었습니다: 채택되었습니다. 감사합니다.", reportRejected: "신고가 처리되었습니다: 채택되지 않았습니다.",
-    verificationApproved: "연령 확인이 통과되었습니다. 환영합니다.", verificationRejected: "연령 확인이 통과되지 않았습니다. 다시 업로드해 주세요."
+    verificationApproved: "연령 확인이 통과되었습니다. 환영합니다.", verificationRejected: "연령 확인이 통과되지 않았습니다. 다시 업로드해 주세요.",
+    lockProofRequested: "관리자가 회원 확인 사진을 요청했습니다. 제출 전까지 이용이 제한됩니다.", lockProofApproved: "회원 확인 사진이 승인되었습니다.", lockProofRejected: "회원 확인 사진이 승인되지 않았습니다. 다시 업로드해 주세요."
   },
   vi: {
     wearerSubmitted: "{name} vừa tải lên xác minh hôm nay.", taskDone: "{name} báo đã xong một nhiệm vụ, đang chờ bạn xác nhận.",
     keyholderJoined: "{name} đã chấp nhận lời mời của bạn.", keyholderTask: "Bạn có nhiệm vụ mới, hạn {date}.",
     taskApproved: "Nhiệm vụ bạn báo cáo đã được duyệt.", taskRejected: "Nhiệm vụ bạn báo cáo chưa được duyệt. Hãy xem lại.",
     reportAccepted: "Báo cáo của bạn đã được xử lý và chấp nhận. Cảm ơn bạn.", reportRejected: "Báo cáo của bạn đã được xử lý và không được chấp nhận.",
-    verificationApproved: "Bạn đã qua kiểm tra tuổi. Chào mừng bạn!", verificationRejected: "Bạn chưa qua kiểm tra tuổi. Vui lòng tải lên lại."
+    verificationApproved: "Bạn đã qua kiểm tra tuổi. Chào mừng bạn!", verificationRejected: "Bạn chưa qua kiểm tra tuổi. Vui lòng tải lên lại.",
+    lockProofRequested: "Quản trị viên yêu cầu bạn gửi ảnh xác minh thành viên. Tài khoản tạm khóa cho đến khi bạn gửi.", lockProofApproved: "Ảnh xác minh thành viên của bạn đã được duyệt.", lockProofRejected: "Ảnh xác minh thành viên của bạn chưa được duyệt. Vui lòng tải lên lại."
   },
   ms: {
     wearerSubmitted: "{name} baru memuat naik pengesahan hari ini.", taskDone: "{name} melaporkan tugasan selesai dan menunggu semakan anda.",
     keyholderJoined: "{name} telah menerima jemputan anda.", keyholderTask: "Anda menerima tugasan baharu, tarikh akhir {date}.",
     taskApproved: "Tugasan yang anda laporkan telah diluluskan.", taskRejected: "Tugasan yang anda laporkan tidak diluluskan. Sila semak.",
     reportAccepted: "Laporan anda telah disemak dan diterima. Terima kasih.", reportRejected: "Laporan anda telah disemak dan tidak diterima.",
-    verificationApproved: "Semakan umur anda lulus. Selamat datang!", verificationRejected: "Semakan umur anda tidak lulus. Sila muat naik semula."
+    verificationApproved: "Semakan umur anda lulus. Selamat datang!", verificationRejected: "Semakan umur anda tidak lulus. Sila muat naik semula.",
+    lockProofRequested: "Pentadbir meminta foto pengesahan ahli daripada anda. Akaun digantung sehingga anda menghantarnya.", lockProofApproved: "Foto pengesahan ahli anda telah diluluskan.", lockProofRejected: "Foto pengesahan ahli anda tidak diluluskan. Sila muat naik semula."
   },
   fil: {
     wearerSubmitted: "Kaka-upload lang ni {name} ng verification ngayon.", taskDone: "Iniulat ni {name} na tapos ang task. Hinihintay ka niya.",
     keyholderJoined: "Tinanggap ni {name} ang imbitasyon mo.", keyholderTask: "May bago kang task, hanggang {date}.",
     taskApproved: "Naaprubahan ang task na iniulat mo.", taskRejected: "Hindi naaprubahan ang task na iniulat mo. Tingnan mo.",
     reportAccepted: "Nasuri at tinanggap ang report mo. Salamat.", reportRejected: "Nasuri ang report mo at hindi ito tinanggap.",
-    verificationApproved: "Pumasa ang age check mo. Maligayang pagdating!", verificationRejected: "Hindi pumasa ang age check mo. Paki-upload muli."
+    verificationApproved: "Pumasa ang age check mo. Maligayang pagdating!", verificationRejected: "Hindi pumasa ang age check mo. Paki-upload muli.",
+    lockProofRequested: "Humingi ang admin ng member verification photo. Naka-pause ang account mo hangga't hindi mo ito naidadagdag.", lockProofApproved: "Naaprubahan ang member verification photo mo.", lockProofRejected: "Hindi naaprubahan ang member verification photo mo. Paki-upload muli."
   }
 };
 export const PUSH_MESSAGE_KEYS = Object.keys(MESSAGES["zh-Hant"]);

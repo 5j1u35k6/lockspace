@@ -1,15 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.7.1";
-    import { createOnboarding } from "./onboarding.js?v=4.7.1";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.7.1";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.8.0";
+    import { createOnboarding } from "./onboarding.js?v=4.8.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.8.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.7.1";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.7.1";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.8.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.8.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.7.1";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.8.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.7.1";
-    import { pushSettingsText } from "./push-events.js?v=4.7.1";
+    import { createPushSettings } from "./push-settings.js?v=4.8.0";
+    import { pushSettingsText } from "./push-events.js?v=4.8.0";
+    import { lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.8.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -161,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.7.1";
+    const APP_VERSION = "4.8.0";
     const RELEASE_NOTES = [
+      { version:"4.8.0", date:"2026-12-02", changes:["註冊時除了生日證件，還需要上傳一張正在配戴、並附上當天日期手寫紙條的照片，由管理員審核。","管理員可以請現有會員補上配戴證明；補傳並通過審核前，首頁只會顯示上傳與審核狀態。"] },
       { version:"4.7.1", date:"2026-12-02", changes:["會員資料不再需要填寫鎖具材質、籠體形式、環型、固定方式、環內徑與環籠間距，公開檔案也不再顯示這些項目。"] },
       { version:"4.7.0", date:"2026-12-02", changes:["手機請從主畫面開啟 Lockspace：用瀏覽器打開時會一步步教你加入主畫面。第一次打開 App 時會詢問是否開啟推播通知。"] },
       { version:"4.6.6", date:"2026-12-02", changes:["在推播通知、我的帳號等彈出視窗裡滑動時，後面的首頁不會再跟著捲動。"] },
@@ -542,6 +544,14 @@
         if ((!state.member && !proofFile) || (proofFile && (proofFile.size > 8 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(proofFile.type)))) {
           throw new Error("invalid-proof");
         }
+        // New wearers also upload a photo wearing the lock with today's date on a handwritten note.
+        const lockFile = state.member ? null : profileForm.elements.lockProof.files[0];
+        if (!state.member && (!validLockProofFile(lockFile) || !profileForm.elements.lockProofConfirmed.checked)) throw new Error("invalid-lock-proof");
+        let lockDataUrl = null;
+        if (lockFile) {
+          try { lockDataUrl = await compressProof(lockFile); }
+          catch { throw new Error("invalid-lock-proof"); }
+        }
         let proofDataUrl = null;
         if (proofFile) {
           try {
@@ -568,6 +578,9 @@
         setProgress("正在儲存資料…");
         delete profile.birthProof;
         delete profile.proofRedacted;
+        delete profile.lockProof;
+        delete profile.lockProofConfirmed;
+        const lockProof = lockFile ? lockProofSubmission() : null;
         // The birth date is private: it goes to memberPrivate, never into the profile other members read.
         const birthDate = profile.birthDate;
         delete profile.birthDate;
@@ -576,14 +589,16 @@
         const saveRegistration = withReferral => {
           const batch = writeBatch(db);
           if (proofFile) batch.set(doc(db, "birthProofs", user.uid), { dataUrl:proofDataUrl, updatedAt:serverTimestamp() });
+          if (lockProof) batch.set(doc(db, "lockProofs", user.uid), { dataUrl:lockDataUrl, noteDate:lockProof.noteDate, updatedAt:serverTimestamp() });
           batch.set(doc(db, "memberPrivate", user.uid), { birthDate, updatedAt:serverTimestamp() });
           // mergeFields replaces the whole profile map, so a legacy profile.birthDate is dropped too.
           batch.set(doc(db, "members", user.uid), {
             username: account,
             profile,
             ...(proofFile && { verification: { status: "pending", proofReady, submittedAt: new Date().toISOString() } }),
+            ...(lockProof && { lockProof }),
             updatedAt: serverTimestamp()
-          }, { mergeFields: ["username", "profile", "updatedAt", ...(proofFile ? ["verification"] : [])] });
+          }, { mergeFields: ["username", "profile", "updatedAt", ...(proofFile ? ["verification"] : []), ...(lockProof ? ["lockProof"] : [])] });
           if (withReferral) batch.set(doc(db, "referrals", user.uid), { ...withReferral, createdAt: serverTimestamp() });
           return batch.commit();
         };
@@ -596,7 +611,8 @@
         if (referral) forgetReferral();
         if (!stillEditing()) return;
         state.member = { uid:user.uid, account, profile,
-          verification:proofFile ? { status:"pending", proofReady } : state.member?.verification };
+          verification:proofFile ? { status:"pending", proofReady } : state.member?.verification,
+          ...((lockProof || state.member?.lockProof) && { lockProof: lockProof || state.member.lockProof }) };
         state.memberBirthDate = { uid:user.uid, value:birthDate };
         quickSignupForm.reset();
         profileForm.reset();
@@ -606,7 +622,7 @@
         if (completingRegistration) onboarding.start(user.uid);
       } catch (error) {
         if (!stillEditing()) return;
-        const message = error?.code === "auth/email-already-in-use" ? "這個帳號已註冊。" : error?.message === "invalid-proof" ? "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。" : completingRegistration ? "註冊尚未完成，請再試一次。" : "會員資料尚未完整儲存，請再試一次。";
+        const message = error?.code === "auth/email-already-in-use" ? "這個帳號已註冊。" : error?.message === "invalid-proof" ? "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。" : error?.message === "invalid-lock-proof" ? lockProofText(currentLanguage(), "missing") : completingRegistration ? "註冊尚未完成，請再試一次。" : "會員資料尚未完整儲存，請再試一次。";
         if (error?.code === "auth/email-already-in-use") {
           if (account) usernameChecks.set(String(account).trim().toLowerCase(), Promise.resolve(true));
           // No new account was created; let the visitor correct account details.
@@ -718,21 +734,26 @@
       return (VERIFICATION_GATE_TEXT[language] || VERIFICATION_GATE_TEXT.en)[key];
     }
     const HOME_STATUS_KEY = "lockspace-home-status";
-    function memberVerified(member = state.member) { return member?.verification?.status === "approved"; }
+    function memberVerified(member = state.member) { return member?.verification?.status === "approved" && lockProofCleared(member); }
     function renderVerificationGate() {
       const locked = Boolean(state.member) && !memberVerified();
       if (state.member) {
         // index.html reads this before any script loads to lay out the home for the right status.
-        const status = memberVerified() ? "approved" : "locked";
+        const status = memberVerified() ? "approved" : state.member.verification?.status === "approved" && lockProofGate(state.member) ? "lockproof" : "locked";
         try { if (localStorage.getItem(HOME_STATUS_KEY) !== status) localStorage.setItem(HOME_STATUS_KEY, status); } catch {}
-        document.documentElement.classList.remove("verification-locked");
+        document.documentElement.classList.remove("verification-locked", "lockproof-locked");
       }
       // Until the member (or a cached status) is known, keep the status-dependent tiles hidden.
       dashboardPage.classList.toggle("member-loading", !state.member);
       dashboardPage.classList.toggle("verification-locked", locked);
       const gate = document.getElementById("verificationGate");
       gate.classList.toggle("hidden", !locked);
+      // The 18+ review comes first; after it, a lock-wearing proof an admin asked for (or filed at signup).
+      const lockGate = locked && state.member.verification?.status === "approved" ? lockProofGate(state.member) : null;
+      dashboardPage.classList.toggle("lockproof-locked", Boolean(lockGate));
+      document.getElementById("lockProofUpload").classList.toggle("hidden", !lockGate || lockGate === "pending");
       if (!locked) return;
+      if (lockGate) { renderLockProofGate(gate, lockGate); return; }
       const rejected = state.member.verification?.status === "rejected" || !state.member.verification?.proofReady;
       gate.querySelector(".verification-gate-icon").textContent = rejected ? "⚠️" : "⏳";
       document.getElementById("verificationGateTitle").textContent = verificationGateText(rejected ? "rejectedTitle" : "pendingTitle");
@@ -745,6 +766,64 @@
       edit.classList.toggle("hidden", !rejected);
     }
     document.getElementById("languageSelect").addEventListener("change", renderVerificationGate);
+    function currentLanguage() { return document.getElementById("languageSelect")?.value || "zh-Hant"; }
+    // Lock-wearing proof (lock-proof.js): the signup step and the home gate for members an admin asked.
+    const lpt = (key, vars) => lockProofText(currentLanguage(), key, vars);
+    function renderLockProofCopy() {
+      const date = lockNoteDate();
+      profileForm.querySelectorAll("[data-lock-proof]").forEach(node => { node.textContent = lpt(node.dataset.lockProof, { date }); });
+      document.getElementById("lockProofStep").dataset.stepTitle = lpt("stepTitle");
+      document.getElementById("lockProofGateNote").textContent = lpt("note", { date });
+      document.getElementById("lockProofGatePrivacy").textContent = lpt("privacy");
+      document.getElementById("lockProofGateLabel").textContent = lpt("fileLabel");
+      const submit = document.getElementById("lockProofGateSubmit");
+      if (!submit.disabled) submit.textContent = lpt("upload");
+    }
+    function renderLockProofGate(gate, lockGate) {
+      renderLockProofCopy();
+      const key = lockGate === "pending" ? "pending" : lockGate === "rejected" ? "rejected" : "upload";
+      gate.querySelector(".verification-gate-icon").textContent = lockGate === "pending" ? "⏳" : "📷";
+      document.getElementById("verificationGateTitle").textContent = lpt(`${key}Title`);
+      document.getElementById("verificationGateBody").textContent = lpt(`${key}Body`);
+      const check = document.getElementById("verificationGateCheck");
+      if (!check.disabled) check.textContent = lpt("check");
+      check.classList.toggle("hidden", lockGate !== "pending");
+      document.getElementById("verificationGateEdit").classList.add("hidden");
+    }
+    document.getElementById("languageSelect").addEventListener("change", () => { renderLockProofCopy(); if (profileForm.classList.contains("stepped")) showProfileStep(profileStep); });
+    renderLockProofCopy();
+    document.getElementById("lockProofGateSubmit").addEventListener("click", async event => {
+      const button = event.currentTarget, uid = state.member?.uid;
+      const input = document.getElementById("lockProofGateFile"), status = document.getElementById("lockProofGateStatus");
+      if (!uid || button.disabled || uid !== auth.currentUser?.uid) return;
+      const say = key => { status.textContent = lpt(key); status.classList.remove("hidden"); };
+      const file = input.files[0];
+      if (!file) { say("noFile"); return; }
+      if (!validLockProofFile(file)) { say("invalid"); return; }
+      button.disabled = true;
+      button.textContent = lpt("uploading");
+      status.classList.add("hidden");
+      try {
+        let dataUrl;
+        try { dataUrl = await compressProof(file); } catch { say("invalid"); return; }
+        const lockProof = lockProofSubmission();
+        const batch = writeBatch(db);
+        batch.set(doc(db, "lockProofs", uid), { dataUrl, noteDate:lockProof.noteDate, updatedAt:serverTimestamp() });
+        batch.update(doc(db, "members", uid), { lockProof, updatedAt:serverTimestamp() });
+        await withTimeout(batch.commit(), 20000, "lock-proof-timeout");
+        if (state.member?.uid !== uid) return;
+        state.member = { ...state.member, lockProof };
+        input.value = "";
+        say("uploaded");
+      } catch (error) {
+        console.warn("Lock proof upload failed.", error);
+        say("failed");
+      } finally {
+        button.disabled = false;
+        button.textContent = lpt("upload");
+        renderVerificationGate();
+      }
+    });
     document.getElementById("verificationGateEdit").addEventListener("click", () => editProfile());
     document.getElementById("verificationGateCheck").addEventListener("click", async event => {
       const button = event.currentTarget, uid = state.member?.uid;
@@ -1409,7 +1488,7 @@
     function badgeLanguage() { return document.getElementById("languageSelect")?.value || "zh-Hant"; }
     function badgeText(key) { return badgeCopy(badgeLanguage(), key); }
     function badgeUrl(id) { return new URL(`badge.html?b=${encodeURIComponent(id)}`, location.href).href; }
-    function memberBadgeApproved() { return state.member?.verification?.status === "approved"; }
+    function memberBadgeApproved() { return memberVerified(); }
     function resetBadgeState(uid) {
       ++badgeState.request;
       Object.assign(badgeState, { uid, loaded: false, badges: [], busy: "", message: "", error: false });
@@ -1843,6 +1922,12 @@
       document.getElementById("profileSubmitButton").textContent = editing ? "儲存" : "完成註冊並進入任務";
       // Registration is a one-section-at-a-time form with a progress bar; editing shows every section.
       profileForm.classList.toggle("stepped", !editing);
+      // The lock-wearing proof is filed once at signup; later uploads go through the home gate.
+      const lockStep = document.getElementById("lockProofStep");
+      lockStep.classList.toggle("hidden", editing);
+      profileForm.elements.lockProof.required = !editing;
+      profileForm.elements.lockProofConfirmed.required = !editing;
+      renderLockProofCopy();
       showProfileStep(0);
     }
 
@@ -2163,7 +2248,7 @@
         deleteDoc(doc(db, "keyholderLinks", uid)),
         ...(myReferral?.exists() ? [deleteDoc(doc(db, "referralCodes", myReferral.data().code))] : []),
         deleteDoc(doc(db, "memberReferrals", uid)), deleteDoc(doc(db, "referrals", uid)),
-        deleteDoc(doc(db, "birthProofs", uid)), deleteDoc(doc(db, "memberPrivate", uid)), deleteDoc(doc(db, "recoveryKeys", uid)),
+        deleteDoc(doc(db, "birthProofs", uid)), deleteDoc(doc(db, "lockProofs", uid)), deleteDoc(doc(db, "memberPrivate", uid)), deleteDoc(doc(db, "recoveryKeys", uid)),
         deleteDoc(doc(db, "memberPreferences", uid)), deleteDoc(doc(db, "memberStreaks", uid))
       ]);
       await removeDeviceReminders(uid).catch(() => {});
@@ -2889,7 +2974,7 @@
         state.earlyPaintUid = null;
         if (!user) forgetHomeNotices();
         try { localStorage.removeItem(HOME_STATUS_KEY); } catch {}
-        document.documentElement.classList.remove("home-known", "verification-locked");
+        document.documentElement.classList.remove("home-known", "verification-locked", "lockproof-locked");
         streakUi.pushEnabled = false; streakUi.pushChecked = false; streakUi.busy = false; streakUi.note = "";
         document.getElementById("streakCard").classList.add("hidden");
         document.getElementById("pushReminder").classList.add("hidden");

@@ -33,10 +33,29 @@ service cloud.firestore {
         && !request.resource.data.profile.keys().hasAny(["birthDate"]);
     }
 
+    // Approved = passed the 18+ review and, when an admin asked for one (or it was
+    // filed at signup), the lock-wearing proof (members/{uid}.lockProof) is approved.
+    // Members who were never asked have no lockProof and are not affected.
     function memberApproved(memberId) {
       return memberIsActive(memberId)
         && get(/databases/$(database)/documents/members/$(memberId)).data
-          .get("verification", {}).get("status", "") == "approved";
+          .get("verification", {}).get("status", "") == "approved"
+        && get(/databases/$(database)/documents/members/$(memberId)).data
+          .get("lockProof", {"status": "approved"}).get("status", "") == "approved";
+    }
+
+    // A member files their lock-wearing proof: the photo goes to lockProofs/{uid} in
+    // the same batch, and noteDate is the Taipei day written on the handwritten note.
+    function lockProofSubmission(memberId) {
+      return request.resource.data.lockProof is map
+        && request.resource.data.lockProof.keys().hasAll(["status", "noteDate", "submittedAt"])
+        && request.resource.data.lockProof.keys().hasOnly(["status", "noteDate", "submittedAt"])
+        && request.resource.data.lockProof.status == "pending"
+        && request.resource.data.lockProof.submittedAt is string
+        && isTaipeiToday(request.resource.data.lockProof.noteDate)
+        && existsAfter(/databases/$(database)/documents/lockProofs/$(memberId))
+        && getAfter(/databases/$(database)/documents/lockProofs/$(memberId)).data.noteDate
+          == request.resource.data.lockProof.noteDate;
     }
 
     function isIsoDate(value) {
@@ -177,12 +196,14 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && request.auth.uid == memberId
+        // New wearers file the lock-wearing proof together with the 18+ proof.
         && request.resource.data.keys().hasAll([
-          "username", "profile", "verification", "updatedAt"
+          "username", "profile", "verification", "lockProof", "updatedAt"
         ])
         && request.resource.data.keys().hasOnly([
-          "username", "profile", "verification", "updatedAt"
+          "username", "profile", "verification", "lockProof", "updatedAt"
         ])
+        && lockProofSubmission(memberId)
         && request.resource.data.username is string
         && request.resource.data.profile is map
         && profileHasNoBirthDate()
@@ -222,8 +243,14 @@ service cloud.firestore {
           && request.resource.data.username == resource.data.username
           && profileHasNoBirthDate()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            "profile", "verification", "updatedAt"
+            "profile", "verification", "lockProof", "updatedAt"
           ])
+          && (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+              "lockProof"
+            ])
+            || lockProofSubmission(memberId)
+          )
           && (
             !request.resource.data.diff(resource.data).affectedKeys().hasAny([
               "verification"
@@ -264,6 +291,21 @@ service cloud.firestore {
           && request.auth.uid == memberId
           && (memberIsActive(memberId) || isKeyholderAccount())
         );
+    }
+
+    // Lock-wearing proof photo: only the member and admins can read it, and the
+    // admin console deletes it right after approving or rejecting.
+    match /lockProofs/{memberId} {
+      allow read: if (signedIn() && request.auth.uid == memberId) || isAdmin();
+
+      allow create, update: if canWriteOwnProof(memberId)
+        && request.resource.data.keys().hasOnly(["dataUrl", "noteDate", "updatedAt"])
+        && request.resource.data.dataUrl is string
+        && request.resource.data.dataUrl.size() <= 900000
+        && isTaipeiToday(request.resource.data.noteDate);
+
+      allow delete: if isAdmin()
+        || (signedIn() && request.auth.uid == memberId);
     }
 
     match /submissions/{submissionId} {

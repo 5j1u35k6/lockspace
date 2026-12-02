@@ -7,6 +7,8 @@ import { doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, collection, query,
 const env = await initializeTestEnvironment({ projectId: 'demo-lockspace-referrals', firestore: { rules: fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
 const db = uid => env.authenticatedContext(uid).firestore();
 const member = name => ({ username: name, profile: { displayName: name }, verification: { status: 'pending', proofReady: true }, updatedAt: 'x' });
+const TODAY = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const withLockProof = name => ({ ...member(name), lockProof: { status: 'pending', noteDate: TODAY, submittedAt: 'x' } });
 const CODE = 'ABCD2345', CODE2 = 'WXYZ6789';
 
 async function seed() {
@@ -26,7 +28,10 @@ function createCode(uid, code) {
 }
 function register(uid, referral, { withMember = true } = {}) {
   const d = db(uid), b = writeBatch(d);
-  if (withMember) b.set(doc(d, 'members', uid), member(uid));
+  if (withMember) {
+    b.set(doc(d, 'members', uid), withLockProof(uid));
+    b.set(doc(d, 'lockProofs', uid), { dataUrl: 'data:image/jpeg;base64,AA', noteDate: TODAY, updatedAt: serverTimestamp() });
+  }
   b.set(doc(d, 'referrals', uid), { createdAt: serverTimestamp(), ...referral });
   return b.commit();
 }
