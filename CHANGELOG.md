@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.2.5 — 2026-12-02
+
+- Account menu: the 「關閉推播提醒」 tile now shows a bell-off outline icon instead of a solid square (it had no `--menu-icon`), and 「救援碼」 uses a key-with-restore-arrow icon instead of the lifebuoy.
+
 ## 4.2.4 — 2026-12-02
 
 - Member home on phones: the streak card and the push/recovery notice are roomy again (streak count and message on two lines, larger padding and icons), and the two big tiles shrink to fit the space left, still filling the screen to the bottom. 關閉推播提醒 stays in the 我的帳號 menu.
