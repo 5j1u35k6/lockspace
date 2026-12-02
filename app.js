@@ -1,15 +1,15 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.7.0";
-    import { createOnboarding } from "./onboarding.js?v=4.7.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.7.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.7.1";
+    import { createOnboarding } from "./onboarding.js?v=4.7.1";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.7.1";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.7.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.7.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.7.1";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.7.1";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.7.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.7.1";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.7.0";
-    import { pushSettingsText } from "./push-events.js?v=4.7.0";
+    import { createPushSettings } from "./push-settings.js?v=4.7.1";
+    import { pushSettingsText } from "./push-events.js?v=4.7.1";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -161,8 +161,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.7.0";
+    const APP_VERSION = "4.7.1";
     const RELEASE_NOTES = [
+      { version:"4.7.1", date:"2026-12-02", changes:["會員資料不再需要填寫鎖具材質、籠體形式、環型、固定方式、環內徑與環籠間距，公開檔案也不再顯示這些項目。"] },
       { version:"4.7.0", date:"2026-12-02", changes:["手機請從主畫面開啟 Lockspace：用瀏覽器打開時會一步步教你加入主畫面。第一次打開 App 時會詢問是否開啟推播通知。"] },
       { version:"4.6.6", date:"2026-12-02", changes:["在推播通知、我的帳號等彈出視窗裡滑動時，後面的首頁不會再跟著捲動。"] },
       { version:"4.6.5", date:"2026-12-02", changes:["推播通知設定改成開關卡片：每種通知都有圖示和說明，一眼看懂什麼時候會收到。"] },
@@ -1860,8 +1861,8 @@
     // Required picker fields (custom selects and date pickers store their value in hidden inputs).
     const REQUIRED_PICKERS = [
       ["skinTone", "膚色", "skinToneOther"], ["bodyType", "身材", "bodyTypeOther"],
-      ["deviceType", "鎖具類型"], ["lockBrand", "品牌", "lockBrandOther"], ["lockMaterial", "材質", "lockMaterialOther"],
-      ["cageStyle", "籠體形式"], ["ringShape", "環型"], ["fixationMethod", "固定方式"], ["fitStatus", "合身狀態"], ["foreskinStatus", "包皮狀態"],
+      ["deviceType", "鎖具類型"], ["lockBrand", "品牌", "lockBrandOther"],
+      ["fitStatus", "合身狀態"], ["foreskinStatus", "包皮狀態"],
       ["lockingMethod", "鎖定方式", "lockingMethodOther"], ["wearSchedule", "配戴頻率"], ["experienceLevel", "經驗程度"],
       ["keyholderStatus", "持鑰狀態"], ["lockDate", "上鎖日期"], ["expectedUnlockDate", "預計開鎖日期"]
     ];
@@ -2634,15 +2635,13 @@
         ]],
         ["鎖具與配戴", [
           ["鎖具類型", profile.deviceType], ["鎖具品牌", selectedLabel(profile, "lockBrand", "lockBrandOther")],
-          ["型號", profile.lockModel], ["顏色", profile.lockColor], ["材質", selectedLabel(profile, "lockMaterial", "lockMaterialOther")],
-          ["籠體形式", profile.cageStyle], ["環型", profile.ringShape], ["固定方式", profile.fixationMethod],
+          ["型號", profile.lockModel], ["顏色", profile.lockColor],
           ["鎖定方式", selectedLabel(profile, "lockingMethod", "lockingMethodOther")], ["配戴頻率", profile.wearSchedule],
           ["持鑰狀態", profile.keyholderStatus], ["上鎖日期", profile.lockDate],
           ["預計開鎖日期", profile.expectedUnlockDate === "indefinite" ? "無期限" : profile.expectedUnlockDate]
         ]],
         ["尺寸與合身", [
-          ["籠體尺寸", pair(profile.cageLengthCm, profile.cageWidthCm, "cm")], ["環內徑", format(profile.ringDiameterMm, "mm")],
-          ["環籠間距", format(profile.cageGapMm, "mm")], ["合身狀態", profile.fitStatus],
+          ["籠體尺寸", pair(profile.cageLengthCm, profile.cageWidthCm, "cm")], ["合身狀態", profile.fitStatus],
           ["包皮狀態", profile.foreskinStatus], ["未配戴長度", format(profile.bodyLengthCm, "cm")],
           ["未配戴周長", format(profile.bodyGirthCm, "cm")], ["公開備註", profile.lockProfileNote]
         ]]
