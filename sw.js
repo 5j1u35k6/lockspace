@@ -10,7 +10,9 @@ self.addEventListener("push", event => {
     body: data.body || "",
     tag: typeof data.tag === "string" && data.tag.startsWith("lockspace-") ? data.tag : "lockspace-daily-reminder",
     renotify: true,
-    // No `icon`: on Android it shows as a large picture on the right of the notification, which duplicated the app icon.
+    // `icon` is the large picture on the right of an Android notification. Without one, Chrome draws a grey letter circle ("L"),
+    // so we pass a fully transparent image to leave that spot empty; the app icon already shows on the left.
+    icon: "public/notification-blank.png",
     // The badge is the small status-bar icon; Android only uses its alpha channel, so it must be a white lock on transparent.
     badge: "public/badge-96.png",
     data: { url: new URL(data.url || "./", self.registration.scope).href }
