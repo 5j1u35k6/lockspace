@@ -6,21 +6,21 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
-  <meta name="application-version" content="4.2.8">
-  <meta name="translations-version" content="e2c102d018">
+  <meta name="application-version" content="4.3.0">
+  <meta name="translations-version" content="6584d50c28">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="modulepreload" href="app.js?v=4.2.8">
+  <link rel="modulepreload" href="app.js?v=4.3.0">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
-  <link rel="modulepreload" href="confirmed-actions.js?v=4.2.8">
-  <link rel="modulepreload" href="onboarding.js?v=4.2.8">
-  <link rel="modulepreload" href="return-cache.js?v=4.2.8">
+  <link rel="modulepreload" href="confirmed-actions.js?v=4.3.0">
+  <link rel="modulepreload" href="onboarding.js?v=4.3.0">
+  <link rel="modulepreload" href="return-cache.js?v=4.3.0">
   <link rel="modulepreload" href="streak.js?v=0.30.0">
-  <link rel="modulepreload" href="badge-streak.js?v=4.2.8">
-  <link rel="modulepreload" href="badge-copy.js?v=4.2.8">
+  <link rel="modulepreload" href="badge-streak.js?v=4.3.0">
+  <link rel="modulepreload" href="badge-copy.js?v=4.3.0">
   <link rel="modulepreload" href="photo-encode.js?v=0.32.0">
   <link rel="modulepreload" href="referral.js?v=0.36.1">
   <link rel="modulepreload" href="recovery.js?v=0.38.0">
@@ -87,8 +87,8 @@
   <meta property="og:url" content="https://lockspace-app.github.io/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@LockspaceTW">
-  <link rel="stylesheet" href="app.css?v=4.2.8">
-  <link rel="stylesheet" href="welcome.css?v=4.2.8">
+  <link rel="stylesheet" href="app.css?v=4.3.0">
+  <link rel="stylesheet" href="welcome.css?v=4.3.0">
 </head>
 <body>
   <button id="authLanguageButton" class="language-button auth-language-button" type="button" aria-label="選擇語言" title="選擇語言"><span class="globe-icon" aria-hidden="true"></span></button>
@@ -122,6 +122,7 @@
       <div class="welcome-actions">
         <button id="welcomeSignup" type="button" disabled data-startup-control>立即加入 Lockspace ↗</button>
         <a href="https://x.com/LockspaceTW" target="_blank" rel="noopener noreferrer">看看官方 X</a>
+        <a id="welcomeKeyholder" href="keyholder.html?signup=1">只當持鑰者、不配戴？</a>
       </div>
       <div class="welcome-trust" aria-label="加入前重點"><span>🔒 證件照查驗後即刪除</span><span>🔒 登入後才可查看會員內容</span><span>🎲 每天不同任務</span><span>💡 會員也能出題</span></div>
       <p class="welcome-entry-note"><strong>18+</strong> 僅限成年人自主參與。所有任務都可自行決定是否參加，也可以隨時停止。</p>
@@ -180,8 +181,9 @@
         <p id="signupError" class="error hidden" role="alert"></p>
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
+      <div class="keyholder-entry"><span>只當持鑰者、不配戴貞操鎖？</span><a id="keyholderSignupLink" class="button secondary full" href="keyholder.html?signup=1">建立持鑰者帳號</a><span class="field-help">持鑰者不用填身體與貞操鎖資料，只要通過 18 歲生日查驗。</span></div>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v4.2.8</p>
+      <p class="version-stamp">Lockspace v4.3.0</p>
     </section>
   </main>
 
@@ -192,6 +194,7 @@
       <p class="eyebrow">MEMBER REGISTRATION</p>
       <h1 id="profilePageTitle">完成會員註冊資料</h1>
       <p id="profilePageDescription" class="muted">建立你的會員檔案。</p>
+      <div id="keyholderSwitch" class="callout keyholder-switch hidden"><strong>只當持鑰者、不配戴貞操鎖？</strong><span>不用填身體與貞操鎖資料，改建立持鑰者帳號就好。</span><a class="button secondary" href="keyholder.html">改建立持鑰者帳號</a></div>
 
       <div id="profileProgressBar" class="form-progress" aria-live="polite">
         <div class="form-progress-track" aria-hidden="true"><span></span></div>
@@ -343,7 +346,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v4.2.8</p>
+      <p class="version-stamp">Lockspace v4.3.0</p>
     </form>
   </main>
 
@@ -412,7 +415,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.2.8</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.3.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -438,7 +441,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.2.8</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.3.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -565,6 +568,6 @@
     </form>
   </dialog>
   <script src="entry.js?v=0.30.0"></script>
-  <script type="module" src="app.js?v=4.2.8"></script>
+  <script type="module" src="app.js?v=4.3.0"></script>
 </body>
 </html>

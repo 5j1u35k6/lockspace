@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.3.0 — 2026-12-02
+
+- Keyholders no longer have to go through the wearer signup. The sign-up card on the home page has a 「建立持鑰者帳號」 button and the landing page a 「只當持鑰者、不配戴？」 link, both opening `keyholder.html?signup=1` (the keyholder-only signup tab: account, password, display name and the 18+ birth-date proof, no body or lock details). Anyone who already created an account on the home page sees 「只當持鑰者、不配戴貞操鎖？」 on step 1 of the member registration, which takes them to the existing keyholder setup on `keyholder.html`. The 18+ birth-date check still applies to keyholders, since they see wearers' photos. Firestore rules unchanged.
+
 ## 4.2.8 — 2026-12-02
 
 - No more blank home on open (4.2.7 hid the tiles until sign-in was restored). index.html now reads the last known age-verification status (`lockspace-home-status`, cleared on logout) before any script and lays out the home for it, and app.js paints the member's cached home, streak card and reminders as soon as it runs, before Firebase restores sign-in. The return cache now lasts 14 days instead of 6 hours, so returning members nearly always open on their last home.
