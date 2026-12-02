@@ -4,7 +4,7 @@ Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every e
 
 ## 4.6.2 — 2026-12-02
 
-- 我的帳號 menu: the new 推播通知 button had no icon (an empty lime square); it now shows a ringing bell (`welcome.css`).
+- Member home on phones: the two big tiles could run past the bottom of the screen after a refresh, when the notices above them plus the tiles' own content were taller than the screen. The tiles now take only the space left (`grid-template-rows: minmax(0,1fr)`, `overflow: hidden`), and each tile is a size container: under 500px tall the idea list shrinks to the 🎲 line, under 320px the middle picture drops out. The hero top is also re-measured on resize, `pageshow` and after web fonts load.
 
 ## 4.6.1 — 2026-12-02
 

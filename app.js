@@ -163,7 +163,7 @@
 
     const APP_VERSION = "4.6.2";
     const RELEASE_NOTES = [
-      { version:"4.6.2", date:"2026-12-02", changes:["「我的帳號」選單裡的「推播通知」補上圖示。"] },
+      { version:"4.6.2", date:"2026-12-02", changes:["修正重新整理後首頁兩張大卡片偶爾超出畫面底部"] },
       { version:"4.6.1", date:"2026-12-02", changes:["修正推播通知的小圖示又變成方塊的問題：打開網站時會自動更新推播設定。"] },
       { version:"4.6.0", date:"2026-12-02", changes:["所有推播（每日提醒、活動通知、官方公告）都會依你在網站選擇的語言顯示；切換語言後，推播也會跟著改。"] },
       { version:"4.5.0", date:"2026-12-02", changes:["新增活動推播：配戴者上傳驗證、持鑰者接受邀請或指派任務、任務審核結果、檢舉處理進度、年齡查驗結果，都會在約 5 分鐘內推播通知。可在「我的帳號 → 推播通知」選擇要收到哪些通知。"] },
@@ -1233,6 +1233,9 @@
         if (top > 0 && top !== last) { last = top; document.documentElement.style.setProperty("--hero-top", `${top}px`); }
       };
       new ResizeObserver(measure).observe(bar);
+      addEventListener("resize", measure, { passive: true });
+      addEventListener("pageshow", measure);
+      document.fonts?.ready.then(measure);
     })();
     document.addEventListener("visibilitychange", () => { if (!document.hidden && state.member) renderHomeTiles(); });
     setInterval(() => { if (!document.hidden && state.member) renderHomeTiles(); }, 60000);
