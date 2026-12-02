@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=4.2.2";
+    import { createOnboarding } from "./onboarding.js?v=4.2.3";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.2.2";
+    const APP_VERSION = "4.2.3";
     const RELEASE_NOTES = [
+      { version:"4.2.3", date:"2026-12-02", changes:["首頁的連續紀錄改成一行細條，兩張大卡片重新填滿整個畫面","「關閉推播提醒」移到「我的帳號」選單"] },
       { version:"4.2.2", date:"2026-12-02", changes:["移除推播通知右側出現的灰色「L」圓圈。"] },
       { version:"4.2.1", date:"2026-12-02", changes:["推播通知改用 Lockspace 鎖頭小圖示，並移除右側的大圖。"] },
       { version:"4.2.0", date:"2026-12-01", changes:["開啟推播提醒後，也會收到 Lockspace 偶爾發出的重要公告。"] },
@@ -1168,6 +1169,17 @@
       box.title = homeTileText("left").replace("{time}", streakTimeLeft(minutes));
     }
     document.getElementById("languageSelect")?.addEventListener("change", renderHomeTiles);
+    // Size the home tiles to the screen: measure where the hero starts (top bar height varies with fonts and devices).
+    (() => {
+      const hero = document.querySelector("#dashboardPage .member-hero"), bar = document.querySelector("#dashboardPage > .topbar");
+      if (!hero || !bar || !("ResizeObserver" in window)) return;
+      let last = -1;
+      const measure = () => {
+        const top = Math.round(hero.getBoundingClientRect().top + window.scrollY);
+        if (top > 0 && top !== last) { last = top; document.documentElement.style.setProperty("--hero-top", `${top}px`); }
+      };
+      new ResizeObserver(measure).observe(bar);
+    })();
     document.addEventListener("visibilitychange", () => { if (!document.hidden && state.member) renderHomeTiles(); });
     setInterval(() => { if (!document.hidden && state.member) renderHomeTiles(); }, 60000);
     renderHomeTiles();
