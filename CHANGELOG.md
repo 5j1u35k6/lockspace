@@ -2,9 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
-## 4.9.1 — 2026-12-02
+## 4.9.2 — 2026-12-02
 
 - Home tiles ran below the screen again in the Android home-screen app (owner screenshot, also the original 4.2.3 report): the hero height used CSS `100dvh`, which there can include the status and navigation bars, so the tiles were ~90px too tall regardless of content. app.js now measures the visible height (min of `innerHeight`, `clientHeight` and an unzoomed `visualViewport`, ignoring keyboard) minus the hero's top and sets `--home-fit` in px; the hero uses it, falling back to `100svh`. Re-measured on resize, orientation change, visual-viewport resize, `pageshow`, returning to the app, font load and layout changes.
+
+## 4.9.1 — 2026-12-02
+
+- Android: installing the admin console replaced the member app. `admin.webmanifest` now has its own `id` (`./admin.html?app=admin`), start URL and scope (`./admin.html`), and `manifest.webmanifest` states its id (`./`, same as before) explicitly, so Chrome installs them as two apps. `admin.html` registers `sw.js` on load.
 
 ## 4.9.0 — 2026-12-02
 
