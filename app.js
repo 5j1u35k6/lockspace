@@ -1,6 +1,6 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
     import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=4.2.0";
+    import { createOnboarding } from "./onboarding.js?v=4.2.1";
     import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
     import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.2.0";
+    const APP_VERSION = "4.2.1";
     const RELEASE_NOTES = [
+      { version:"4.2.1", date:"2026-12-02", changes:["推播通知改用 Lockspace 鎖頭小圖示，並移除右側的大圖。"] },
       { version:"4.2.0", date:"2026-12-01", changes:["開啟推播提醒後，也會收到 Lockspace 偶爾發出的重要公告。"] },
       { version:"4.1.2", date:"2026-12-01", changes:["修正「年齡驗證未通過」提示中的「重新上傳證件照片」按鈕文字看不見的問題。"] },
       { version:"4.1.1", date:"2026-12-01", changes:["官方 X（@LockspaceTW）每日貼文改為英文，分享到 X 時的預覽圖也改成英文版。"] },
