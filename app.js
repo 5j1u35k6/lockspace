@@ -1,10 +1,10 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.2.7";
-    import { createOnboarding } from "./onboarding.js?v=4.2.7";
-    import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.2.7";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.2.8";
+    import { createOnboarding } from "./onboarding.js?v=4.2.8";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.2.8";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.2.7";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.2.7";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.2.8";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.2.8";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.2.7";
+    const APP_VERSION = "4.2.8";
     const RELEASE_NOTES = [
+      { version:"4.2.8", date:"2026-12-02", changes:["打開網頁時直接顯示你上次的首頁，不再先出現空白畫面。"] },
       { version:"4.2.7", date:"2026-12-02", changes:["徹底修正打開網頁時閃過「年齡驗證未通過」畫面的問題。","打開首頁時，連續天數與提醒通知會直接出現，不再晚一步跳出來。"] },
       { version:"4.2.6", date:"2026-12-02", changes:["修正打開網頁時會先閃過「年齡驗證未通過」畫面，之後才出現你真正首頁的問題。"] },
       { version:"4.2.5", date:"2026-12-02", changes:["「我的帳號」選單的「關閉推播提醒」換成關閉鈴鐺圖示，「救援碼」換成鑰匙找回圖示"] },
@@ -700,9 +701,16 @@
       const language = document.getElementById("languageSelect")?.value || "zh-Hant";
       return (VERIFICATION_GATE_TEXT[language] || VERIFICATION_GATE_TEXT.en)[key];
     }
+    const HOME_STATUS_KEY = "lockspace-home-status";
     function memberVerified(member = state.member) { return member?.verification?.status === "approved"; }
     function renderVerificationGate() {
       const locked = Boolean(state.member) && !memberVerified();
+      if (state.member) {
+        // index.html reads this before any script loads to lay out the home for the right status.
+        const status = memberVerified() ? "approved" : "locked";
+        try { if (localStorage.getItem(HOME_STATUS_KEY) !== status) localStorage.setItem(HOME_STATUS_KEY, status); } catch {}
+        document.documentElement.classList.remove("verification-locked");
+      }
       // Until the member (or a cached status) is known, keep the status-dependent tiles hidden.
       dashboardPage.classList.toggle("member-loading", !state.member);
       dashboardPage.classList.toggle("verification-locked", locked);
@@ -756,13 +764,16 @@
       if (snapshot.exists()) rememberRecoveryKey(uid);
       return snapshot.exists();
     }
+    // Last answer was "no code yet": show the reminder at once instead of popping it in after the read.
+    function showKnownRecoveryReminder(uid) {
+      let missing = false;
+      try { missing = localStorage.getItem(recoveryFlagKey(uid)) === "0"; } catch {}
+      document.getElementById("recoveryReminder").classList.toggle("hidden", !missing);
+    }
     function checkRecoveryReminder() {
       const uid = state.member?.uid, reminder = document.getElementById("recoveryReminder");
       if (!uid || recoveryKeyKnown(uid)) { reminder.classList.add("hidden"); return; }
-      // Last answer was "no code yet": show the reminder at once instead of popping it in after the read.
-      let missing = false;
-      try { missing = localStorage.getItem(recoveryFlagKey(uid)) === "0"; } catch {}
-      reminder.classList.toggle("hidden", !missing);
+      showKnownRecoveryReminder(uid);
       readRecoveryKey(uid).then(exists => {
         if (!exists) { try { localStorage.setItem(recoveryFlagKey(uid), "0"); } catch {} }
         if (state.member?.uid === uid) reminder.classList.toggle("hidden", exists);
@@ -2714,6 +2725,25 @@
     }
 
     let authRevision = 0;
+    function cachedPageUsable(cached) {
+      return Boolean(cached) && ["approved", "pending", "rejected"].includes(cached.member?.verification?.status);
+    }
+    function paintCachedHome(cached) {
+      state.member = cached.member;
+      state.posts = cached.posts;
+      state.reviews = [];
+      state.reviewSummaryCache = new Map(cached.reviewSummaries.map(summary => [summary.submissionId, summary]));
+      reviewReady.clear();
+      feedHasSnapshot = true;
+      feedLoadedAt = 0;
+      setGreeting("memberHeroTitle", cached.member.profile.displayName || cached.member.account, "，今天想挑戰什麼？");
+      document.getElementById("memberChip").textContent = "上次開啟的內容 · 背景更新中";
+      showOnly(dashboardPage);
+      renderVerificationGate();
+      restoreHomeNotices(cached.member.uid);
+      showKnownRecoveryReminder(cached.member.uid);
+      if (memberVerified()) renderFeed();
+    }
     async function handleAuthState(user) {
       const revision = ++authRevision;
       // Auth can notify before createUser resolves or after a failed profile write.
@@ -2733,7 +2763,10 @@
         state.dailyTask = null;
         state.clock = null;
         clockLoad = null;
+        state.earlyPaintUid = null;
         if (!user) forgetHomeNotices();
+        try { localStorage.removeItem(HOME_STATUS_KEY); } catch {}
+        document.documentElement.classList.remove("home-known", "verification-locked");
         streakUi.pushEnabled = false; streakUi.pushChecked = false; streakUi.busy = false; streakUi.note = "";
         document.getElementById("streakCard").classList.add("hidden");
         document.getElementById("pushReminder").classList.add("hidden");
@@ -2792,23 +2825,15 @@
         }
         return;
       }
-      const cached = readReturnCache(user.uid);
-      if (cached && ["approved", "pending", "rejected"].includes(cached.member?.verification?.status)) {
-        state.member = cached.member;
-        state.posts = cached.posts;
-        state.reviews = [];
-        state.reviewSummaryCache = new Map(cached.reviewSummaries.map(summary => [summary.submissionId, summary]));
-        reviewReady.clear();
-        feedHasSnapshot = true;
-        feedLoadedAt = 0;
-        setGreeting("memberHeroTitle", cached.member.profile.displayName || cached.member.account, "，今天想挑戰什麼？");
-        document.getElementById("memberChip").textContent = "上次開啟的內容 · 背景更新中";
-
-        showOnly(dashboardPage);
-        renderVerificationGate();
-        restoreHomeNotices(user.uid);
+      // Already painted from the cache at startup, before sign-in was restored.
+      const early = state.earlyPaintUid === user.uid;
+      state.earlyPaintUid = null;
+      const cached = early ? null : readReturnCache(user.uid);
+      if (early) {
+        // nothing to repaint
+      } else if (cachedPageUsable(cached)) {
+        paintCachedHome(cached);
         checkRecoveryReminder();
-        if (memberVerified()) renderFeed();
       } else {
 
         document.getElementById("memberHeroTitle").textContent = "今天的任務，從這裡開始";
@@ -2868,6 +2893,15 @@
       migrateLegacyBirthDate();
       renderDashboard().catch(error => console.warn("Dashboard initialization failed.", error));
     }
+    // Restoring sign-in takes a moment; show the member's last home right away instead of a blank page.
+    (() => {
+      let active = false;
+      try { active = Boolean(localStorage.getItem("lockspace-active-session")); } catch {}
+      const cached = active ? peekReturnCache() : null;
+      if (!cachedPageUsable(cached)) return;
+      try { paintCachedHome(cached); state.earlyPaintUid = cached.member.uid; }
+      catch (error) { console.warn("Cached home could not be shown.", error); }
+    })();
     onAuthStateChanged(auth, handleAuthState);
     document.getElementById("retryMemberButton").addEventListener("click", () => void handleAuthState(auth.currentUser));
     homeNavigation.bind();

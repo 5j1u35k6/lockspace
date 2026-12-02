@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.2.8 — 2026-12-02
+
+- No more blank home on open (4.2.7 hid the tiles until sign-in was restored). index.html now reads the last known age-verification status (`lockspace-home-status`, cleared on logout) before any script and lays out the home for it, and app.js paints the member's cached home, streak card and reminders as soon as it runs, before Firebase restores sign-in. The return cache now lasts 14 days instead of 6 hours, so returning members nearly always open on their last home.
+
 ## 4.2.7 — 2026-12-02
 
 - The 「年齡驗證未通過」 flash could still appear for a few minutes after 4.2.6: `return-cache.js` (and `confirmed-actions.js`, `badge-streak.js`, `badge-copy.js`) were imported without a `?v=` stamp, so browsers kept the old module from HTTP cache. They now carry the app version, and app.js also ignores any cached page that has no verification status.

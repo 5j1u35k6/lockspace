@@ -3,7 +3,8 @@
 const KEY = 'lockspace-return-v3';
 const LEGACY_KEYS = ['lockspace-return-v2', 'lockspace-return-v1'];
 const STATUSES = ['approved', 'pending', 'rejected'];
-const TTL = 6 * 60 * 60 * 1000;
+// Long enough that a returning member always opens on their last home; the page refreshes it in the background.
+const TTL = 14 * 24 * 60 * 60 * 1000;
 export function clearReturnCache() {
   try { localStorage.removeItem(KEY); for (const key of LEGACY_KEYS) localStorage.removeItem(key); } catch {}
 }
@@ -24,6 +25,10 @@ export function readReturnCache(uid) {
     );
     return cached;
   } catch { clearReturnCache(); return null; }
+}
+// The cached page of whoever used this browser last, read before sign-in is restored.
+export function peekReturnCache() {
+  try { const uid = JSON.parse(localStorage.getItem(KEY))?.member?.uid; return uid ? readReturnCache(uid) : null; } catch { return null; }
 }
 export function writeReturnCache(member, posts, reviews = []) {
   if (!member?.uid) return;
