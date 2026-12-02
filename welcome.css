@@ -541,6 +541,8 @@ html.touring { overflow-anchor: none; }
 @media (max-width: 780px) {
   /* Fill the real space under the top bar (measured in app.js as --hero-top), not a fixed guess. */
   .member-hero { min-height: calc(100dvh - var(--hero-top, 85px)); }
+  /* 4.9.1: app.js measures the real visible height (100dvh can include Android's system bars) and sets --home-fit. */
+  .member-hero { min-height: var(--home-fit, calc(100svh - var(--hero-top, 85px))); }
   /* 4.6.1: the tiles take only the space left under the notices and never push past the screen bottom.
      Each tile is a size container, so its middle picture shrinks or drops out when space is short. */
   .member-action-grid { flex: 1 1 0; min-height: 240px; grid-template-rows: minmax(0, 1fr); }
