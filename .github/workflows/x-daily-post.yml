@@ -1,10 +1,6 @@
 name: Daily X post
 on:
-  schedule:
-    # 19:00–23:45 Taipei (11:00–15:45 UTC) every 15 minutes. GitHub may delay or
-    # drop scheduled runs, so the first run at or after 19:00 posts and later
-    # runs that day see the marker cache and stop.
-    - cron: '0,15,30,45 11-15 * * *'
+  # Started by hand only; GitHub's own schedule never fired in this repository.
   workflow_dispatch:
     inputs:
       dry_run:
