@@ -1,13 +1,15 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.4.1";
-    import { createOnboarding } from "./onboarding.js?v=4.4.1";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.4.1";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.5.0";
+    import { createOnboarding } from "./onboarding.js?v=4.5.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.5.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.4.1";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.4.1";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.5.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.5.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.4.1";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.5.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
+    import { createPushSettings } from "./push-settings.js?v=4.5.0";
+    import { pushSettingsText } from "./push-events.js?v=4.5.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -159,8 +161,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.4.1";
+    const APP_VERSION = "4.5.0";
     const RELEASE_NOTES = [
+      { version:"4.5.0", date:"2026-12-02", changes:["新增活動推播：配戴者上傳驗證、持鑰者接受邀請或指派任務、任務審核結果、檢舉處理進度、年齡查驗結果，都會在約 5 分鐘內推播通知。可在「我的帳號 → 推播通知」選擇要收到哪些通知。"] },
       { version:"4.4.1", date:"2026-12-02", changes:["持鑰者專用帳號的持鑰者頁面不再顯示「回首頁」，避免點了之後閃過年齡警告又跳回原頁。"] },
       { version:"4.4.0", date:"2026-12-02", changes:["「我的帳號」新增「刪除帳號」：輸入帳號名稱和密碼確認後，就能自己永久刪除帳號與所有資料，帳號名稱約 5 分鐘內釋出。"] },
       { version:"4.3.0", date:"2026-12-02", changes:["只當持鑰者、不配戴貞操鎖的人，可以直接建立持鑰者帳號，不用填身體與貞操鎖資料（仍需通過 18 歲生日查驗）。"] },
@@ -1316,6 +1319,33 @@
         if (state.member?.uid === uid) renderStreakCard();
       }
     }
+    // 我的帳號 → 推播通知: this device's push on/off and which activity pushes to get (push-settings.js).
+    const pushSettings = createPushSettings({
+      root: document.getElementById("pushSettingsBody"), db, publicKey: PUSH_PUBLIC_KEY,
+      fs: { doc, getDoc, setDoc, deleteDoc, serverTimestamp },
+      language: () => document.getElementById("languageSelect").value || "zh-Hant",
+      // Keep the home reminder card and streak card in step with a change made here.
+      onDeviceChange: uid => { void refreshPushState(uid); }
+    });
+    function renderPushSettingsCopy() {
+      const language = document.getElementById("languageSelect").value || "zh-Hant";
+      document.getElementById("pushSettingsButton").textContent = pushSettingsText(language, "menu");
+      document.getElementById("pushSettingsTitle").textContent = pushSettingsText(language, "title");
+      document.getElementById("pushSettingsClose").textContent = pushSettingsText(language, "close");
+      pushSettings.render();
+    }
+    document.getElementById("pushSettingsButton").addEventListener("click", () => {
+      const uid = state.member?.uid;
+      if (!uid) return;
+      document.querySelector(".account-menu").open = false;
+      renderPushSettingsCopy();
+      const dialog = document.getElementById("pushSettingsDialog");
+      if (!dialog.open) dialog.showModal();
+      void pushSettings.load(uid);
+    });
+    document.getElementById("pushSettingsClose").addEventListener("click", () => document.getElementById("pushSettingsDialog").close());
+    document.getElementById("languageSelect").addEventListener("change", renderPushSettingsCopy);
+    renderPushSettingsCopy();
     // Stop pushes for this device before the session ends, so a shared device is not reminded for another member.
     async function removeDeviceReminders(uid) {
       if (!streakUi.pushEnabled || pushSupport() !== "ok") return;
