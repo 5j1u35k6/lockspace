@@ -1,15 +1,15 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.5.0";
-    import { createOnboarding } from "./onboarding.js?v=4.5.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.5.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.6.0";
+    import { createOnboarding } from "./onboarding.js?v=4.6.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.6.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.5.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.5.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.6.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.6.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.5.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.6.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.5.0";
-    import { pushSettingsText } from "./push-events.js?v=4.5.0";
+    import { createPushSettings } from "./push-settings.js?v=4.6.0";
+    import { pushSettingsText } from "./push-events.js?v=4.6.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -161,8 +161,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.5.0";
+    const APP_VERSION = "4.6.0";
     const RELEASE_NOTES = [
+      { version:"4.6.0", date:"2026-12-02", changes:["所有推播（每日提醒、活動通知、官方公告）都會依你在網站選擇的語言顯示；切換語言後，推播也會跟著改。"] },
       { version:"4.5.0", date:"2026-12-02", changes:["新增活動推播：配戴者上傳驗證、持鑰者接受邀請或指派任務、任務審核結果、檢舉處理進度、年齡查驗結果，都會在約 5 分鐘內推播通知。可在「我的帳號 → 推播通知」選擇要收到哪些通知。"] },
       { version:"4.4.1", date:"2026-12-02", changes:["持鑰者專用帳號的持鑰者頁面不再顯示「回首頁」，避免點了之後閃過年齡警告又跳回原頁。"] },
       { version:"4.4.0", date:"2026-12-02", changes:["「我的帳號」新增「刪除帳號」：輸入帳號名稱和密碼確認後，就能自己永久刪除帳號與所有資料，帳號名稱約 5 分鐘內釋出。"] },
@@ -1264,6 +1265,15 @@
     async function pushRegistration() {
       return navigator.serviceWorker.getRegistration("./");
     }
+    function currentPushLanguage() { return document.getElementById("languageSelect").value || "zh-Hant"; }
+    async function syncPushLanguage(uid) {
+      try { await setDoc(doc(db, "pushSubscriptions", uid), { language: currentPushLanguage(), updatedAt: serverTimestamp() }, { merge: true }); }
+      catch (error) { console.warn("Push language could not be updated.", error); }
+    }
+    document.getElementById("languageSelect").addEventListener("change", () => {
+      const uid = state.member?.uid;
+      if (uid && streakUi.pushEnabled) void syncPushLanguage(uid);
+    });
     async function refreshPushState(uid) {
       if (pushSupport() !== "ok") return;
       try {
@@ -1273,6 +1283,8 @@
         if (subscription && Notification.permission === "granted") {
           const stored = await getDoc(doc(db, "pushSubscriptions", uid));
           enabled = stored.exists() && stored.data().endpoint === subscription.endpoint;
+          // Pushes are written in the language stored here: keep it in step with the site language.
+          if (enabled && stored.data().language !== currentPushLanguage()) void syncPushLanguage(uid);
         }
         if (state.member?.uid !== uid) return;
         streakUi.pushEnabled = enabled;

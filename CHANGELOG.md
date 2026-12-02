@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.6.0 — 2026-12-02
+
+- Every push now follows the language the member chose on the site. The device record (`pushSubscriptions/{uid}.language`) used to keep the language from the moment push was turned on; index.html and keyholder.html now update it on load and whenever the language changes, so daily reminders and activity pushes (already written in 7 languages) arrive in the current language.
+- Admin push broadcast (發送推播): new 其他語言 section with English, Japanese, Korean, Vietnamese, Malay and Filipino fields. Empty fields are machine-translated from the Chinese text when sending (Google Translate public endpoint, called from the admin's browser); 自動翻譯 fills them first for review and editing. Editing the original clears machine translations made from the old text. The workflow takes a `translations` JSON input; each device gets its language's text, Traditional Chinese devices and languages without a translation get the original.
+
 ## 4.5.0 — 2026-12-02
 
 - Activity pushes, sent within about 5 minutes: a wearer uploads today's verification (to their keyholder), a keyholder accepts the invite, assigns a task or approves/rejects a reported task (to the wearer), a wearer reports a keyholder task done (to the keyholder), an admin decides a report (to the reporter), an admin approves or rejects an age check (to the member or keyholder). Lock-screen text stays discreet and comes in the 7 languages (`push-events.js`).

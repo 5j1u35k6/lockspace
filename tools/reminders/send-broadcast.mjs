@@ -1,7 +1,7 @@
 // Sends an admin-written push to every member with reminders on, or only to the admin (test).
 // Started from the admin console via .github/workflows/push-broadcast.yml (workflow_dispatch).
 // Env: FIREBASE_SERVICE_ACCOUNT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT,
-//      BROADCAST_TITLE, BROADCAST_BODY, BROADCAST_AUDIENCE (all|self), BROADCAST_UID (the sending admin).
+//      BROADCAST_TITLE, BROADCAST_BODY, BROADCAST_TRANSLATIONS (JSON {en:{title,body},…}, optional), BROADCAST_AUDIENCE (all|self), BROADCAST_UID (the sending admin).
 import { initializeApp, cert } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import webpush from "web-push";
@@ -12,7 +12,7 @@ if (missing.length) { console.error(`Missing configuration: ${missing.join(", ")
 
 let request;
 try {
-  request = broadcastRequest({ title: process.env.BROADCAST_TITLE, body: process.env.BROADCAST_BODY, audience: process.env.BROADCAST_AUDIENCE, uid: process.env.BROADCAST_UID });
+  request = broadcastRequest({ title: process.env.BROADCAST_TITLE, body: process.env.BROADCAST_BODY, audience: process.env.BROADCAST_AUDIENCE, uid: process.env.BROADCAST_UID, translations: process.env.BROADCAST_TRANSLATIONS });
 } catch (error) { console.error(`Broadcast refused: ${error.message}`); process.exit(1); }
 
 initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
@@ -26,14 +26,14 @@ if (!admin.exists) { console.error("Broadcast refused: not an admin"); process.e
 const docs = request.audience === "self"
   ? [await db.collection("pushSubscriptions").doc(request.uid).get()].filter(item => item.exists)
   : (await db.collection("pushSubscriptions").get()).docs;
-const payload = JSON.stringify(broadcastPayload(request));
+const sentAt = new Date();
 let sent = 0, removed = 0, failed = 0;
 for (const item of docs) {
   const subscription = item.data();
   try {
     await webpush.sendNotification(
       { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
-      payload, { TTL: 12 * 60 * 60, urgency: "normal" }
+      JSON.stringify(broadcastPayload(request, sentAt, subscription.language)), { TTL: 12 * 60 * 60, urgency: "normal" }
     );
     sent++;
   } catch (error) {
@@ -42,4 +42,4 @@ for (const item of docs) {
   }
 }
 // The text itself is not logged: this repository's Actions logs are public.
-console.log(JSON.stringify({ audience: request.audience, total: docs.length, sent, removed, failed }));
+console.log(JSON.stringify({ audience: request.audience, languages: Object.keys(request.translations), total: docs.length, sent, removed, failed }));

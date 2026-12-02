@@ -19,6 +19,10 @@ on:
       uid:
         description: The sending admin's uid
         required: true
+      translations:
+        description: 'Optional JSON {"en":{"title":"…","body":"…"},…} shown to devices in that language'
+        required: false
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -47,4 +51,5 @@ jobs:
           BROADCAST_BODY: ${{ inputs.body }}
           BROADCAST_AUDIENCE: ${{ inputs.audience }}
           BROADCAST_UID: ${{ inputs.uid }}
+          BROADCAST_TRANSLATIONS: ${{ inputs.translations }}
         run: npm run broadcast
