@@ -1,10 +1,10 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js";
-    import { createOnboarding } from "./onboarding.js?v=4.2.6";
-    import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.2.7";
+    import { createOnboarding } from "./onboarding.js?v=4.2.7";
+    import { readReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.2.7";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.2.7";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.2.7";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
@@ -158,8 +158,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.2.6";
+    const APP_VERSION = "4.2.7";
     const RELEASE_NOTES = [
+      { version:"4.2.7", date:"2026-12-02", changes:["徹底修正打開網頁時閃過「年齡驗證未通過」畫面的問題。","打開首頁時，連續天數與提醒通知會直接出現，不再晚一步跳出來。"] },
       { version:"4.2.6", date:"2026-12-02", changes:["修正打開網頁時會先閃過「年齡驗證未通過」畫面，之後才出現你真正首頁的問題。"] },
       { version:"4.2.5", date:"2026-12-02", changes:["「我的帳號」選單的「關閉推播提醒」換成關閉鈴鐺圖示，「救援碼」換成鑰匙找回圖示"] },
       { version:"4.2.4", date:"2026-12-02", changes:["首頁上方的連續紀錄與推播通知加大，兩張大卡片縮小一些，仍填滿整個畫面"] },
@@ -758,7 +759,12 @@
     function checkRecoveryReminder() {
       const uid = state.member?.uid, reminder = document.getElementById("recoveryReminder");
       if (!uid || recoveryKeyKnown(uid)) { reminder.classList.add("hidden"); return; }
+      // Last answer was "no code yet": show the reminder at once instead of popping it in after the read.
+      let missing = false;
+      try { missing = localStorage.getItem(recoveryFlagKey(uid)) === "0"; } catch {}
+      reminder.classList.toggle("hidden", !missing);
       readRecoveryKey(uid).then(exists => {
+        if (!exists) { try { localStorage.setItem(recoveryFlagKey(uid), "0"); } catch {} }
         if (state.member?.uid === uid) reminder.classList.toggle("hidden", exists);
       }, () => {});
     }
@@ -1048,7 +1054,7 @@
     function ensureMemberClock() {
       const uid = state.member?.uid;
       if (!uid) return Promise.resolve(null);
-      if (state.clock?.uid === uid) return Promise.resolve(state.clock);
+      if (state.clock?.uid === uid && !state.clock.restored) return Promise.resolve(state.clock);
       if (clockLoad?.uid === uid) return clockLoad.promise;
       const promise = (async () => {
         const reference = doc(db, "memberStreaks", uid);
@@ -1109,7 +1115,29 @@
       if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) return "ok";
       return isIosDevice() && !isStandaloneApp() ? "ios" : "unsupported";
     }
+    // Last-known streak and reminder state, so the home notices are there on first paint instead of popping in.
+    const HOME_NOTICES_KEY = "lockspace-home-notices-v1";
+    function saveHomeNotices() {
+      const uid = state.member?.uid, clock = state.clock;
+      if (!uid || !clock || clock.uid !== uid || clock.restored) return;
+      try {
+        localStorage.setItem(HOME_NOTICES_KEY, JSON.stringify({ uid, savedAt: Date.now(), timeZone: clock.timeZone,
+          streak: clock.unavailable ? null : { current: clock.streak.current || 0, best: clock.streak.best || 0, lastDate: clock.streak.lastDate || null, lastDay: clock.streak.lastDay ?? null },
+          pushChecked: streakUi.pushChecked, pushEnabled: streakUi.pushEnabled }));
+      } catch {}
+    }
+    function restoreHomeNotices(uid) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(HOME_NOTICES_KEY));
+        if (!saved || saved.uid !== uid || !(Date.now() - saved.savedAt < 14 * 864e5) || saved.timeZone !== DEFAULT_TIME_ZONE) return;
+        if (state.clock?.uid !== uid) state.clock = { uid, timeZone: saved.timeZone, streak: saved.streak ? { ...emptyStreak(saved.timeZone), ...saved.streak } : null, unavailable: !saved.streak, restored: true };
+        if (!streakUi.pushChecked && saved.pushChecked === true) { streakUi.pushChecked = true; streakUi.pushEnabled = saved.pushEnabled === true; }
+        renderStreakCard();
+      } catch {}
+    }
+    function forgetHomeNotices() { try { localStorage.removeItem(HOME_NOTICES_KEY); } catch {} }
     function renderStreakCard() {
+      saveHomeNotices();
       const card = document.getElementById("streakCard");
       const clock = state.clock?.uid === state.member?.uid ? state.clock : null;
       card.classList.toggle("hidden", !clock || clock.unavailable);
@@ -2705,6 +2733,7 @@
         state.dailyTask = null;
         state.clock = null;
         clockLoad = null;
+        if (!user) forgetHomeNotices();
         streakUi.pushEnabled = false; streakUi.pushChecked = false; streakUi.busy = false; streakUi.note = "";
         document.getElementById("streakCard").classList.add("hidden");
         document.getElementById("pushReminder").classList.add("hidden");
@@ -2764,7 +2793,7 @@
         return;
       }
       const cached = readReturnCache(user.uid);
-      if (cached) {
+      if (cached && ["approved", "pending", "rejected"].includes(cached.member?.verification?.status)) {
         state.member = cached.member;
         state.posts = cached.posts;
         state.reviews = [];
@@ -2777,6 +2806,8 @@
 
         showOnly(dashboardPage);
         renderVerificationGate();
+        restoreHomeNotices(user.uid);
+        checkRecoveryReminder();
         if (memberVerified()) renderFeed();
       } else {
 
