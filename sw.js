@@ -1,5 +1,6 @@
 // Lockspace service worker: only shows push notifications (daily reminders and admin announcements). It does not cache pages,
 // so site updates keep loading exactly as before.
+// Version 4.6.1: pages call registration.update() on each visit so phones pick up icon changes.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
 
@@ -12,9 +13,9 @@ self.addEventListener("push", event => {
     renotify: true,
     // `icon` is the large picture on the right of an Android notification. Without one, Chrome draws a grey letter circle ("L"),
     // so we pass a fully transparent image to leave that spot empty; the app icon already shows on the left.
-    icon: "public/notification-blank.png",
+    icon: new URL("public/notification-blank.png?v=2", self.registration.scope).href,
     // The badge is the small status-bar icon; Android only uses its alpha channel, so it must be a white lock on transparent.
-    badge: "public/badge-96.png",
+    badge: new URL("public/badge-96.png?v=2", self.registration.scope).href,
     data: { url: new URL(data.url || "./", self.registration.scope).href }
   }));
 });
