@@ -6,7 +6,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="application-version" content="4.9.3">
+  <meta name="application-version" content="4.9.4">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="admin.webmanifest?v=4.9.3">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
@@ -39,11 +39,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v4.9.3</p>
+    <p class="version-stamp">Lockspace Admin v4.9.4</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.9.3</span></div><div class="actions"><button id="adminPushButton" class="button" type="button" data-no-translate title="有新的待審項目時推播到這台裝置">後台推播</button><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.9.4</span></div><div class="actions"><button id="adminPushButton" class="button" type="button" data-no-translate title="有新的待審項目時推播到這台裝置">後台推播</button><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -69,7 +69,9 @@
     </section><div class="proof-body"><img id="proofImage" alt="證件生日照片"></div></dialog>
   <dialog id="lockProofDialog" aria-labelledby="lockProofTitle" data-no-translate><div class="proof-head"><strong id="lockProofTitle">配戴證明審核</strong><button id="closeLockProof" class="button" type="button">關閉</button></div>
     <section class="proof-review"><strong id="lockProofIdentity"></strong><p id="lockProofDates" class="muted"></p><p class="muted">請確認：照片中看得到正在配戴的貞操鎖，以及手寫紙條上的日期與「應寫日期」相同。</p>
-      <div class="proof-review-actions"><button id="approveLockProof" class="button primary" type="button" disabled>通過</button><button id="rejectLockProof" class="button danger" type="button" disabled>退回重傳</button></div>
+      <div class="proof-review-actions"><button id="approveLockProof" class="button primary" type="button" disabled>通過</button></div>
+      <p class="muted" style="margin:10px 0 6px">退回重傳（選原因，會員會看到）：</p>
+      <div class="proof-review-actions"><button class="button danger" type="button" data-lock-reject="noNote" disabled>沒有日期紙條</button><button class="button danger" type="button" data-lock-reject="wrongDate" disabled>日期不是當天</button><button class="button danger" type="button" data-lock-reject="notWearing" disabled>看不出配戴</button><button class="button danger" type="button" data-lock-reject="unclear" disabled>照片不清楚</button></div>
       <p id="lockProofMessage" class="action-status" role="status" aria-live="polite"></p>
     </section><div class="proof-body"><img id="lockProofImage" alt="配戴證明照片"></div></dialog>
   <dialog id="broadcastDialog" aria-labelledby="broadcastTitle" data-no-translate><form id="broadcastForm"><div class="proof-head"><strong id="broadcastTitle">發送推播</strong><button id="closeBroadcast" class="button" type="button">關閉</button></div><div class="reply-body"><label>標題<input name="title" maxlength="60" value="Lockspace" autocomplete="off"></label><label>內容<textarea name="body" maxlength="240" required style="min-height:110px"></textarea></label><details id="broadcastTranslations" class="broadcast-translations"><summary>其他語言（依會員裝置語言顯示）</summary><p class="reply-hint">空白的語言會在送出時自動翻譯；想先檢查或修改，按「自動翻譯」。繁體中文裝置一律顯示上面的原文。</p><button id="translateBroadcast" class="button" type="button">自動翻譯</button><div id="broadcastLanguageFields"></div></details><label>發給<select name="audience"><option value="self">只發給我自己（測試）</option><option value="all">所有開啟推播提醒的會員</option></select></label><p class="reply-hint">推播會顯示在手機鎖定畫面上，避免寫入敏感字眼。約 1 分鐘內送達；只有開啟推播提醒的會員收得到。使用「立即刪除設定」裡的同一把金鑰。</p><p id="broadcastError" class="error hidden" role="alert"></p></div><div class="reply-actions"><button id="sendBroadcast" class="button primary" type="submit">送出</button></div></form></dialog>
@@ -89,7 +91,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="4.9.3";
+    const APP_VERSION="4.9.4";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -312,7 +314,7 @@
     document.getElementById("closeLockProof").addEventListener("click", closeLockProofViewer);
     document.getElementById("lockProofDialog").addEventListener("close", () => { if (!lockViewer.saving) Object.assign(lockViewer, { memberId:null, submittedAt:"" }); });
     document.getElementById("approveLockProof").addEventListener("click", () => void decideLockProof("approved"));
-    document.getElementById("rejectLockProof").addEventListener("click", () => void decideLockProof("rejected"));
+    document.querySelectorAll("[data-lock-reject]").forEach(button => button.addEventListener("click", () => void decideLockProof("rejected", button.dataset.lockReject)));
     document.getElementById("showDeactivated").addEventListener("click", () => { document.getElementById("memberStatusFilter").value = "deleted"; renderMembers(); document.getElementById("memberStatusFilter").focus(); });
     document.getElementById("removalKeyButton").addEventListener("click", setRemovalKey);
     // Admin push broadcast: starts .github/workflows/push-broadcast.yml with the same Actions key as 立即刪除設定.
@@ -947,7 +949,10 @@
     }
     function lockDecisionButtons(enabled) {
       document.getElementById("approveLockProof").disabled = !enabled;
-      document.getElementById("rejectLockProof").disabled = !enabled;
+      setLockRejectButtons(enabled);
+    }
+    function setLockRejectButtons(enabled) {
+      document.querySelectorAll("[data-lock-reject]").forEach(button => { button.disabled = !enabled; });
     }
     async function viewLockProof(memberId) {
       const member = allMembers.find(item => item.id === memberId && item.kind !== "keyholder");
@@ -971,9 +976,9 @@
         lockViewer.submittedAt = lockProof.submittedAt || "";
         const sent = lockProof.submittedAt ? new Date(lockProof.submittedAt).toLocaleString("zh-TW", { timeZone:"Asia/Taipei", hour12:false }) : "—";
         document.getElementById("lockProofDates").textContent = `紙條應寫日期：${lockProof.noteDate || "—"}（台北時間） · 上傳時間：${sent}`;
-        if (!usableProofImage(dataUrl)) { message.textContent = "找不到照片，只能退回重傳。"; document.getElementById("rejectLockProof").disabled = false; return; }
+        if (!usableProofImage(dataUrl)) { message.textContent = "找不到照片，只能退回重傳。"; setLockRejectButtons(true); return; }
         image.src = dataUrl;
-        try { await image.decode(); } catch { if (revision === lockViewer.revision) { message.textContent = "照片無法顯示，只能退回重傳。"; document.getElementById("rejectLockProof").disabled = false; } return; }
+        try { await image.decode(); } catch { if (revision === lockViewer.revision) { message.textContent = "照片無法顯示，只能退回重傳。"; setLockRejectButtons(true); } return; }
         if (revision !== lockViewer.revision) return;
         message.textContent = "請確認照片後選擇結果。";
         lockDecisionButtons(true);
@@ -981,7 +986,8 @@
         if (revision === lockViewer.revision) message.textContent = "資料未能讀取，請關閉後再試。";
       }
     }
-    async function decideLockProof(status) {
+    // reason (rejections): one of lock-proof.js LOCK_PROOF_REASONS, shown to the member on the re-upload card.
+    async function decideLockProof(status, reason = "") {
       const { memberId, submittedAt, revision } = lockViewer;
       if (!memberId || lockViewer.saving || !["approved", "rejected"].includes(status)) return;
       lockViewer.saving = true;
@@ -996,7 +1002,7 @@
           // The member may have uploaded a newer photo while this one was open.
           if (!lockProof || lockProof.status !== "pending" || (lockProof.submittedAt || "") !== submittedAt) throw new Error("lock-stale");
           // reviewedAt lets the activity-push job tell the member the result.
-          transaction.update(ref, { "lockProof.status":status, "lockProof.reviewedAt":serverTimestamp(), updatedAt:serverTimestamp() });
+          transaction.update(ref, { "lockProof.status":status, "lockProof.reviewedAt":serverTimestamp(), "lockProof.rejectReason":status === "rejected" ? reason : "", updatedAt:serverTimestamp() });
         });
         setLockLocal(memberId, { ...(allMembers.find(item => item.id === memberId && item.kind !== "keyholder")?.lockProof || {}), status });
         // The photo is only kept until a decision.

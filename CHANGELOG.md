@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.9.4 — 2026-12-02
+
+- Lock-wearing proof: three signups uploaded a lock photo without the dated paper note. Both the signup step and the re-upload card now show a large yellow reminder with today's date drawn as a note and a ✅/❌ example; the re-upload card also needs the 「照片裡有手寫今天日期的紙條」 checkbox (signup already did, its wording now names the note and date).
+- Admin lock-proof review: rejecting is one tap on a reason (沒有日期紙條 / 日期不是當天 / 看不出配戴 / 照片不清楚), stored as `lockProof.rejectReason` and shown to the member on the re-upload card in their language.
+
 ## 4.9.3 — 2026-12-02
 
 - Android follow-up to 4.9.1: both manifest links carry `?v=4.9.3` so Chrome reads the new manifests instead of a cached copy (GitHub Pages caches for 10 minutes). The member manifest gains a 後台 shortcut (long-press the Lockspace icon) as a fallback way to open the admin console.

@@ -1,16 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.9.3";
-    import { createOnboarding } from "./onboarding.js?v=4.9.3";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.9.3";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.9.4";
+    import { createOnboarding } from "./onboarding.js?v=4.9.4";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.9.4";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.9.3";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.9.3";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.9.4";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.9.4";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.9.3";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.9.4";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.9.3";
-    import { pushSettingsText } from "./push-events.js?v=4.9.3";
-    import { lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.9.3";
+    import { createPushSettings } from "./push-settings.js?v=4.9.4";
+    import { pushSettingsText } from "./push-events.js?v=4.9.4";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.9.4";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -162,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.9.3";
+    const APP_VERSION = "4.9.4";
     const RELEASE_NOTES = [
+      { version:"4.9.4", date:"2026-12-02", changes:["配戴證明的上傳頁更清楚提醒：照片裡一定要有手寫當天日期的紙條；被退回時會告訴你原因。"] },
       { version:"4.9.3", date:"2026-12-02", changes:["修正 Android 安裝管理後台 App 時讀到舊設定的問題。"] },
       { version:"4.9.2", date:"2026-12-02", changes:["修正 Android 主畫面 App 首頁兩張大卡片超出螢幕底部的問題"] },
       { version:"4.9.1", date:"2026-12-02", changes:["修正 Android 上安裝管理後台時會蓋掉會員 App 的問題。"] },
@@ -777,7 +778,15 @@
       const date = lockNoteDate();
       profileForm.querySelectorAll("[data-lock-proof]").forEach(node => { node.textContent = lpt(node.dataset.lockProof, { date }); });
       document.getElementById("lockProofStep").dataset.stepTitle = lpt("stepTitle");
-      document.getElementById("lockProofGateNote").textContent = lpt("note", { date });
+      // The dated paper note is the part people miss: a large reminder with the exact date and a right/wrong example.
+      document.querySelectorAll("[data-lock-warning]").forEach(box => {
+        const node = (tag, className, text) => { const element = document.createElement(tag); if (className) element.className = className; if (text) element.textContent = text; return element; };
+        const good = node("div", "lock-proof-example good"); good.append(node("b", "", "✅"), lpt("good"));
+        const bad = node("div", "lock-proof-example bad"); bad.append(node("b", "", "❌"), lpt("bad"));
+        const examples = node("div", "lock-proof-examples"); examples.append(good, bad);
+        box.replaceChildren(node("strong", "", lpt("warnTitle")), node("p", "", lpt("warnWrite")), node("span", "lock-proof-note-date", date), examples);
+      });
+      document.getElementById("lockProofGateConfirmText").textContent = lpt("confirm", { date });
       document.getElementById("lockProofGatePrivacy").textContent = lpt("privacy");
       document.getElementById("lockProofGateLabel").textContent = lpt("fileLabel");
       const submit = document.getElementById("lockProofGateSubmit");
@@ -788,7 +797,8 @@
       const key = lockGate === "pending" ? "pending" : lockGate === "rejected" ? "rejected" : "upload";
       gate.querySelector(".verification-gate-icon").textContent = lockGate === "pending" ? "⏳" : "📷";
       document.getElementById("verificationGateTitle").textContent = lpt(`${key}Title`);
-      document.getElementById("verificationGateBody").textContent = lpt(`${key}Body`);
+      const reason = lockGate === "rejected" && LOCK_PROOF_REASONS.includes(state.member.lockProof?.rejectReason) ? `${lpt("reasonLabel")}${lpt(`reason_${state.member.lockProof.rejectReason}`)} ` : "";
+      document.getElementById("verificationGateBody").textContent = reason + lpt(`${key}Body`);
       const check = document.getElementById("verificationGateCheck");
       if (!check.disabled) check.textContent = lpt("check");
       check.classList.toggle("hidden", lockGate !== "pending");
@@ -804,6 +814,8 @@
       const file = input.files[0];
       if (!file) { say("noFile"); return; }
       if (!validLockProofFile(file)) { say("invalid"); return; }
+      const confirmBox = document.getElementById("lockProofGateConfirm");
+      if (!confirmBox.checked) { say("noConfirm"); confirmBox.focus(); return; }
       button.disabled = true;
       button.textContent = lpt("uploading");
       status.classList.add("hidden");
@@ -818,6 +830,7 @@
         if (state.member?.uid !== uid) return;
         state.member = { ...state.member, lockProof };
         input.value = "";
+        confirmBox.checked = false;
         say("uploaded");
       } catch (error) {
         console.warn("Lock proof upload failed.", error);
