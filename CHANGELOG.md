@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.6.4 — 2026-12-02
+
+- Keyholder page no longer shows the push settings as a panel. Members change push in 我的帳號 → 推播通知 on the home page; keyholder-only accounts (no home page) get a 推播通知 button at the top of keyholder.html that opens the same settings in a dialog.
+
 ## 4.6.3 — 2026-12-02
 
 - 我的帳號 menu: the new 推播通知 button had no icon (an empty lime square); it now shows a ringing bell (`welcome.css`).

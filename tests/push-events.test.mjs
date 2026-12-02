@@ -79,5 +79,6 @@ test('rules, admin console and workflow are wired up', () => {
   assert.ok(workflow.split('\n').filter(line => line.trim().startsWith('run:')).every(line => !line.includes('${{')));
   assert.match(read('../tools/reminders/send-reminders.mjs'), /collection\("members"\)\.doc\(uid\)\.get\(\)/);
   assert.match(read('../index.html'), /id="pushSettingsButton"/);
-  assert.match(read('../keyholder.html'), /id="pushSection"/);
+  assert.match(read('../keyholder.html'), /id="pushDialog"/);
+  assert.doesNotMatch(read('../keyholder.html'), /id="pushSection"/);
 });
