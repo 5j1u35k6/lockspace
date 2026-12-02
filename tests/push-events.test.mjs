@@ -82,3 +82,14 @@ test('rules, admin console and workflow are wired up', () => {
   assert.match(read('../keyholder.html'), /id="pushDialog"/);
   assert.doesNotMatch(read('../keyholder.html'), /id="pushSection"/);
 });
+
+test('phones are sent to the home-screen app; desktop and other pages are not gated', () => {
+  const index = read('../index.html');
+  assert.match(index, /classList\.add\("install-gate"\)/);
+  assert.match(index, /<script src="install-gate\.js\?v=[0-9.]+" defer><\/script>/);
+  assert.match(index, /id="installGate"/);
+  for (const page of ['../keyholder.html', '../badge.html', '../admin.html']) assert.doesNotMatch(read(page), /install-gate/);
+  const gate = read('../install-gate.js');
+  for (const language of ['"zh-Hant"', 'en:', 'ja:', 'ko:', 'vi:', 'ms:', 'fil:']) assert.ok(gate.includes(language), language);
+  assert.match(read('../app.js'), /function maybeAskForPush\(uid\)/);
+});

@@ -537,3 +537,31 @@ html.touring { overflow-anchor: none; }
   @container (max-height: 500px) { .tile-idea:not(.tile-pool), .tile-ideas::before, .tile-or { display: none !important; } .tile-ideas .tile-pool { display: flex !important; margin: 0; } }
   @container (max-height: 320px) { .tile-visual { display: none !important; } }
 }
+
+/* Phones must use the home-screen app (install-gate.js). */
+.install-gate-screen { display: none; }
+html.install-gate, html.install-gate body { background: #090a09; }
+html.install-gate body > :not(.install-gate-screen) { display: none !important; }
+html.install-gate .install-gate-screen { display: flex; min-height: 100dvh; align-items: center; justify-content: center; padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); color: #f2f0f5; }
+.ig-card { width: min(440px, 100%); display: grid; gap: 16px; text-align: center; }
+.ig-logo img { display: block; width: 72px; height: 72px; margin: 0 auto; border-radius: 18px; box-shadow: 0 10px 30px #b6ff7022; }
+.ig-card h1 { margin: 4px 0 0; font-size: 24px; line-height: 1.3; }
+.ig-lead { margin: 0; color: #c9c6d2; font-size: 15px; line-height: 1.65; }
+.ig-steps { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; text-align: left; }
+.ig-steps li { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid #ffffff18; border-radius: 14px; background: #ffffff07; }
+.ig-steps li span { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #b6ff70; color: #111410; font-weight: 800; font-size: 14px; }
+.ig-steps li p { margin: 0; font-size: 15px; line-height: 1.5; }
+.ig-steps b { display: inline-grid; place-items: center; min-width: 24px; padding: 0 4px; border-radius: 6px; background: #ffffff16; color: #b6ff70; }
+.ig-button { min-height: 48px; padding: 12px 18px; border: 1px solid #b6ff7066; border-radius: 12px; background: #ffffff0a; color: #f2f0f5; font: inherit; font-weight: 700; cursor: pointer; }
+.ig-primary { background: #b6ff70; border-color: #b6ff70; color: #111410; font-size: 16px; }
+.ig-link { display: flex; gap: 8px; }
+.ig-link input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid #ffffff22; border-radius: 12px; background: #0f100f; color: #c9c6d2; font: inherit; font-size: 13px; }
+.ig-note { margin: 4px 0 0; color: #8f8c99; font-size: 13px; line-height: 1.6; }
+
+/* First-open question: turn on notifications? (app.js maybeAskForPush) */
+.push-ask { display: grid; justify-items: center; gap: 12px; padding: 26px 20px 18px; text-align: center; }
+.push-ask-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--lime); color: #111410; }
+.push-ask-icon svg { width: 32px; height: 32px; }
+.push-ask strong { font-size: 19px; }
+.push-ask p { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.push-ask .button { width: 100%; }

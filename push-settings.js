@@ -2,7 +2,7 @@
 // turn this device's push on or off, and choose which activity pushes to get.
 // The device subscription is pushSubscriptions/{uid} (one device per account, same doc
 // as the daily reminder); switched-off types are memberPreferences/{uid}.pushOff.
-import { PUSH_EVENT_GROUPS, pushSettingsText, normalizePushOff } from "./push-events.js?v=4.6.5";
+import { PUSH_EVENT_GROUPS, pushSettingsText, normalizePushOff } from "./push-events.js?v=4.7.0";
 
 export const PUSH_TIME_ZONE = "Asia/Taipei";
 export const PUSH_REMINDER_HOUR = 21;
@@ -190,6 +190,13 @@ export function createPushSettings({ root, db, fs, publicKey, language, groups =
     load, render,
     reset() { Object.assign(state, { uid: null, enabled: false, checked: false, busy: false, off: [], note: "" }); if (root) root.innerHTML = ""; },
     get enabled() { return state.enabled; },
+    // Turn push on right away (the first-open question). Must run from a tap: the browser prompt needs it.
+    async enableNow(uid) {
+      state.uid = uid;
+      const result = await enableDevice(uid);
+      if (result === "ok") { state.enabled = true; state.checked = true; onDeviceChange(uid, true); }
+      return result;
+    },
     // Call when the page language changes, so pushes follow it.
     async languageChanged() { if (state.enabled && state.uid) await syncLanguage(state.uid); },
     // Before signing out on a shared device: stop this account's pushes here.
