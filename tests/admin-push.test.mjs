@@ -37,7 +37,7 @@ test('admin push text is discreet and filled in', () => {
 
 test('admin console can be installed and turn pushes on', () => {
   const admin = read('../admin.html');
-  assert.match(admin, /<link rel="manifest" href="admin.webmanifest">/);
+  assert.match(admin, /<link rel="manifest" href="admin.webmanifest\?v=[0-9.]+">/);
   assert.match(admin, /doc\(db, "adminPushSubscriptions", uid\)/);
   const manifest = JSON.parse(read('../admin.webmanifest'));
   assert.equal(manifest.start_url, './admin.html?app=admin');
