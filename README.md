@@ -48,6 +48,11 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
 - `.github/workflows/password-resets.yml` processes requests when started (cron-job.org every few minutes, the admin console, or "Run workflow") with the same `FIREBASE_SERVICE_ACCOUNT` secret as the streak reminders (no other setup). Without that secret, requests wait until it is added. Run it by hand with "Run workflow". It also removes deactivated members an admin chose to delete for good, and members who deleted their own account (我的帳號 → 刪除帳號: the app removes their content, marks `members/{uid}` with `deactivation.method: "self-delete"` and files `accountDeletions/{uid}`; the job sweeps any leftovers, removes the login and frees the name); the admin console can start it at once if the admin saved a fine-grained GitHub token (this repo, Actions read/write only) under 立即刪除設定 (stored only in that browser).
 - `.github/workflows/push-broadcast.yml` sends an admin-written push (admin console → 發送推播) to the admin only (test) or to every member with reminders on. It uses the same secrets/vars as the streak reminders and the same Actions key as 立即刪除設定.
 
+### 每日維護 (nightly maintenance)
+
+- `error-report.js` (loaded first on `index.html`) catches script errors; once a member is signed in, `app.js` writes them to `clientErrors` (create-only, admins read).
+- `.github/workflows/maintenance-digest.yml` is started each night (about 03:00 Taipei) by the owner's Claude maintenance task. `tools/maintenance/digest.mjs` gathers the last 26 hours of feedback, grouped script errors and open admin queues, encrypts them with `tools/maintenance/digest-public.pem` (the repository and its artifacts are public) and uploads a 3-day artifact. Decrypt with `node tools/maintenance/decrypt-digest.mjs digest.enc.json <private key>`; the private key is kept only in the owner's private project files. The job also removes `clientErrors` older than 14 days.
+
 ### Age gate
 
 - Only members whose birth proof an admin approved (`members/{uid}.verification.status == "approved"`) can see other members' photos, profiles and votes, submit photos, vote, report or hold a keyholder link. Pending or rejected members see a status panel on the dashboard.

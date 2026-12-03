@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.9.5 — 2026-12-03
+
+- Script errors on the member site are now caught by `error-report.js` (at most 5 distinct errors per page load, extension/"Script error." noise ignored) and sent by signed-in members to the new create-only `clientErrors` collection (admins read; rules in `firestore.rules`, tests in `tools/rules-test/client-errors.rules.test.mjs`).
+- New `Maintenance digest` workflow (`tools/maintenance`): collects new feedback, grouped script errors and open admin queues, encrypts them with the public key in the repo (the repo is public) and uploads a 3-day artifact for the nightly maintenance task. It also deletes `clientErrors` older than 14 days.
+
 ## 4.9.4 — 2026-12-02
 
 - Lock-wearing proof: three signups uploaded a lock photo without the dated paper note. Both the signup step and the re-upload card now show a large yellow reminder with today's date drawn as a note and a ✅/❌ example; the re-upload card also needs the 「照片裡有手寫今天日期的紙條」 checkbox (signup already did, its wording now names the note and date).

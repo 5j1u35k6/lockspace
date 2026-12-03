@@ -505,6 +505,34 @@ service cloud.firestore {
         || (isRegistered() && resource.data.userId == request.auth.uid);
     }
 
+    // Script errors from members' browsers (error-report.js), read by admins and the nightly
+    // maintenance job (tools/maintenance). Create-only, small and fixed-shape.
+    match /clientErrors/{errorId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          "userId", "message", "source", "line", "column", "stack", "page", "userAgent", "appVersion", "createdAt"
+        ])
+        && request.resource.data.keys().hasAll(["userId", "message", "appVersion", "createdAt"])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 300
+        && request.resource.data.get("source", "") is string
+        && request.resource.data.get("source", "").size() <= 200
+        && request.resource.data.get("line", 0) is int
+        && request.resource.data.get("column", 0) is int
+        && request.resource.data.get("stack", "") is string
+        && request.resource.data.get("stack", "").size() <= 1500
+        && request.resource.data.get("page", "") is string
+        && request.resource.data.get("page", "").size() <= 100
+        && request.resource.data.get("userAgent", "") is string
+        && request.resource.data.get("userAgent", "").size() <= 200
+        && request.resource.data.appVersion is string
+        && request.resource.data.appVersion.size() <= 20;
+      allow read, delete: if isAdmin();
+    }
+
     match /dailyMemberTasks/{taskId} {
       // First-time task loading intentionally reads a document that does not
       // exist yet. Permit that missing-document get, but protect existing

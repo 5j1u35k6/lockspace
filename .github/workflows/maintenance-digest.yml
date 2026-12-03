@@ -1,0 +1,40 @@
+name: Maintenance digest
+# Started by the owner's nightly Claude maintenance task (workflow_dispatch); GitHub's own schedule
+# never fired in this repository. Produces an encrypted digest of new feedback and script errors
+# (tools/maintenance). The repository is public, so nothing readable goes to the log or artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Look back this many hours"
+        required: false
+        default: "26"
+permissions:
+  contents: read
+concurrency:
+  group: maintenance-digest
+  cancel-in-progress: false
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: tools/maintenance
+        run: npm install --no-audit --no-fund --no-package-lock
+      - name: Build encrypted digest
+        working-directory: tools/maintenance
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DIGEST_HOURS: ${{ inputs.hours }}
+          DIGEST_OUT: digest.enc.json
+        run: npm run digest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maintenance-digest
+          path: tools/maintenance/digest.enc.json
+          retention-days: 3
