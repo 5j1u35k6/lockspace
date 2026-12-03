@@ -6,6 +6,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
+  <meta name="translations-version" content="a746871723">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta property="og:title" content="Lockspace 驗證徽章">
@@ -40,12 +41,12 @@
     .cta{display:inline-block;margin-top:18px;padding:10px 16px;border:1px solid var(--line);border-radius:6px;color:var(--text);text-decoration:none;font-weight:700}
     .hidden{display:none!important}
     @media(max-width:380px){.dates{grid-template-columns:1fr}}
-  </style>
+  .brand{display:flex;align-items:center;gap:9px}.brand-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:6px;background:var(--lime);color:#151711;font-size:18px;font-weight:700;line-height:1}.brand>b{margin-left:-9px;color:var(--lime)}.top .ls-globe{margin-left:auto}</style>
 </head>
 <body>
   <main class="page">
     <header class="top">
-      <a class="brand" href="index.html">lockspace<b>.</b></a>
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b></a>
       <select id="lang" class="lang" aria-label="Language"><option value="zh-Hant">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="ms">Bahasa Malaysia</option><option value="fil">Filipino</option></select>
     </header>
     <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -66,6 +67,7 @@
     </section>
     <p style="text-align:center"><a class="cta" href="index.html" data-copy="join"></a></p>
   </main>
+  <script src="i18n-runtime.js?v=a746871723"></script>
   <script type="module">
     import { badgeStatus, taipeiDate } from "./badge-streak.js";
     import { badgeCopy, formatBadgeDate } from "./badge-copy.js";
@@ -91,6 +93,8 @@
       else language = tags.map(base).find(code => SUPPORTED.includes(code)) || "en";
     } catch {}
     select.value = language;
+    // Same globe button and language sheet as the rest of the site.
+    window.LockspaceI18n?.picker(select, document.querySelector(".top"));
     select.addEventListener("change", () => {
       language = select.value;
       try { localStorage.setItem(LANGUAGE_KEY, language); } catch {}

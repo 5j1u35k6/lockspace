@@ -8,4 +8,5 @@
   - A complete redesign of a main screen is Major.
   - No bump for PRs that change nothing members see (docs, tests, CI, scripts).
 - Bump with `node scripts/bump-version.mjs patch|minor|major`, then replace the TODOs in CHANGELOG.md and RELEASE_NOTES (app.js).
+- RELEASE_NOTES (shown to members) must be short: one line (two at most), 40 characters or fewer each. Details go in CHANGELOG.md.
 - Run `npm test` before pushing.
