@@ -1,16 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=5.1.0";
-    import { createOnboarding } from "./onboarding.js?v=5.1.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=5.1.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=5.1.1";
+    import { createOnboarding } from "./onboarding.js?v=5.1.1";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=5.1.1";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=5.1.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=5.1.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=5.1.1";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=5.1.1";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=5.1.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=5.1.1";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=5.1.0";
-    import { pushSettingsText } from "./push-events.js?v=5.1.0";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=5.1.0";
+    import { createPushSettings } from "./push-settings.js?v=5.1.1";
+    import { pushSettingsText } from "./push-events.js?v=5.1.1";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=5.1.1";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -162,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "5.1.0";
+    const APP_VERSION = "5.1.1";
     const RELEASE_NOTES = [
+      { version:"5.1.1", date:"2026-12-03", changes:["任務頁可直接切換方式，持鑰者頁加入功能列"] },
       { version:"5.1.0", date:"2026-12-03", changes:["看你的照片被驗證幾次、4 週紀錄、社群數字"] },
       { version:"5.0.0", date:"2026-12-03", changes:["首頁改版：底部功能列、快速驗證、待我驗證優先"] },
       { version:"4.12.0", date:"2026-12-03", changes:["每日驗證可自選驗證碼或指定地點，兩種都能做。"] },
@@ -700,6 +701,19 @@
       hideError("signupError");
     }
 
+    // keyholder.html's tab bar links to index.html#verify / #task / #me; open that tab once the home is up.
+    var startTab = /^#(verify|task|me)$/.exec(location.hash)?.[1] || "";
+    function openStartTab() {
+      if (!startTab) return;
+      const name = startTab;
+      startTab = "";
+      history.replaceState(null, "", location.pathname + location.search);
+      setTimeout(() => {
+        if (dashboardPage.classList.contains("hidden") || dashboardPage.classList.contains("verification-locked")) return;
+        document.querySelector(`#homeTabs [data-home-tab="${name}"]`)?.click();
+      }, 350);
+    }
+
     function showOnly(page) {
       document.documentElement.classList.remove("restoring-session");
       bootPage.classList.add("hidden");
@@ -709,6 +723,7 @@
       taskPage.classList.add("hidden");
       page.classList.remove("hidden");
       document.body.classList.toggle("dashboard-active", page === dashboardPage);
+      if (page === dashboardPage) openStartTab();
 
       const pageTitles = {
         bootPage: "lockspace. 載入中",
@@ -1137,6 +1152,7 @@
         status.textContent = done ? "今天已完成" : "尚未完成";
         status.classList.toggle("done", done);
         document.querySelector(`[data-home-kind="${kind}"]`)?.classList.toggle("done", done);
+        document.querySelector(`[data-switch-kind="${kind}"]`)?.classList.toggle("done", done);
       }
       void loadTodayReviews();
     }
@@ -1153,7 +1169,17 @@
       taskChoiceDialog.close();
       openTask(button.dataset.taskKind);
     }));
-    document.getElementById("switchTaskKind").addEventListener("click", chooseTask);
+    // Task page (v5.1.1): the two kinds as a switch at the top instead of a 改選其他驗證方式 button.
+    document.querySelectorAll("[data-switch-kind]").forEach(button => button.addEventListener("click", () => {
+      if (button.dataset.switchKind !== state.taskKind || taskPage.classList.contains("hidden")) openTask(button.dataset.switchKind);
+    }));
+    function renderTaskKindSwitch() {
+      document.querySelectorAll("[data-switch-kind]").forEach(button => {
+        const active = button.dataset.switchKind === state.taskKind;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
 
     const TASK_DONE_TEXT = { code: "今天的驗證碼任務已送出。", place: "今天的指定地點任務已送出。" };
     async function openTask(kind = state.taskKind) {
@@ -1162,6 +1188,7 @@
       if (!memberVerified()) { renderVerificationGate(); return; }
       if (!TASK_KINDS[kind]) kind = "code";
       state.taskKind = kind;
+      renderTaskKindSwitch();
       const revision = ++taskViewRevision;
       const upload = document.getElementById("upload");
       const date = memberDate();
@@ -3009,13 +3036,13 @@
     // Short labels of the v5 home (tab bar, quick review). Kept out of the sentence dictionary: words like 驗證 or 我的
     // would otherwise be swapped inside longer sentences.
     const V5_TEXT = {
-      "zh-Hant":{home:"首頁",verify:"驗證",keyholder:"持鑰者",me:"我的",nav:"主要功能",skip:"略過",quick:"快速驗證",yes:"符合條件",no:"不符合條件",hint:"左滑不符合・右滑符合",done:"今天都驗完了",thanks:"謝謝你，社群因此更可信。",count:"這次驗證了 {n} 張",close:"關閉",task:"選擇今天驗證方式",more:"檢舉此任務",reviewed:"今天已有 {n} 人驗證・符合率 {rate}%",waiting:"已送出，等待其他會員驗證",calendar:"近 4 週驗證紀錄",calendarCode:"驗證碼任務",calendarBoth:"兩種都完成",calendarPlace:"指定地點任務",calendarDays:"近 4 週有 {n} 天完成"},
-      en:{home:"Home",verify:"Verify",keyholder:"Keyholder",me:"Me",nav:"Main menu",skip:"Skip",quick:"Quick review",yes:"Eligible",no:"Not eligible",hint:"Swipe left: not eligible · right: eligible",done:"All reviewed for today",thanks:"Thank you. It makes the community more trustworthy.",count:"You reviewed {n} this time",close:"Close",task:"Choose today's verification",more:"Report this task",reviewed:"{n} members checked today · {rate}% eligible",waiting:"Sent. Waiting for other members to check",calendar:"Last 4 weeks",calendarCode:"Code task",calendarBoth:"Both tasks",calendarPlace:"Location task",calendarDays:"Done on {n} days in the last 4 weeks"},
-      ja:{home:"ホーム",verify:"認証",keyholder:"キーホルダー",me:"マイページ",nav:"メインメニュー",skip:"スキップ",quick:"クイック認証",yes:"条件に合う",no:"条件に合わない",hint:"左へスワイプで合わない・右で合う",done:"今日の確認はすべて完了",thanks:"ありがとうございます。コミュニティの信頼性が高まります。",count:"今回 {n} 件を確認しました",close:"閉じる",task:"今日の認証方法を選ぶ",more:"このタスクを報告",reviewed:"今日 {n} 人が確認・適合率 {rate}%",waiting:"送信済み。他の会員の確認を待っています",calendar:"直近4週間の記録",calendarCode:"コードタスク",calendarBoth:"両方完了",calendarPlace:"場所タスク",calendarDays:"直近4週間で {n} 日完了"},
-      ko:{home:"홈",verify:"인증",keyholder:"키홀더",me:"내 정보",nav:"주요 메뉴",skip:"건너뛰기",quick:"빠른 인증",yes:"조건 충족",no:"조건 미충족",hint:"왼쪽으로 밀면 미충족 · 오른쪽은 충족",done:"오늘 확인을 모두 마쳤어요",thanks:"감사합니다. 덕분에 커뮤니티가 더 믿을 만해져요.",count:"이번에 {n}건을 확인했어요",close:"닫기",task:"오늘의 인증 방식 선택",more:"이 과제 신고",reviewed:"오늘 {n}명이 확인 · 충족률 {rate}%",waiting:"제출 완료. 다른 회원의 확인을 기다리는 중",calendar:"최근 4주 기록",calendarCode:"코드 과제",calendarBoth:"둘 다 완료",calendarPlace:"장소 과제",calendarDays:"최근 4주 중 {n}일 완료"},
-      vi:{home:"Trang chủ",verify:"Xác minh",keyholder:"Người giữ khóa",me:"Tôi",nav:"Menu chính",skip:"Bỏ qua",quick:"Xác minh nhanh",yes:"Đạt",no:"Không đạt",hint:"Vuốt trái: không đạt · phải: đạt",done:"Hôm nay đã xác minh hết",thanks:"Cảm ơn bạn. Cộng đồng nhờ đó đáng tin hơn.",count:"Lần này bạn đã xác minh {n} ảnh",close:"Đóng",task:"Chọn cách xác minh hôm nay",more:"Báo cáo nhiệm vụ này",reviewed:"Hôm nay {n} người đã xác minh · {rate}% đạt",waiting:"Đã gửi. Đang chờ thành viên khác xác minh",calendar:"4 tuần gần đây",calendarCode:"Nhiệm vụ mã",calendarBoth:"Cả hai",calendarPlace:"Nhiệm vụ địa điểm",calendarDays:"Hoàn thành {n} ngày trong 4 tuần gần đây"},
-      ms:{home:"Utama",verify:"Sahkan",keyholder:"Pemegang kunci",me:"Saya",nav:"Menu utama",skip:"Langkau",quick:"Semakan pantas",yes:"Layak",no:"Tidak layak",hint:"Leret kiri: tidak layak · kanan: layak",done:"Semua sudah disemak hari ini",thanks:"Terima kasih. Komuniti jadi lebih dipercayai.",count:"Anda menyemak {n} kali ini",close:"Tutup",task:"Pilih pengesahan hari ini",more:"Laporkan tugasan ini",reviewed:"{n} ahli menyemak hari ini · {rate}% layak",waiting:"Dihantar. Menunggu semakan ahli lain",calendar:"4 minggu lepas",calendarCode:"Tugasan kod",calendarBoth:"Kedua-duanya",calendarPlace:"Tugasan lokasi",calendarDays:"Selesai {n} hari dalam 4 minggu lepas"},
-      fil:{home:"Home",verify:"I-verify",keyholder:"Keyholder",me:"Ako",nav:"Pangunahing menu",skip:"Laktawan",quick:"Mabilis na review",yes:"Pasok",no:"Hindi pasok",hint:"Swipe pakaliwa: hindi pasok · pakanan: pasok",done:"Na-review mo na lahat ngayon",thanks:"Salamat. Mas mapagkakatiwalaan ang komunidad dahil dito.",count:"{n} ang na-review mo ngayon",close:"Isara",task:"Piliin ang verification ngayon",more:"I-report ang task na ito",reviewed:"{n} ang nag-check ngayon · {rate}% pasok",waiting:"Naipadala. Hinihintay ang check ng ibang miyembro",calendar:"Huling 4 linggo",calendarCode:"Code task",calendarBoth:"Parehong task",calendarPlace:"Location task",calendarDays:"Natapos sa {n} araw sa huling 4 linggo"}
+      "zh-Hant":{home:"首頁",verify:"驗證",keyholder:"持鑰者",me:"我的",nav:"主要功能",skip:"略過",quick:"快速驗證",yes:"符合條件",no:"不符合條件",hint:"左滑不符合・右滑符合",done:"今天都驗完了",thanks:"謝謝你，社群因此更可信。",count:"這次驗證了 {n} 張",close:"關閉",task:"選擇今天驗證方式",more:"檢舉此任務",todayLabel:"今日驗證",kindCode:"驗證碼任務",kindPlace:"指定地點任務",reviewed:"今天已有 {n} 人驗證・符合率 {rate}%",waiting:"已送出，等待其他會員驗證",calendar:"近 4 週驗證紀錄",calendarCode:"驗證碼任務",calendarBoth:"兩種都完成",calendarPlace:"指定地點任務",calendarDays:"近 4 週有 {n} 天完成"},
+      en:{home:"Home",verify:"Verify",keyholder:"Keyholder",me:"Me",nav:"Main menu",skip:"Skip",quick:"Quick review",yes:"Eligible",no:"Not eligible",hint:"Swipe left: not eligible · right: eligible",done:"All reviewed for today",thanks:"Thank you. It makes the community more trustworthy.",count:"You reviewed {n} this time",close:"Close",task:"Choose today's verification",more:"Report this task",todayLabel:"Today's verification",kindCode:"Code task",kindPlace:"Location task",reviewed:"{n} members checked today · {rate}% eligible",waiting:"Sent. Waiting for other members to check",calendar:"Last 4 weeks",calendarCode:"Code task",calendarBoth:"Both tasks",calendarPlace:"Location task",calendarDays:"Done on {n} days in the last 4 weeks"},
+      ja:{home:"ホーム",verify:"認証",keyholder:"キーホルダー",me:"マイページ",nav:"メインメニュー",skip:"スキップ",quick:"クイック認証",yes:"条件に合う",no:"条件に合わない",hint:"左へスワイプで合わない・右で合う",done:"今日の確認はすべて完了",thanks:"ありがとうございます。コミュニティの信頼性が高まります。",count:"今回 {n} 件を確認しました",close:"閉じる",task:"今日の認証方法を選ぶ",more:"このタスクを報告",todayLabel:"今日の認証",kindCode:"コードタスク",kindPlace:"場所タスク",reviewed:"今日 {n} 人が確認・適合率 {rate}%",waiting:"送信済み。他の会員の確認を待っています",calendar:"直近4週間の記録",calendarCode:"コードタスク",calendarBoth:"両方完了",calendarPlace:"場所タスク",calendarDays:"直近4週間で {n} 日完了"},
+      ko:{home:"홈",verify:"인증",keyholder:"키홀더",me:"내 정보",nav:"주요 메뉴",skip:"건너뛰기",quick:"빠른 인증",yes:"조건 충족",no:"조건 미충족",hint:"왼쪽으로 밀면 미충족 · 오른쪽은 충족",done:"오늘 확인을 모두 마쳤어요",thanks:"감사합니다. 덕분에 커뮤니티가 더 믿을 만해져요.",count:"이번에 {n}건을 확인했어요",close:"닫기",task:"오늘의 인증 방식 선택",more:"이 과제 신고",todayLabel:"오늘의 인증",kindCode:"코드 과제",kindPlace:"장소 과제",reviewed:"오늘 {n}명이 확인 · 충족률 {rate}%",waiting:"제출 완료. 다른 회원의 확인을 기다리는 중",calendar:"최근 4주 기록",calendarCode:"코드 과제",calendarBoth:"둘 다 완료",calendarPlace:"장소 과제",calendarDays:"최근 4주 중 {n}일 완료"},
+      vi:{home:"Trang chủ",verify:"Xác minh",keyholder:"Người giữ khóa",me:"Tôi",nav:"Menu chính",skip:"Bỏ qua",quick:"Xác minh nhanh",yes:"Đạt",no:"Không đạt",hint:"Vuốt trái: không đạt · phải: đạt",done:"Hôm nay đã xác minh hết",thanks:"Cảm ơn bạn. Cộng đồng nhờ đó đáng tin hơn.",count:"Lần này bạn đã xác minh {n} ảnh",close:"Đóng",task:"Chọn cách xác minh hôm nay",more:"Báo cáo nhiệm vụ này",todayLabel:"Xác minh hôm nay",kindCode:"Nhiệm vụ mã",kindPlace:"Nhiệm vụ địa điểm",reviewed:"Hôm nay {n} người đã xác minh · {rate}% đạt",waiting:"Đã gửi. Đang chờ thành viên khác xác minh",calendar:"4 tuần gần đây",calendarCode:"Nhiệm vụ mã",calendarBoth:"Cả hai",calendarPlace:"Nhiệm vụ địa điểm",calendarDays:"Hoàn thành {n} ngày trong 4 tuần gần đây"},
+      ms:{home:"Utama",verify:"Sahkan",keyholder:"Pemegang kunci",me:"Saya",nav:"Menu utama",skip:"Langkau",quick:"Semakan pantas",yes:"Layak",no:"Tidak layak",hint:"Leret kiri: tidak layak · kanan: layak",done:"Semua sudah disemak hari ini",thanks:"Terima kasih. Komuniti jadi lebih dipercayai.",count:"Anda menyemak {n} kali ini",close:"Tutup",task:"Pilih pengesahan hari ini",more:"Laporkan tugasan ini",todayLabel:"Pengesahan hari ini",kindCode:"Tugasan kod",kindPlace:"Tugasan lokasi",reviewed:"{n} ahli menyemak hari ini · {rate}% layak",waiting:"Dihantar. Menunggu semakan ahli lain",calendar:"4 minggu lepas",calendarCode:"Tugasan kod",calendarBoth:"Kedua-duanya",calendarPlace:"Tugasan lokasi",calendarDays:"Selesai {n} hari dalam 4 minggu lepas"},
+      fil:{home:"Home",verify:"I-verify",keyholder:"Keyholder",me:"Ako",nav:"Pangunahing menu",skip:"Laktawan",quick:"Mabilis na review",yes:"Pasok",no:"Hindi pasok",hint:"Swipe pakaliwa: hindi pasok · pakanan: pasok",done:"Na-review mo na lahat ngayon",thanks:"Salamat. Mas mapagkakatiwalaan ang komunidad dahil dito.",count:"{n} ang na-review mo ngayon",close:"Isara",task:"Piliin ang verification ngayon",more:"I-report ang task na ito",todayLabel:"Verification ngayon",kindCode:"Code task",kindPlace:"Location task",reviewed:"{n} ang nag-check ngayon · {rate}% pasok",waiting:"Naipadala. Hinihintay ang check ng ibang miyembro",calendar:"Huling 4 linggo",calendarCode:"Code task",calendarBoth:"Parehong task",calendarPlace:"Location task",calendarDays:"Natapos sa {n} araw sa huling 4 linggo"}
     };
     function v5Text(key) {
       const language = document.getElementById("languageSelect")?.value || "zh-Hant";
