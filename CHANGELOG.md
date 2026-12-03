@@ -2,6 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.0.1 — 2026-12-03
+
+- The home-screen app icon, favicon, Apple touch icon and the admin app's icon now show the Lockspace logo (the lime square with the dark ⌑ mark from the header) instead of the padlock. Icons are full-bleed lime so Android can mask them (maskable) and iOS rounds them itself.
+- Push notifications: the Android status-bar badge is now a white silhouette of the logo (rounded tile with the mark cut out), since Android only uses the alpha channel; the manifest "monochrome" icon uses the same silhouette.
+- Icon URLs carry `?v=3` so browsers fetch the new images. Installed home-screen apps may need to be removed and added again for the icon to refresh.
+- Icons are generated from `tools/icons/logo.mjs` by `node tools/icons/build-icons.mjs`.
+
 ## 6.0.0 — 2026-12-03
 
 Admin console redesign (Major: the admin's main screen is new). Proposal: https://claude.ai/artifact/HhcS1gopWrR7r6K1GbjojB — all 17 items.
