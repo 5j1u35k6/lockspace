@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'admin-site');
-export const ADMIN_FILES = ['admin.html', 'admin-login.js', 'admin-startup.js', 'sw.js', 'vendor/firebase-admin-12.3.0.min.js',
+export const ADMIN_FILES = ['admin.html', 'sheet-swipe.js', 'admin-login.js', 'admin-startup.js', 'sw.js', 'vendor/firebase-admin-12.3.0.min.js',
   'public/favicon.svg', 'public/apple-touch-icon.png', 'public/icon-192.png', 'public/icon-512.png', 'public/badge-96.png', 'public/notification-blank.png'];
 export const MEMBER_SITE = 'https://lockspace-app.github.io/';
 

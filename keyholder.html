@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="a746871723">
+  <meta name="translations-version" content="9d15f2e011">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -27,7 +27,7 @@
     .button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
     .status{margin:14px 0 0;padding:10px 12px;border:1px solid #ffffff18;border-radius:6px}.status.error{color:#ffb0bf;border-color:#ff617538;background:#ff617510}
     .panel{margin-top:22px;padding:18px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff05}
-    .tabs{display:flex;gap:6px;margin:16px 0 4px}.tab{flex:1}.tab.active{border-color:var(--lime);color:var(--lime)}
+    .tabs{display:flex;gap:6px;margin:16px 0 4px}.tab{flex:1}.tab.active{border-color:var(--lime);background:var(--lime);color:#151711}
     .list{display:grid;gap:10px;margin-top:10px}.item{padding:12px;border:1px solid #ffffff16;border-radius:6px;background:#ffffff07;overflow-wrap:anywhere}
     .item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.item p{margin:6px 0;white-space:pre-wrap}
     .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.pill.assigned{color:#ffd88a}.pill.done{color:#9fd3ff}.pill.approved{color:var(--lime)}.pill.rejected,.pill.cancelled{color:var(--red)}
@@ -150,7 +150,7 @@
   </main>
 
   <script src="scroll-lock.js?v=4.6.6"></script>
-  <script src="i18n-runtime.js?v=a746871723"></script>
+  <script src="i18n-runtime.js?v=9d15f2e011"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
@@ -453,7 +453,7 @@
              <div class="actions"><button class="button" type="button" data-action="load-more-history" data-index="${index}">${esc(copy("載入更早的紀錄"))}</button></div>`
           :`<div class="actions" style="justify-content:flex-start"><button class="button" type="button" data-action="load-history" data-index="${index}">${esc(copy("載入驗證紀錄"))}</button></div>`;
         const tasks=link.tasks.length?link.tasks.map(task=>taskItem(task,task.status==="assigned"?[["cancel-task","取消任務","quiet"]]:task.status==="done"?[["approve-task","通過","primary"],["reject-task","不通過",""]]:[])).join(""):`<p class="muted">${esc(copy("目前沒有任務。"))}</p>`;
-        return `<article class="wearer"><div class="item-head"><h3>${esc(link.wearerName)}</h3><button class="button quiet" type="button" data-action="end-held-link" data-index="${index}">${esc(copy("解除"))}</button></div>
+        return `<article class="wearer"><div class="item-head"><h3>${esc(link.wearerName)}</h3><button class="button danger" type="button" data-action="end-held-link" data-index="${index}">${esc(copy("解除"))}</button></div>
           <h3 style="margin-top:14px">${esc(copy("近 {days} 天驗證紀錄",{days:link.historyDays}))}</h3>${link.historyState?`<p class="status ${link.historyState==="error"?"error":""}">${esc(copy(link.historyState==="error"?"無法讀取驗證紀錄。":"正在讀取…"))}</p>`:""}${history}
           <h3 style="margin-top:18px">${esc(copy("指派任務"))}</h3>
           <form data-assign="${index}"><div class="row"><label>${esc(copy("任務內容"))}<textarea name="instruction" maxlength="300" required></textarea></label><label>${esc(copy("期限"))}<input type="date" name="dueDate" value="${esc(taipeiDate(new Date()))}" required></label></div><p class="status hidden" role="status" data-assign-status></p><div class="actions"><button class="button primary" type="submit">${esc(copy("送出任務"))}</button></div></form>
@@ -550,5 +550,7 @@
 
     syncCopy();
   </script>
+<script src="sheet-swipe.js?v=4.10.0" defer></script>
+<script src="photo-picker.js?v=4.10.0" defer></script>
 </body>
 </html>

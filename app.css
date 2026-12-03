@@ -222,7 +222,7 @@ textarea { resize: vertical; }
   letter-spacing: .14em;
   font-variant-numeric: tabular-nums;
 }
-.upload-picker { padding: 14px; border: 1px dashed #676575; border-radius: 12px; cursor: pointer; }
+.upload-picker { display: block; font-size: 14px; color: #d9d6e1; }
 .preview-frame { margin: 14px 0; padding: 12px; border-radius: 12px; background: #101017; border: 1px solid #ffffff18; text-align: center; }
 .photo-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .preview-frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: 70vh; object-fit: contain; margin: auto; }
