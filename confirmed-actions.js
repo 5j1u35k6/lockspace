@@ -16,5 +16,5 @@ export function createWriteTracker({ notify = () => {}, slowAfter = 8000, setTim
     publish();
     return entry.promise;
   }
-  return { run, get: key => records.get(key), clear() { for (const entry of records.values()) clearTimer(entry.timer); records.clear(); } };
+  return { run, get: key => records.get(key), forget(key) { const entry = records.get(key); if (entry) clearTimer(entry.timer); records.delete(key); }, clear() { for (const entry of records.values()) clearTimer(entry.timer); records.clear(); } };
 }

@@ -424,8 +424,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/submissions/$(request.resource.data.submissionId)).data.ownerId != request.auth.uid;
 
       allow update: if false;
+      // v6.1.0: the reviewer withdraws their own vote; the submission's owner removes the votes
+      // on a post they delete (same batch, so get() still sees the submission).
       allow delete: if isAdmin()
-        || (isRegistered() && resource.data.reviewerId == request.auth.uid);
+        || (isRegistered() && resource.data.reviewerId == request.auth.uid)
+        || (
+          isRegistered()
+          && exists(/databases/$(database)/documents/submissions/$(resource.data.submissionId))
+          && get(/databases/$(database)/documents/submissions/$(resource.data.submissionId)).data.ownerId == request.auth.uid
+        );
     }
 
     match /reports/{reportId} {
@@ -750,7 +757,17 @@ service cloud.firestore {
         && request.resource.data.status == "pending"
         && request.resource.data.createdAt is string;
 
-      allow update: if isAdmin();
+      // v6.1.0: the member edits the wording of their own idea while it is still pending.
+      allow update: if isAdmin()
+        || (
+          isRegistered()
+          && resource.data.ownerId == request.auth.uid
+          && resource.data.status == "pending"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["content", "updatedAt"])
+          && request.resource.data.content is string
+          && request.resource.data.content.size() >= 6
+          && request.resource.data.content.size() <= 180
+        );
       allow delete: if isAdmin()
         || (isRegistered() && resource.data.ownerId == request.auth.uid);
     }

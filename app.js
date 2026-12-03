@@ -1,17 +1,17 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.0.3";
-    import { createOnboarding } from "./onboarding.js?v=6.0.3";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.0.3";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.1.0";
+    import { createOnboarding } from "./onboarding.js?v=6.1.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.1.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.0.3";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.0.3";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.1.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.1.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.0.3";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.1.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=6.0.3";
-    import { pushSettingsText } from "./push-events.js?v=6.0.3";
-    import { ageRejectText } from "./age-check.js?v=6.0.3";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.0.3";
+    import { createPushSettings } from "./push-settings.js?v=6.1.0";
+    import { pushSettingsText } from "./push-events.js?v=6.1.0";
+    import { ageRejectText } from "./age-check.js?v=6.1.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.1.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -163,8 +163,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.0.3";
+    const APP_VERSION = "6.1.0";
     const RELEASE_NOTES = [
+      { version:"6.1.0", date:"2026-12-03", changes:["可編輯、刪除自己的提案與驗證，投票可改選"] },
       { version:"6.0.3", date:"2026-12-03", changes:["頁面最底下的文字不再被功能列擋住"] },
       { version:"6.0.2", date:"2026-12-03", changes:["首頁倒數改成即時跑秒的計時器"] },
       { version:"6.0.1", date:"2026-12-03", changes:["App 與推播圖示換成 Lockspace logo"] },
@@ -1980,15 +1981,15 @@
     }
 
     const TASK_IDEA_TEXT={
-      "zh-Hant":{mine:"我的提案",reload:"重新載入",loading:"正在讀取你的提案…",empty:"你還沒有送出提案。",failed:"無法讀取提案，請重新載入。",saved:"提案列表更新失敗，仍顯示先前資料。",pending:"待審核",approved:"已通過",rejected:"已退回",submitted:"提交時間",noDate:"時間未提供",submit:"送出想法",sending:"正在送出想法…",short:"請至少輸入 6 個字。",long:"提案內容不得超過 180 個字。",success:"想法已送出，管理員會查看與評估。",writeFailed:"送出失敗，請稍後再試。"},
-      en:{mine:"My proposals",reload:"Reload",loading:"Loading your proposals…",empty:"You have not submitted any proposals yet.",failed:"Could not load your proposals. Reload to try again.",saved:"Could not refresh your proposals. Previously loaded entries remain visible.",pending:"Pending review",approved:"Approved",rejected:"Returned",submitted:"Submitted",noDate:"Time unavailable",submit:"Submit idea",sending:"Submitting idea…",short:"Enter at least 6 characters.",long:"Keep your proposal within 180 characters.",success:"Your idea was submitted for administrator review.",writeFailed:"Could not submit your idea. Please try again."},
-      ja:{mine:"自分の提案",reload:"再読み込み",loading:"提案を読み込み中…",empty:"まだ提案を送信していません。",failed:"提案を読み込めませんでした。再読み込みしてください。",saved:"提案一覧を更新できませんでした。以前のデータを表示しています。",pending:"審査待ち",approved:"承認済み",rejected:"差し戻し",submitted:"送信日時",noDate:"時刻は不明です",submit:"アイデアを送信",sending:"アイデアを送信中…",short:"6文字以上入力してください。",long:"提案は180文字以内にしてください。",success:"アイデアを送信しました。管理者が確認します。",writeFailed:"送信できませんでした。しばらくしてからもう一度お試しください。"},
-      ko:{mine:"내 제안",reload:"새로고침",loading:"제안을 불러오는 중…",empty:"아직 제출한 제안이 없습니다.",failed:"제안을 불러오지 못했습니다. 새로고침해 주세요.",saved:"제안 목록을 갱신하지 못했습니다. 이전 데이터를 표시합니다.",pending:"검토 대기",approved:"승인됨",rejected:"반려됨",submitted:"제출 시각",noDate:"시간 정보 없음",submit:"아이디어 제출",sending:"아이디어를 제출하는 중…",short:"6자 이상 입력해 주세요.",long:"제안은 180자 이내로 작성해 주세요.",success:"아이디어를 제출했습니다. 관리자가 확인합니다.",writeFailed:"제출하지 못했습니다. 잠시 후 다시 시도해 주세요."},
-      vi:{mine:"Đề xuất của tôi",reload:"Tải lại",loading:"Đang tải đề xuất của bạn…",empty:"Bạn chưa gửi đề xuất nào.",failed:"Không thể tải đề xuất. Hãy tải lại để thử lại.",saved:"Không thể làm mới đề xuất. Dữ liệu đã tải trước đó vẫn được hiển thị.",pending:"Chờ duyệt",approved:"Đã duyệt",rejected:"Bị trả lại",submitted:"Thời gian gửi",noDate:"Không có thời gian",submit:"Gửi ý tưởng",sending:"Đang gửi ý tưởng…",short:"Nhập ít nhất 6 ký tự.",long:"Đề xuất không được vượt quá 180 ký tự.",success:"Đã gửi ý tưởng. Quản trị viên sẽ xem xét.",writeFailed:"Không thể gửi. Vui lòng thử lại sau."},
-      ms:{mine:"Cadangan saya",reload:"Muat semula",loading:"Memuatkan cadangan anda…",empty:"Anda belum menghantar sebarang cadangan.",failed:"Cadangan tidak dapat dimuatkan. Muat semula untuk cuba lagi.",saved:"Cadangan tidak dapat disegarkan. Data yang dimuatkan sebelum ini masih dipaparkan.",pending:"Menunggu semakan",approved:"Diluluskan",rejected:"Dikembalikan",submitted:"Masa dihantar",noDate:"Masa tidak tersedia",submit:"Hantar idea",sending:"Menghantar idea…",short:"Masukkan sekurang-kurangnya 6 aksara.",long:"Cadangan tidak boleh melebihi 180 aksara.",success:"Idea anda telah dihantar. Pentadbir akan menyemaknya.",writeFailed:"Tidak dapat dihantar. Sila cuba lagi nanti."},
-      fil:{mine:"Mga mungkahi ko",reload:"I-reload",loading:"Nilo-load ang iyong mga mungkahi…",empty:"Wala ka pang naipapadalang mungkahi.",failed:"Hindi ma-load ang mga mungkahi. I-reload at subukan muli.",saved:"Hindi ma-refresh ang mga mungkahi. Ipinapakita pa rin ang mga dating na-load.",pending:"Naghihintay ng review",approved:"Naaprubahan",rejected:"Ibinalik",submitted:"Oras ng pagpapadala",noDate:"Walang available na oras",submit:"Ipadala ang ideya",sending:"Ipinapadala ang ideya…",short:"Maglagay ng hindi bababa sa 6 na character.",long:"Hanggang 180 character lang ang mungkahi.",success:"Naipadala na ang iyong ideya. Rerepasuhin ito ng administrator.",writeFailed:"Hindi naipadala. Pakisubukan muli mamaya."},
+      "zh-Hant":{mine:"我的提案",reload:"重新載入",loading:"正在讀取你的提案…",empty:"你還沒有送出提案。",failed:"無法讀取提案，請重新載入。",saved:"提案列表更新失敗，仍顯示先前資料。",pending:"待審核",approved:"已通過",rejected:"已退回",submitted:"提交時間",noDate:"時間未提供",submit:"送出想法",sending:"正在送出想法…",short:"請至少輸入 6 個字。",long:"提案內容不得超過 180 個字。",success:"想法已送出，管理員會查看與評估。",writeFailed:"送出失敗，請稍後再試。",edit:"編輯",remove:"刪除",saveEdit:"儲存修改",cancelEdit:"取消編輯",editing:"正在編輯提案，修改後按「儲存修改」。",removeConfirm:"確定刪除這個提案？",updated:"提案已更新。",removed:"提案已刪除。"},
+      en:{mine:"My proposals",reload:"Reload",loading:"Loading your proposals…",empty:"You have not submitted any proposals yet.",failed:"Could not load your proposals. Reload to try again.",saved:"Could not refresh your proposals. Previously loaded entries remain visible.",pending:"Pending review",approved:"Approved",rejected:"Returned",submitted:"Submitted",noDate:"Time unavailable",submit:"Submit idea",sending:"Submitting idea…",short:"Enter at least 6 characters.",long:"Keep your proposal within 180 characters.",success:"Your idea was submitted for administrator review.",writeFailed:"Could not submit your idea. Please try again.",edit:"Edit",remove:"Delete",saveEdit:"Save changes",cancelEdit:"Cancel editing",editing:"Editing your proposal. Tap Save changes when done.",removeConfirm:"Delete this proposal?",updated:"Proposal updated.",removed:"Proposal deleted."},
+      ja:{mine:"自分の提案",reload:"再読み込み",loading:"提案を読み込み中…",empty:"まだ提案を送信していません。",failed:"提案を読み込めませんでした。再読み込みしてください。",saved:"提案一覧を更新できませんでした。以前のデータを表示しています。",pending:"審査待ち",approved:"承認済み",rejected:"差し戻し",submitted:"送信日時",noDate:"時刻は不明です",submit:"アイデアを送信",sending:"アイデアを送信中…",short:"6文字以上入力してください。",long:"提案は180文字以内にしてください。",success:"アイデアを送信しました。管理者が確認します。",writeFailed:"送信できませんでした。しばらくしてからもう一度お試しください。",edit:"編集",remove:"削除",saveEdit:"変更を保存",cancelEdit:"編集をやめる",editing:"提案を編集中です。終わったら「変更を保存」を押してください。",removeConfirm:"この提案を削除しますか？",updated:"提案を更新しました。",removed:"提案を削除しました。"},
+      ko:{mine:"내 제안",reload:"새로고침",loading:"제안을 불러오는 중…",empty:"아직 제출한 제안이 없습니다.",failed:"제안을 불러오지 못했습니다. 새로고침해 주세요.",saved:"제안 목록을 갱신하지 못했습니다. 이전 데이터를 표시합니다.",pending:"검토 대기",approved:"승인됨",rejected:"반려됨",submitted:"제출 시각",noDate:"시간 정보 없음",submit:"아이디어 제출",sending:"아이디어를 제출하는 중…",short:"6자 이상 입력해 주세요.",long:"제안은 180자 이내로 작성해 주세요.",success:"아이디어를 제출했습니다. 관리자가 확인합니다.",writeFailed:"제출하지 못했습니다. 잠시 후 다시 시도해 주세요.",edit:"편집",remove:"삭제",saveEdit:"변경 저장",cancelEdit:"편집 취소",editing:"제안을 편집 중입니다. 끝나면 변경 저장을 누르세요.",removeConfirm:"이 제안을 삭제할까요?",updated:"제안을 수정했습니다.",removed:"제안을 삭제했습니다."},
+      vi:{mine:"Đề xuất của tôi",reload:"Tải lại",loading:"Đang tải đề xuất của bạn…",empty:"Bạn chưa gửi đề xuất nào.",failed:"Không thể tải đề xuất. Hãy tải lại để thử lại.",saved:"Không thể làm mới đề xuất. Dữ liệu đã tải trước đó vẫn được hiển thị.",pending:"Chờ duyệt",approved:"Đã duyệt",rejected:"Bị trả lại",submitted:"Thời gian gửi",noDate:"Không có thời gian",submit:"Gửi ý tưởng",sending:"Đang gửi ý tưởng…",short:"Nhập ít nhất 6 ký tự.",long:"Đề xuất không được vượt quá 180 ký tự.",success:"Đã gửi ý tưởng. Quản trị viên sẽ xem xét.",writeFailed:"Không thể gửi. Vui lòng thử lại sau.",edit:"Sửa",remove:"Xóa",saveEdit:"Lưu thay đổi",cancelEdit:"Hủy sửa",editing:"Đang sửa đề xuất. Nhấn Lưu thay đổi khi xong.",removeConfirm:"Xóa đề xuất này?",updated:"Đã cập nhật đề xuất.",removed:"Đã xóa đề xuất."},
+      ms:{mine:"Cadangan saya",reload:"Muat semula",loading:"Memuatkan cadangan anda…",empty:"Anda belum menghantar sebarang cadangan.",failed:"Cadangan tidak dapat dimuatkan. Muat semula untuk cuba lagi.",saved:"Cadangan tidak dapat disegarkan. Data yang dimuatkan sebelum ini masih dipaparkan.",pending:"Menunggu semakan",approved:"Diluluskan",rejected:"Dikembalikan",submitted:"Masa dihantar",noDate:"Masa tidak tersedia",submit:"Hantar idea",sending:"Menghantar idea…",short:"Masukkan sekurang-kurangnya 6 aksara.",long:"Cadangan tidak boleh melebihi 180 aksara.",success:"Idea anda telah dihantar. Pentadbir akan menyemaknya.",writeFailed:"Tidak dapat dihantar. Sila cuba lagi nanti.",edit:"Sunting",remove:"Padam",saveEdit:"Simpan perubahan",cancelEdit:"Batal sunting",editing:"Sedang menyunting cadangan. Tekan Simpan perubahan apabila selesai.",removeConfirm:"Padam cadangan ini?",updated:"Cadangan dikemas kini.",removed:"Cadangan dipadam."},
+      fil:{mine:"Mga mungkahi ko",reload:"I-reload",loading:"Nilo-load ang iyong mga mungkahi…",empty:"Wala ka pang naipapadalang mungkahi.",failed:"Hindi ma-load ang mga mungkahi. I-reload at subukan muli.",saved:"Hindi ma-refresh ang mga mungkahi. Ipinapakita pa rin ang mga dating na-load.",pending:"Naghihintay ng review",approved:"Naaprubahan",rejected:"Ibinalik",submitted:"Oras ng pagpapadala",noDate:"Walang available na oras",submit:"Ipadala ang ideya",sending:"Ipinapadala ang ideya…",short:"Maglagay ng hindi bababa sa 6 na character.",long:"Hanggang 180 character lang ang mungkahi.",success:"Naipadala na ang iyong ideya. Rerepasuhin ito ng administrator.",writeFailed:"Hindi naipadala. Pakisubukan muli mamaya.",edit:"I-edit",remove:"Burahin",saveEdit:"I-save ang pagbabago",cancelEdit:"Kanselahin ang pag-edit",editing:"Ine-edit ang mungkahi. I-tap ang I-save kapag tapos na.",removeConfirm:"Burahin ang mungkahing ito?",updated:"Na-update ang mungkahi.",removed:"Nabura ang mungkahi."},
     };
-    const ownTaskIdeas={ownerUid:null,request:0,writeRequest:0,items:[],loaded:false,status:"idle",message:"",submitting:false};
+    const ownTaskIdeas={ownerUid:null,request:0,writeRequest:0,items:[],loaded:false,status:"idle",message:"",submitting:false,editingId:""};
     function taskIdeaCopy(key){
       const language=document.getElementById("languageSelect").value||"zh-Hant",source=TASK_IDEA_TEXT["zh-Hant"][key];
       if(language==="zh-Hant")return source;
@@ -2004,7 +2005,7 @@
     }
     function resetOwnTaskIdeas(uid){
       if(ownTaskIdeas.ownerUid===uid)return;
-      ownTaskIdeas.ownerUid=uid;++ownTaskIdeas.request;++ownTaskIdeas.writeRequest;ownTaskIdeas.items=[];ownTaskIdeas.loaded=false;ownTaskIdeas.status="idle";ownTaskIdeas.message="";ownTaskIdeas.submitting=false;
+      ownTaskIdeas.ownerUid=uid;++ownTaskIdeas.request;++ownTaskIdeas.writeRequest;ownTaskIdeas.items=[];ownTaskIdeas.loaded=false;ownTaskIdeas.status="idle";ownTaskIdeas.message="";ownTaskIdeas.submitting=false;ownTaskIdeas.editingId="";
       const form=document.getElementById("taskIdeaForm");form.reset();form.setAttribute("aria-busy","false");form.querySelector('[name="content"]').readOnly=false;
       const dialog=document.getElementById("taskIdeaDialog");if(dialog.open)dialog.close();renderTaskIdeaCopy();
     }
@@ -2014,10 +2015,10 @@
       reload.textContent=taskIdeaCopy("reload");reload.disabled=ownTaskIdeas.status==="loading"||!taskIdeaUid();list.setAttribute("aria-busy",String(ownTaskIdeas.status==="loading"));
       const statusKey=ownTaskIdeas.status==="loading"?(ownTaskIdeas.loaded?"":"loading"):ownTaskIdeas.status==="error"?(ownTaskIdeas.loaded&&ownTaskIdeas.items.length?"saved":"failed"):ownTaskIdeas.loaded&&!ownTaskIdeas.items.length?"empty":"";
       status.classList.toggle("hidden",!statusKey);status.classList.toggle("error",ownTaskIdeas.status==="error");status.textContent=statusKey?taskIdeaCopy(statusKey):"";
-      list.innerHTML=ownTaskIdeas.items.map(item=>{const kind=["approved","rejected"].includes(item.status)?item.status:"pending";return `<article class="own-task-idea"><div class="own-task-idea-head"><span class="own-task-idea-state ${kind}">${escapeHtml(taskIdeaCopy(kind))}</span><span>${escapeHtml(taskIdeaCopy("submitted"))} · ${taskIdeaDate(item.createdAt)}</span></div><p>${escapeHtml(item.content||"")}</p></article>`}).join("");
+      list.innerHTML=ownTaskIdeas.items.map(item=>{const kind=["approved","rejected"].includes(item.status)?item.status:"pending";const busy=ownTaskIdeas.submitting,edit=kind==="pending"?`<button class="text-button" type="button" data-idea-edit="${escapeHtml(item.id)}"${busy?" disabled":""}>${escapeHtml(taskIdeaCopy(ownTaskIdeas.editingId===item.id?"cancelEdit":"edit"))}</button>`:"";return `<article class="own-task-idea${ownTaskIdeas.editingId===item.id?" editing":""}"><div class="own-task-idea-head"><span class="own-task-idea-state ${kind}">${escapeHtml(taskIdeaCopy(kind))}</span><span>${escapeHtml(taskIdeaCopy("submitted"))} · ${taskIdeaDate(item.createdAt)}</span></div><p>${escapeHtml(item.content||"")}</p><div class="own-task-idea-actions">${edit}<button class="text-button danger" type="button" data-idea-remove="${escapeHtml(item.id)}"${busy?" disabled":""}>${escapeHtml(taskIdeaCopy("remove"))}</button></div></article>`}).join("");
       const form=document.getElementById("taskIdeaForm"),submit=document.getElementById("submitTaskIdeaButton"),message=document.getElementById("taskIdeaMessage");
-      submit.textContent=taskIdeaCopy(ownTaskIdeas.submitting?"sending":"submit");submit.disabled=ownTaskIdeas.submitting||!taskIdeaUid();form.setAttribute("aria-busy",String(ownTaskIdeas.submitting));form.querySelector('[name="content"]').readOnly=ownTaskIdeas.submitting;
-      message.textContent=ownTaskIdeas.message?taskIdeaCopy(ownTaskIdeas.message):"";message.classList.toggle("error",["short","long","writeFailed"].includes(ownTaskIdeas.message));
+      submit.textContent=taskIdeaCopy(ownTaskIdeas.submitting?"sending":ownTaskIdeas.editingId?"saveEdit":"submit");submit.disabled=ownTaskIdeas.submitting||!taskIdeaUid();form.setAttribute("aria-busy",String(ownTaskIdeas.submitting));form.querySelector('[name="content"]').readOnly=ownTaskIdeas.submitting;
+      message.textContent=ownTaskIdeas.message?taskIdeaCopy(ownTaskIdeas.message):ownTaskIdeas.editingId?taskIdeaCopy("editing"):"";message.classList.toggle("error",["short","long","writeFailed"].includes(ownTaskIdeas.message));
     }
     function taskIdeaRead(promise){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("task_idea_read_timeout")),12000)})]).finally(()=>clearTimeout(timer))}
     async function loadOwnTaskIdeas(){
@@ -2038,6 +2039,29 @@
       resetOwnTaskIdeas(uid);ownTaskIdeas.message="";renderTaskIdeaCopy();const dialog=document.getElementById("taskIdeaDialog");if(!dialog.open)dialog.showModal();void loadOwnTaskIdeas();
     }
     document.getElementById("refreshTaskIdeas").addEventListener("click",()=>void loadOwnTaskIdeas());
+    // v6.1.0: members edit a pending idea (the form switches to 儲存修改) and delete any of their ideas.
+    document.getElementById("myTaskIdeasList").addEventListener("click",event=>{
+      const editButton=event.target.closest("[data-idea-edit]"),removeButton=event.target.closest("[data-idea-remove]");
+      const form=document.getElementById("taskIdeaForm"),field=form.querySelector('[name="content"]');
+      if(editButton&&!ownTaskIdeas.submitting){
+        const item=ownTaskIdeas.items.find(entry=>entry.id===editButton.dataset.ideaEdit);
+        if(!item)return;
+        if(ownTaskIdeas.editingId===item.id){ownTaskIdeas.editingId="";form.reset()}
+        else{ownTaskIdeas.editingId=item.id;field.value=item.content||"";field.focus()}
+        ownTaskIdeas.message="";renderTaskIdeaCopy();
+      }
+      if(removeButton)void removeTaskIdea(removeButton.dataset.ideaRemove);
+    });
+    async function removeTaskIdea(id){
+      const uid=taskIdeaUid(),index=ownTaskIdeas.items.findIndex(entry=>entry.id===id);
+      if(!uid||index<0||ownTaskIdeas.submitting||!confirm(taskIdeaCopy("removeConfirm")))return;
+      const removed=ownTaskIdeas.items[index];
+      ownTaskIdeas.items.splice(index,1);
+      if(ownTaskIdeas.editingId===id){ownTaskIdeas.editingId="";document.getElementById("taskIdeaForm").reset()}
+      ownTaskIdeas.message="removed";renderTaskIdeaCopy();
+      try{await deleteDoc(doc(db,"taskIdeas",id))}
+      catch{if(ownTaskIdeas.ownerUid===uid&&!ownTaskIdeas.items.some(entry=>entry.id===id)){ownTaskIdeas.items.splice(Math.min(index,ownTaskIdeas.items.length),0,removed);ownTaskIdeas.message="writeFailed";renderTaskIdeaCopy()}}
+    }
     document.getElementById("languageSelect").addEventListener("change",renderTaskIdeaCopy);
     onAuthStateChanged(auth,user=>resetOwnTaskIdeas(user?.uid||null));
     renderTaskIdeaCopy();
@@ -2049,6 +2073,16 @@
       const form=event.currentTarget||document.getElementById("taskIdeaForm"),button=event.submitter||form.querySelector('button[type="submit"]');
       const field=form.querySelector('[name="content"]'),content=String(new FormData(form).get("content")||"").trim();
       if(content.length<6||content.length>180){ownTaskIdeas.message=content.length<6?"short":"long";renderTaskIdeaCopy();field.focus();return}
+      if(ownTaskIdeas.editingId){
+        const item=ownTaskIdeas.items.find(entry=>entry.id===ownTaskIdeas.editingId);
+        if(!item||item.status&&item.status!=="pending"){ownTaskIdeas.editingId="";form.reset();renderTaskIdeaCopy();return}
+        if(content===item.content){ownTaskIdeas.editingId="";form.reset();renderTaskIdeaCopy();return}
+        ownTaskIdeas.submitting=true;ownTaskIdeas.message="sending";renderTaskIdeaCopy();
+        try{await setDoc(doc(db,"taskIdeas",item.id),{content,updatedAt:serverTimestamp()},{merge:true});item.content=content;ownTaskIdeas.editingId="";form.reset();ownTaskIdeas.message="updated"}
+        catch{ownTaskIdeas.message="writeFailed"}
+        finally{ownTaskIdeas.submitting=false;renderTaskIdeaCopy()}
+        return;
+      }
       const writer=state.member,writeRequest=++ownTaskIdeas.writeRequest;ownTaskIdeas.submitting=true;ownTaskIdeas.message="sending";button.disabled=true;renderTaskIdeaCopy();let saved=false;
       try{
         const idea={ownerId:uid,displayName:writer.profile?.displayName||writer.account||writer.username||"會員",content,status:"pending",createdAt:new Date().toISOString()};
@@ -2876,13 +2910,13 @@
         const reviewControls = cachedReviewSummary ? `<span class="review-result">符合率 ${matchRate}% · ${totalReviews} 人驗證（背景更新中）</span>` : !reviewReady.has(post.id) ? "" : post.ownerId === state.member.uid
           ? `<span class="review-result">符合率 ${matchRate}% · ${totalReviews} 人驗證</span>`
           : mine
-            ? `<span class="review-result">你已選擇${mine.decision === "approved" ? "符合條件" : "不符合條件"} · 符合率 ${matchRate}% · ${totalReviews} 人驗證</span>`
+            ? `<span class="review-result">你已選擇${mine.decision === "approved" ? "符合條件" : "不符合條件"} · 符合率 ${matchRate}% · ${totalReviews} 人驗證</span>${mine.optimistic ? "" : `<button class="review-undo" type="button" data-unvote="${escapeHtml(post.id)}">改選</button>`}`
             : `<button class="button primary" type="button" data-review="approved" data-submission="${escapeHtml(post.id)}"><span class="ui-icon icon-check" aria-hidden="true"></span><span class="review-label">符合條件</span></button><button class="button danger" type="button" data-review="rejected" data-submission="${escapeHtml(post.id)}"><span class="ui-icon icon-x" aria-hidden="true"></span><span class="review-label">不符合條件</span></button>`;
         const card = `<article class="submission-card">
           <div class="submission-meta">
             <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="${escapeHtml(profileLabel(post.displayName || "會員"))}"><span class="member-avatar" data-no-translate>${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong data-no-translate>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
             <time class="muted post-time" datetime="${escapeHtml(post.createdAt)}" title="${escapeHtml(fullPostTime(post.createdAt))}" data-no-translate>${escapeHtml(relativePostTime(post.createdAt))}</time>
-            ${post.ownerId !== state.member.uid ? `<button class="post-more" type="button" data-report="${escapeHtml(post.id)}" aria-label="檢舉此任務" title="檢舉此任務"><span class="ui-icon icon-more" aria-hidden="true"></span></button>` : ""}
+            ${post.ownerId !== state.member.uid ? `<button class="post-more" type="button" data-report="${escapeHtml(post.id)}" aria-label="檢舉此任務" title="檢舉此任務"><span class="ui-icon icon-more" aria-hidden="true"></span></button>` : `<button class="post-more" type="button" data-delete-post="${escapeHtml(post.id)}" aria-label="刪除這筆驗證" title="刪除這筆驗證"><span class="ui-icon icon-more" aria-hidden="true"></span></button>`}
           </div>
           <figure class="preview-frame"><button class="photo-open" type="button" data-full-photo="${escapeHtml(post.id)}" aria-label="查看原圖"><img alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" loading="lazy" decoding="async"></button></figure>
           <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span>${badgeChipHtml(post.ownerId)}</div>
@@ -2918,9 +2952,65 @@
       if (!button || !state.member) return;
       if (button.dataset.review) reviewSubmission(button);
       else if (button.dataset.report) openReportComposer(button.dataset.report);
+      else if (button.dataset.unvote) void withdrawReview(button);
+      else if (button.dataset.deletePost) void deleteOwnPost(button);
       else if (button.dataset.memberProfile) openMemberProfile(button.dataset.memberProfile);
       else if (button.dataset.fullPhoto) openFullPhoto(button.dataset.fullPhoto);
     });
+
+    function uiText(source) {
+      const language = document.getElementById("languageSelect")?.value || "zh-Hant";
+      return language === "zh-Hant" ? source : TRANSLATIONS[language]?.[source] || source;
+    }
+    // v6.1.0: 改選 withdraws your own vote so the 符合／不符合 buttons come back.
+    async function withdrawReview(button) {
+      const submissionId = button.dataset.unvote, uid = state.member?.uid, id = `${submissionId}_${uid}`;
+      if (!uid || reviewLocks.has(submissionId)) return;
+      const previous = state.reviews.find(item => item.id === id);
+      if (!previous) return;
+      reviewLocks.add(submissionId);
+      state.reviews = state.reviews.filter(item => item.id !== id);
+      acknowledgedReviews.delete(id);
+      renderFeed();
+      try {
+        await deleteDoc(doc(db, "reviews", id));
+        feedWrites.forget(`review:${uid}:${submissionId}`);
+        if (state.member?.uid === uid) writeReturnCache(state.member, state.posts, state.reviews);
+      } catch {
+        if (state.member?.uid === uid && !state.reviews.some(item => item.id === id)) state.reviews = [...state.reviews, previous];
+        alert(uiText("撤回投票失敗，請稍後再試。"));
+      } finally { reviewLocks.delete(submissionId); renderFeed(); }
+    }
+    // v6.1.0: members delete their own post: the submission, its full photo and the votes on it (one batch).
+    // Deleting today's post lets the member submit that task again.
+    async function deleteOwnPost(button) {
+      const submissionId = button.dataset.deletePost, uid = state.member?.uid;
+      const post = state.posts.find(item => item.id === submissionId);
+      if (!uid || !post || post.ownerId !== uid || reviewLocks.has(submissionId)) return;
+      if (!confirm(uiText("確定刪除這筆驗證？照片與收到的投票會一併刪除，無法復原。"))) return;
+      reviewLocks.add(submissionId);
+      button.disabled = true;
+      try {
+        const votes = await getDocs(query(collection(db, "reviews"), where("submissionId", "==", submissionId)));
+        const batch = writeBatch(db);
+        votes.docs.forEach(item => batch.delete(item.ref));
+        batch.delete(doc(db, "submissionPhotos", submissionId));
+        batch.delete(doc(db, "submissions", submissionId));
+        await batch.commit();
+        if (state.member?.uid !== uid) return;
+        state.posts = state.posts.filter(item => item.id !== submissionId);
+        state.reviews = state.reviews.filter(item => item.submissionId !== submissionId);
+        submittedToday.delete(submissionId);
+        recentDays.delete(uid);
+        writeReturnCache(state.member, state.posts, state.reviews);
+        renderFeed();
+        renderTaskChoice();
+        void loadTodayReviews(true);
+      } catch {
+        if (button.isConnected) button.disabled = false;
+        alert(uiText("刪除失敗，請稍後再試。"));
+      } finally { reviewLocks.delete(submissionId); }
+    }
 
     // Full photos are read one document at a time, only when someone opens them.
     const fullPhotoCache = new Map();
