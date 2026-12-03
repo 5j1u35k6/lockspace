@@ -1,16 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.9.5";
-    import { createOnboarding } from "./onboarding.js?v=4.9.5";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.9.5";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.9.6";
+    import { createOnboarding } from "./onboarding.js?v=4.9.6";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.9.6";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.9.5";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.9.5";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.9.6";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.9.6";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.9.5";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.9.6";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.9.5";
-    import { pushSettingsText } from "./push-events.js?v=4.9.5";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.9.5";
+    import { createPushSettings } from "./push-settings.js?v=4.9.6";
+    import { pushSettingsText } from "./push-events.js?v=4.9.6";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.9.6";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -162,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.9.5";
+    const APP_VERSION = "4.9.6";
     const RELEASE_NOTES = [
+      { version:"4.9.6", date:"2026-12-03", changes:["我們每天都會檢查使用者回饋和錯誤回報，發現問題會盡快修正，更新時不會中斷服務。"] },
       { version:"4.9.5", date:"2026-12-03", changes:["App 發生錯誤時會自動回報給我們（只含錯誤訊息，不含照片或個人資料），讓問題能更快被修好。"] },
       { version:"4.9.4", date:"2026-12-02", changes:["配戴證明的上傳頁更清楚提醒：照片裡一定要有手寫當天日期的紙條；被退回時會告訴你原因。"] },
       { version:"4.9.3", date:"2026-12-02", changes:["修正 Android 安裝管理後台 App 時讀到舊設定的問題。"] },

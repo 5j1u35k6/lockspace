@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.9.6 — 2026-12-03
+
+- Release notes (更新內容) and the feedback page now say that feedback and error reports are checked every day and updates never interrupt the service, in all 7 languages. The nightly maintenance task runs at 03:00 Taipei time.
+
 ## 4.9.5 — 2026-12-03
 
 - Script errors on the member site are now caught by `error-report.js` (at most 5 distinct errors per page load, extension/"Script error." noise ignored) and sent by signed-in members to the new create-only `clientErrors` collection (admins read; rules in `firestore.rules`, tests in `tools/rules-test/client-errors.rules.test.mjs`).

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
-  <meta name="application-version" content="4.9.5">
-  <meta name="translations-version" content="6584d50c28">
+  <meta name="application-version" content="4.9.6">
+  <meta name="translations-version" content="a654f3c28e">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 問題回饋</title>
@@ -25,6 +25,7 @@
     <div class="page-top"><a class="button quiet" href="index.html">← 回首頁</a><div class="brand">lockspace<b>.</b></div></div>
     <h1>問題回饋</h1>
     <p class="muted">登入會員可以提交意見與詳細內容，管理員會在後台查看。</p>
+    <p class="muted">我們每天都會檢查使用者回饋和錯誤回報，發現問題會盡快修正，更新時不會中斷服務。</p>
 
     <section id="memberLoadState" class="status status-row" role="status" aria-live="polite">
       <p id="memberLoadMessage" data-no-translate>正在確認登入狀態…</p>
@@ -72,7 +73,7 @@
     </section>
   </main>
 
-  <script src="i18n-runtime.js?v=6584d50c28"></script>
+  <script src="i18n-runtime.js?v=a654f3c28e"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     import { initializeApp, getAuth, onAuthStateChanged, readMemberProfile, getFirestore, collection, doc, getDocs, setDoc, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
