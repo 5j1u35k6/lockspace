@@ -4,8 +4,8 @@
 import { initializeApp, cert } from "firebase-admin/app";
 import { getFirestore, FieldPath } from "firebase-admin/firestore";
 import webpush from "web-push";
-import { reminderDue, isValidTimeZone } from "../../streak.js";
-import { reminderMessage } from "./reminder-copy.mjs";
+import { reminderDue, isValidTimeZone, localDate, localHour, DEFAULT_REMINDER_HOUR } from "../../streak.js";
+import { reminderMessage, reviewSummaryMessage } from "./reminder-copy.mjs";
 
 const required = ["FIREBASE_SERVICE_ACCOUNT", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"];
 const missing = required.filter(name => !process.env[name]);
@@ -20,7 +20,32 @@ webpush.setVapidDetails(process.env.VAPID_SUBJECT, process.env.VAPID_PUBLIC_KEY,
 
 const now = new Date();
 const subscriptions = await db.collection("pushSubscriptions").get();
-let sent = 0, skipped = 0, removed = 0, failed = 0;
+let sent = 0, skipped = 0, removed = 0, failed = 0, summaries = 0;
+
+// Evening summary (v5.1.0): once a day from the reminder hour, members who submitted today hear how many
+// members checked their photo(s). Sent-state lives in pushSummaryState/{uid} (server only), because the
+// client rewrites pushSubscriptions with a fixed set of fields.
+async function sendReviewSummary(uid, subscription, timeZone) {
+  const hour = Number.isInteger(subscription?.reminderHour) ? subscription.reminderHour : DEFAULT_REMINDER_HOUR;
+  if (localHour(timeZone, now) < hour) return false;
+  const today = localDate(timeZone, now);
+  const stateRef = db.collection("pushSummaryState").doc(uid);
+  const state = await stateRef.get();
+  if (state.exists && state.get("date") === today) return false;
+  const ids = [`${uid}_${today}`, `${uid}_${today}_place`];
+  const submitted = await db.collection("submissions").where(FieldPath.documentId(), "in", ids).select("ownerId").get();
+  if (submitted.empty) return false;
+  const votes = await db.collection("reviews").where("submissionId", "in", submitted.docs.map(item => item.id)).select("decision").get();
+  if (votes.empty) return false;
+  const approved = votes.docs.filter(item => item.get("decision") === "approved").length;
+  await webpush.sendNotification(
+    { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
+    JSON.stringify(reviewSummaryMessage(subscription.language, votes.size, approved)),
+    { TTL: 3 * 60 * 60, urgency: "normal" }
+  );
+  await stateRef.set({ date: today, votes: votes.size, sentAt: now.toISOString() });
+  return true;
+}
 
 for (const item of subscriptions.docs) {
   const uid = item.id, subscription = item.data();
@@ -30,7 +55,10 @@ for (const item of subscriptions.docs) {
     // The streak record holds the authoritative time zone.
     const timeZone = isValidTimeZone(streak?.timeZone) ? streak.timeZone : subscription.timeZone;
     const due = reminderDue({ ...subscription, timeZone }, streak, now);
-    if (!due) { skipped++; continue; }
+    if (!due) {
+      if (await sendReviewSummary(uid, subscription, timeZone)) summaries++; else skipped++;
+      continue;
+    }
     // Keyholder-only accounts can turn on push (for activity pushes) but have no daily task.
     const member = await db.collection("members").doc(uid).get();
     if (!member.exists || member.get("deleted") === true) { skipped++; continue; }
@@ -39,7 +67,10 @@ for (const item of subscriptions.docs) {
     // select() keeps the photo out of the read.
     const submitted = await db.collection("submissions")
       .where(FieldPath.documentId(), "in", [`${uid}_${due.today}`, `${uid}_${due.today}_place`]).select("ownerId").limit(1).get();
-    if (!submitted.empty) { skipped++; continue; }
+    if (!submitted.empty) {
+      if (await sendReviewSummary(uid, subscription, timeZone)) summaries++; else skipped++;
+      continue;
+    }
     await webpush.sendNotification(
       { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
       JSON.stringify(reminderMessage(subscription.language, due.status)),
@@ -58,4 +89,4 @@ for (const item of subscriptions.docs) {
   }
 }
 
-console.log(JSON.stringify({ at: now.toISOString(), total: subscriptions.size, sent, skipped, removed, failed }));
+console.log(JSON.stringify({ at: now.toISOString(), total: subscriptions.size, sent, summaries, skipped, removed, failed }));

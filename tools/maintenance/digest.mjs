@@ -55,6 +55,21 @@ const digest = {
   })
 };
 
+// Landing-page numbers (v5.1.0): yesterday's verifications (Taipei date), all-time verifications and the
+// share of votes that said 符合條件. Count queries cost one read per 1,000 documents.
+const taipeiDate = offsetDays => new Date(now.getTime() + 8 * 3600000 + offsetDays * 86400000).toISOString().slice(0, 10);
+digest.publicStats = await safe("publicStats", async () => {
+  const [yesterday, total, votes, approved] = await Promise.all([
+    count(db.collection("submissions").where("submittedDate", "==", taipeiDate(-1))),
+    count(db.collection("submissions")),
+    count(db.collection("reviews")),
+    count(db.collection("reviews").where("decision", "==", "approved"))
+  ]);
+  const stats = { yesterdayDate: taipeiDate(-1), yesterdayVerifications: yesterday, totalVerifications: total, totalVotes: votes, matchRate: votes ? Math.round((approved / votes) * 100) : null, updatedAt: now.toISOString() };
+  await db.collection("publicStats").doc("summary").set(stats);
+  return stats;
+});
+
 const publicKey = fs.readFileSync(new URL("./digest-public.pem", import.meta.url), "utf8");
 const box = JSON.stringify(encryptDigest(JSON.stringify(digest, null, 2), publicKey));
 fs.writeFileSync(process.env.DIGEST_OUT || "digest.enc.json", box);
@@ -62,5 +77,5 @@ fs.writeFileSync(process.env.DIGEST_OUT || "digest.enc.json", box);
 // cannot download artifacts.
 // Hex, not base64: GitHub masks any substring that equals a secret, which base64 text can hit.
 console.log(`DIGEST:${Buffer.from(box).toString("hex")}`);
-const failed = [digest.feedback, digest.openFeedback, digest.clientErrors, ...Object.values(digest.queues), digest.removedOldErrors].filter(part => part?.error).length;
+const failed = [digest.feedback, digest.openFeedback, digest.clientErrors, ...Object.values(digest.queues), digest.removedOldErrors, digest.publicStats].filter(part => part?.error).length;
 console.log(`Encrypted digest written (${failed} part(s) failed to load).`);
