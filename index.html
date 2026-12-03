@@ -6,21 +6,21 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
-  <meta name="application-version" content="5.0.0">
-  <meta name="translations-version" content="9752d680a7">
+  <meta name="application-version" content="5.1.0">
+  <meta name="translations-version" content="47060d46ec">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=4.9.3">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="modulepreload" href="app.js?v=5.0.0">
+  <link rel="modulepreload" href="app.js?v=5.1.0">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
-  <link rel="modulepreload" href="confirmed-actions.js?v=5.0.0">
-  <link rel="modulepreload" href="onboarding.js?v=5.0.0">
-  <link rel="modulepreload" href="return-cache.js?v=5.0.0">
+  <link rel="modulepreload" href="confirmed-actions.js?v=5.1.0">
+  <link rel="modulepreload" href="onboarding.js?v=5.1.0">
+  <link rel="modulepreload" href="return-cache.js?v=5.1.0">
   <link rel="modulepreload" href="streak.js?v=0.30.0">
-  <link rel="modulepreload" href="badge-streak.js?v=5.0.0">
-  <link rel="modulepreload" href="badge-copy.js?v=5.0.0">
+  <link rel="modulepreload" href="badge-streak.js?v=5.1.0">
+  <link rel="modulepreload" href="badge-copy.js?v=5.1.0">
   <link rel="modulepreload" href="photo-encode.js?v=0.32.0">
   <link rel="modulepreload" href="referral.js?v=0.36.1">
   <link rel="modulepreload" href="recovery.js?v=0.38.0">
@@ -33,8 +33,8 @@
       if (mobile && !standalone && !/bot|crawler|spider|Lighthouse/i.test(ua)) document.documentElement.classList.add("install-gate");
     })();
   </script>
-  <script src="error-report.js?v=5.0.0"></script>
-  <script src="install-gate.js?v=5.0.0" defer></script>
+  <script src="error-report.js?v=5.1.0"></script>
+  <script src="install-gate.js?v=5.1.0" defer></script>
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v3"))
@@ -97,9 +97,9 @@
   <meta property="og:url" content="https://lockspace-app.github.io/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@LockspaceTW">
-  <link rel="stylesheet" href="app.css?v=5.0.0">
-  <link rel="stylesheet" href="welcome.css?v=5.0.0">
-  <link rel="stylesheet" href="home.css?v=5.0.0">
+  <link rel="stylesheet" href="app.css?v=5.1.0">
+  <link rel="stylesheet" href="welcome.css?v=5.1.0">
+  <link rel="stylesheet" href="home.css?v=5.1.0">
 </head>
 <body>
   <div id="installGate" class="install-gate-screen" role="main" data-no-translate></div>
@@ -139,10 +139,15 @@
       <div class="welcome-trust" aria-label="加入前重點"><span>🔒 證件照查驗後即刪除</span><span>🔒 登入後才可查看會員內容</span><span>🎲 每天不同任務</span><span>💡 會員也能出題</span></div>
       <p class="welcome-entry-note"><strong>18+</strong> 僅限成年人自主參與。所有任務都可自行決定是否參加，也可以隨時停止。</p>
 
+      <section id="communityStats" class="community-stats hidden" aria-labelledby="communityStatsTitle">
+        <h2 id="communityStatsTitle">Lockspace 社群現況</h2>
+        <div class="community-stats-grid"><p><b id="statYesterday"></b><span>昨天完成驗證</span></p><p><b id="statTotal"></b><span>累積驗證</span></p><p><b id="statMatch"></b><span>投票符合率</span></p></div>
+        <small id="statUpdated" class="community-stats-note"></small>
+      </section>
       <ul id="howItWorks" class="welcome-features" aria-label="平台功能">
-        <li><span class="welcome-feature-no">01 / DAILY</span><h2>每天都有新的任務</h2><p>每天取得自己的任務，完成後可提交驗證。</p></li>
-        <li><span class="welcome-feature-no">02 / CREATE</span><h2>你的點子真的能進任務池</h2><p>提出任務想法，通過審核後可能被其他會員抽到。</p></li>
-        <li><span class="welcome-feature-no">03 / COMMUNITY</span><h2>不只是自己完成</h2><p>查看最新驗證紀錄，參與會員間的任務驗證與互動。</p></li>
+        <li><span class="welcome-feature-no">每日任務</span><h2>每天都有新的任務</h2><p>每天取得自己的任務，完成後可提交驗證。</p></li>
+        <li><span class="welcome-feature-no">任務點子</span><h2>你的點子真的能進任務池</h2><p>提出任務想法，通過審核後可能被其他會員抽到。</p></li>
+        <li><span class="welcome-feature-no">互相驗證</span><h2>不只是自己完成</h2><p>查看最新驗證紀錄，參與會員間的任務驗證與互動。</p></li>
       </ul>
 
       <p class="welcome-journey" aria-label="加入的三個步驟"><strong>開始很簡單</strong><span><b>01</b>建立帳號</span><i aria-hidden="true">→</i><span><b>02</b>完成會員資料</span><i aria-hidden="true">→</i><span><b>03</b>解鎖今日任務</span></p>
@@ -195,7 +200,7 @@
       </form>
       <div class="keyholder-entry"><span>只當持鑰者、不配戴貞操鎖？</span><a id="keyholderSignupLink" class="button secondary full" href="keyholder.html?signup=1">建立持鑰者帳號</a><span class="field-help">持鑰者不用填身體與貞操鎖資料，只要通過 18 歲生日查驗。</span></div>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v5.0.0</p>
+      <p class="version-stamp">Lockspace v5.1.0</p>
     </section>
   </main>
 
@@ -354,7 +359,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v5.0.0</p>
+      <p class="version-stamp">Lockspace v5.1.0</p>
     </form>
   </main>
 
@@ -417,6 +422,7 @@
               <p id="streakZone" class="muted streak-zone"></p>
             </section>
           </div>
+          <p id="todayReviews" class="today-reviews hidden" role="status" data-no-translate></p>
           <div class="today-kinds"><span class="today-kind" data-home-kind="code"><span class="ui-icon icon-hash" aria-hidden="true"></span><span>驗證碼任務</span></span><span class="today-kind" data-home-kind="place"><span class="ui-icon icon-pin" aria-hidden="true"></span><span>指定地點任務</span></span></div>
           <button id="openTaskButton" class="today-start" type="button"><span id="todayTitle">選擇今天驗證方式</span><span class="ui-icon icon-chevron" aria-hidden="true"></span></button>
           <button id="taskIdeaButton" class="today-idea" type="button"><span class="today-idea-icon" aria-hidden="true"><span class="ui-icon icon-idea"></span></span><span class="tile-visual tile-ideas" aria-hidden="true" data-no-translate><span class="tile-idea" data-tile="chip1"><i></i><span></span></span><em class="tile-or">OR</em><span class="tile-idea" data-tile="chip2"><i></i><span></span></span><em class="tile-or">OR</em><span class="tile-idea" data-tile="chip3"><i></i><span></span></span><span class="tile-idea tile-pool"><i>🎲</i><small data-tile="pool"></small></span></span><span class="member-action-text"><strong>提出任務點子</strong><small>採用後會進入每日任務池</small></span><span class="ui-icon icon-chevron" aria-hidden="true"></span></button>
@@ -437,7 +443,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v5.0.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v5.1.0</span></footer>
     <nav id="homeTabs" class="home-tabs" aria-label="主要功能" data-no-translate>
       <button class="home-tab active" type="button" data-home-tab="home"><span class="ui-icon icon-home" aria-hidden="true"></span><span data-v5="home" data-no-translate>首頁</span></button>
       <button class="home-tab" type="button" data-home-tab="verify"><span class="ui-icon icon-verify" aria-hidden="true"></span><span data-v5="verify" data-no-translate>驗證</span><b id="verifyTabCount" class="tab-count hidden" data-no-translate></b></button>
@@ -471,7 +477,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v5.0.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v5.1.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -639,12 +645,12 @@
       <button id="passwordResetCheck" class="button secondary full hidden" type="button" data-recovery="check"></button>
     </form>
   </dialog>
-  <script src="scroll-lock.js?v=5.0.0"></script>
+  <script src="scroll-lock.js?v=5.1.0"></script>
   <script src="entry.js?v=0.30.0"></script>
-  <script type="module" src="app.js?v=5.0.0"></script>
-<script src="sheet-swipe.js?v=5.0.0" defer></script>
-<script src="net-status.js?v=5.0.0" defer></script>
-<script src="photo-picker.js?v=5.0.0" defer></script>
-<script src="select-sheet.js?v=5.0.0" defer></script>
+  <script type="module" src="app.js?v=5.1.0"></script>
+<script src="sheet-swipe.js?v=5.1.0" defer></script>
+<script src="net-status.js?v=5.1.0" defer></script>
+<script src="photo-picker.js?v=5.1.0" defer></script>
+<script src="select-sheet.js?v=5.1.0" defer></script>
 </body>
 </html>

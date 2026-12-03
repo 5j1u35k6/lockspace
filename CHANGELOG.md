@@ -2,6 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 5.1.0 — 2026-12-03
+
+- Today card shows how members judged your own photo(s) today: 「今天已有 N 人驗證・符合率 X%」, or that it is waiting (E2).
+- Evening push (from the reminder hour, once a day) for members who submitted: how many members checked their verification and the eligible share. Sent by tools/reminders/send-reminders.mjs; sent-state in pushSummaryState/{uid} (server only) because clients rewrite pushSubscriptions with fixed fields.
+- Member profile: the last 4 weeks of submissions as a 7×4 calendar (code task, location task, both), one query on ownerId + submittedDate in [28 dates], cached per session (E3).
+- Landing page: 「Lockspace 社群現況」 with yesterday's verifications, all-time verifications and the vote eligible rate, from publicStats/summary written by the nightly maintenance digest (count queries). New rule: publicStats readable by anyone, no client writes. The 01 / DAILY style labels are now Chinese (B2).
+
 ## 5.0.0 — 2026-12-03
 
 - Home redesign (Major): one today card replaces the two big tiles — time left, streak, both task kinds with today's status, a 選擇今天驗證方式 button and the 提出任務點子 entry inside the card. The feed now starts on the first screen.

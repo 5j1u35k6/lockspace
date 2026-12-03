@@ -77,3 +77,10 @@ test('member page rolls over on Taipei time for task dates and ships streak copy
   const keys = Object.keys(copy['zh-Hant']);
   for (const language of ['en', 'ja', 'ko', 'vi', 'ms', 'fil']) assert.deepEqual(Object.keys(copy[language]), keys, language);
 });
+
+test("evening review summary push states the count and the eligible share", async () => {
+  const { reviewSummaryMessage } = await import("../tools/reminders/reminder-copy.mjs");
+  assert.equal(reviewSummaryMessage("zh-Hant", 5, 4).body, "今天你的驗證有 5 人看過，符合率 80%。");
+  assert.match(reviewSummaryMessage("xx", 1, 1).body, /1 人看過，符合率 100%/);
+  for (const language of ["en", "ja", "ko", "vi", "ms", "fil"]) assert.doesNotMatch(reviewSummaryMessage(language, 3, 3).body, /\{/);
+});

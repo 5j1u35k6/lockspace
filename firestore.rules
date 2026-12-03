@@ -765,6 +765,12 @@ service cloud.firestore {
         );
     }
 
+    // Landing-page community numbers (v5.1.0), written by the nightly maintenance job with the
+    // Admin SDK. Aggregate counts only, no member data; anyone can read them, no client writes.
+    match /publicStats/{statId} {
+      allow read: if true;
+    }
+
     match /publicBadges/{badgeId} {
       // Public, signed-out readable verification badge: streak counts and dates only.
       // The random document id is the share link; list is limited to the owner,

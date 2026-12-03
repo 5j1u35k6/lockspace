@@ -151,3 +151,31 @@ dialog.quick-review::backdrop { background: #000; }
 .quick-review-count { margin: 6px 0 0; color: var(--lime); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .qr-bar span { transition: none; } }
 #dashboardPage .account-menu .header-actions .member-chip:not(:empty) { display: block !important; grid-column: 1 / -1; padding: 0 2px 4px; background: transparent; border: 0; }
+
+/* v5.1.0: today's votes on the member's own photo, the profile calendar and the landing numbers. */
+.today-reviews { margin: -2px 0 0; padding: 8px 12px; border-radius: 10px; background: #10150c14; color: #10150c; font-size: 13.5px; font-weight: 700; }
+.today-reviews.hidden { display: none; }
+.verification-locked .today-reviews { display: none; }
+.profile-calendar { margin-bottom: 14px; }
+.calendar-dots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; max-width: 320px; }
+.calendar-dots i { aspect-ratio: 1; border-radius: 5px; background: #ffffff10; }
+.calendar-dots i.code { background: #5f8a2e; }
+.calendar-dots i.place { background: #3f7f86; }
+.calendar-dots i.both { background: var(--lime); }
+.calendar-dots i.today { outline: 1.5px solid var(--lime); outline-offset: 1px; }
+.profile-calendar[aria-busy="true"] .calendar-dots i { animation: calendar-wait 1.2s ease-in-out infinite alternate; }
+@keyframes calendar-wait { to { opacity: .45; } }
+.calendar-summary { margin: 8px 0 4px; font-size: 13px; font-weight: 700; }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; color: var(--muted); font-size: 12px; }
+.calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.calendar-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.calendar-legend i.code { background: #5f8a2e; } .calendar-legend i.place { background: #3f7f86; } .calendar-legend i.both { background: var(--lime); }
+.community-stats { margin: 26px 0 0; padding: 16px; border: 1px solid #b6ff7026; border-radius: 14px; background: #b6ff7008; }
+.community-stats.hidden { display: none; }
+.community-stats h2 { margin: 0 0 10px; font-size: 15px; color: #e4ecde; }
+.community-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.community-stats-grid p { display: grid; gap: 2px; margin: 0; padding: 10px 6px; border: 1px solid #ffffff12; border-radius: 10px; text-align: center; }
+.community-stats-grid b { color: var(--lime, #b6ff70); font-size: 21px; font-variant-numeric: tabular-nums; }
+.community-stats-grid span { color: #a3b29d; font-size: 12px; }
+.community-stats-note { display: block; margin-top: 8px; color: #7f8a79; font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .profile-calendar[aria-busy="true"] .calendar-dots i { animation: none; } }

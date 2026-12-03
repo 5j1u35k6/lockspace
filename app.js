@@ -1,16 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=5.0.0";
-    import { createOnboarding } from "./onboarding.js?v=5.0.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=5.0.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=5.1.0";
+    import { createOnboarding } from "./onboarding.js?v=5.1.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=5.1.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=5.0.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=5.0.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=5.1.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=5.1.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=5.0.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=5.1.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=5.0.0";
-    import { pushSettingsText } from "./push-events.js?v=5.0.0";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=5.0.0";
+    import { createPushSettings } from "./push-settings.js?v=5.1.0";
+    import { pushSettingsText } from "./push-events.js?v=5.1.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=5.1.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -162,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "5.0.0";
+    const APP_VERSION = "5.1.0";
     const RELEASE_NOTES = [
+      { version:"5.1.0", date:"2026-12-03", changes:["看你的照片被驗證幾次、4 週紀錄、社群數字"] },
       { version:"5.0.0", date:"2026-12-03", changes:["首頁改版：底部功能列、快速驗證、待我驗證優先"] },
       { version:"4.12.0", date:"2026-12-03", changes:["每日驗證可自選驗證碼或指定地點，兩種都能做。"] },
       { version:"4.11.0", date:"2026-12-03", changes:["日期與篩選改用底部選單，補齊各語言翻譯。"] },
@@ -1137,6 +1138,7 @@
         status.classList.toggle("done", done);
         document.querySelector(`[data-home-kind="${kind}"]`)?.classList.toggle("done", done);
       }
+      void loadTodayReviews();
     }
     function chooseTask() {
       const viewer = state.member?.uid;
@@ -2942,6 +2944,7 @@
       document.getElementById("memberProfileContent").innerHTML = (badgeChipHtml(memberId) ? `<p class="profile-badge">${badgeChipHtml(memberId)}</p>` : "") + (groups.length
         ? `<div class="profile-groups">${groups.map(([title, fields]) => `<section class="profile-group"><h3>${escapeHtml(title)}</h3><dl class="profile-list">${fields.map(([label, value]) => `<div class="profile-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl></section>`).join("")}</div>`
         : '<p class="muted">這位會員尚未填寫公開資料。</p>');
+      void renderProfileCalendar(memberId, document.getElementById("memberProfileContent"));
       translatePage();
       if (!ownerBadges.has(memberId)) void loadOwnerBadges([memberId]).then(() => {
         if (revision === profileLoadRevision && dialog.open && badgeChipHtml(memberId) && !document.querySelector("#memberProfileContent .profile-badge")) document.getElementById("memberProfileContent").insertAdjacentHTML("afterbegin", `<p class="profile-badge">${badgeChipHtml(memberId)}</p>`);
@@ -3006,13 +3009,13 @@
     // Short labels of the v5 home (tab bar, quick review). Kept out of the sentence dictionary: words like 驗證 or 我的
     // would otherwise be swapped inside longer sentences.
     const V5_TEXT = {
-      "zh-Hant":{home:"首頁",verify:"驗證",keyholder:"持鑰者",me:"我的",nav:"主要功能",skip:"略過",quick:"快速驗證",yes:"符合條件",no:"不符合條件",hint:"左滑不符合・右滑符合",done:"今天都驗完了",thanks:"謝謝你，社群因此更可信。",count:"這次驗證了 {n} 張",close:"關閉",task:"選擇今天驗證方式",more:"檢舉此任務"},
-      en:{home:"Home",verify:"Verify",keyholder:"Keyholder",me:"Me",nav:"Main menu",skip:"Skip",quick:"Quick review",yes:"Eligible",no:"Not eligible",hint:"Swipe left: not eligible · right: eligible",done:"All reviewed for today",thanks:"Thank you. It makes the community more trustworthy.",count:"You reviewed {n} this time",close:"Close",task:"Choose today's verification",more:"Report this task"},
-      ja:{home:"ホーム",verify:"認証",keyholder:"キーホルダー",me:"マイページ",nav:"メインメニュー",skip:"スキップ",quick:"クイック認証",yes:"条件に合う",no:"条件に合わない",hint:"左へスワイプで合わない・右で合う",done:"今日の確認はすべて完了",thanks:"ありがとうございます。コミュニティの信頼性が高まります。",count:"今回 {n} 件を確認しました",close:"閉じる",task:"今日の認証方法を選ぶ",more:"このタスクを報告"},
-      ko:{home:"홈",verify:"인증",keyholder:"키홀더",me:"내 정보",nav:"주요 메뉴",skip:"건너뛰기",quick:"빠른 인증",yes:"조건 충족",no:"조건 미충족",hint:"왼쪽으로 밀면 미충족 · 오른쪽은 충족",done:"오늘 확인을 모두 마쳤어요",thanks:"감사합니다. 덕분에 커뮤니티가 더 믿을 만해져요.",count:"이번에 {n}건을 확인했어요",close:"닫기",task:"오늘의 인증 방식 선택",more:"이 과제 신고"},
-      vi:{home:"Trang chủ",verify:"Xác minh",keyholder:"Người giữ khóa",me:"Tôi",nav:"Menu chính",skip:"Bỏ qua",quick:"Xác minh nhanh",yes:"Đạt",no:"Không đạt",hint:"Vuốt trái: không đạt · phải: đạt",done:"Hôm nay đã xác minh hết",thanks:"Cảm ơn bạn. Cộng đồng nhờ đó đáng tin hơn.",count:"Lần này bạn đã xác minh {n} ảnh",close:"Đóng",task:"Chọn cách xác minh hôm nay",more:"Báo cáo nhiệm vụ này"},
-      ms:{home:"Utama",verify:"Sahkan",keyholder:"Pemegang kunci",me:"Saya",nav:"Menu utama",skip:"Langkau",quick:"Semakan pantas",yes:"Layak",no:"Tidak layak",hint:"Leret kiri: tidak layak · kanan: layak",done:"Semua sudah disemak hari ini",thanks:"Terima kasih. Komuniti jadi lebih dipercayai.",count:"Anda menyemak {n} kali ini",close:"Tutup",task:"Pilih pengesahan hari ini",more:"Laporkan tugasan ini"},
-      fil:{home:"Home",verify:"I-verify",keyholder:"Keyholder",me:"Ako",nav:"Pangunahing menu",skip:"Laktawan",quick:"Mabilis na review",yes:"Pasok",no:"Hindi pasok",hint:"Swipe pakaliwa: hindi pasok · pakanan: pasok",done:"Na-review mo na lahat ngayon",thanks:"Salamat. Mas mapagkakatiwalaan ang komunidad dahil dito.",count:"{n} ang na-review mo ngayon",close:"Isara",task:"Piliin ang verification ngayon",more:"I-report ang task na ito"}
+      "zh-Hant":{home:"首頁",verify:"驗證",keyholder:"持鑰者",me:"我的",nav:"主要功能",skip:"略過",quick:"快速驗證",yes:"符合條件",no:"不符合條件",hint:"左滑不符合・右滑符合",done:"今天都驗完了",thanks:"謝謝你，社群因此更可信。",count:"這次驗證了 {n} 張",close:"關閉",task:"選擇今天驗證方式",more:"檢舉此任務",reviewed:"今天已有 {n} 人驗證・符合率 {rate}%",waiting:"已送出，等待其他會員驗證",calendar:"近 4 週驗證紀錄",calendarCode:"驗證碼任務",calendarBoth:"兩種都完成",calendarPlace:"指定地點任務",calendarDays:"近 4 週有 {n} 天完成"},
+      en:{home:"Home",verify:"Verify",keyholder:"Keyholder",me:"Me",nav:"Main menu",skip:"Skip",quick:"Quick review",yes:"Eligible",no:"Not eligible",hint:"Swipe left: not eligible · right: eligible",done:"All reviewed for today",thanks:"Thank you. It makes the community more trustworthy.",count:"You reviewed {n} this time",close:"Close",task:"Choose today's verification",more:"Report this task",reviewed:"{n} members checked today · {rate}% eligible",waiting:"Sent. Waiting for other members to check",calendar:"Last 4 weeks",calendarCode:"Code task",calendarBoth:"Both tasks",calendarPlace:"Location task",calendarDays:"Done on {n} days in the last 4 weeks"},
+      ja:{home:"ホーム",verify:"認証",keyholder:"キーホルダー",me:"マイページ",nav:"メインメニュー",skip:"スキップ",quick:"クイック認証",yes:"条件に合う",no:"条件に合わない",hint:"左へスワイプで合わない・右で合う",done:"今日の確認はすべて完了",thanks:"ありがとうございます。コミュニティの信頼性が高まります。",count:"今回 {n} 件を確認しました",close:"閉じる",task:"今日の認証方法を選ぶ",more:"このタスクを報告",reviewed:"今日 {n} 人が確認・適合率 {rate}%",waiting:"送信済み。他の会員の確認を待っています",calendar:"直近4週間の記録",calendarCode:"コードタスク",calendarBoth:"両方完了",calendarPlace:"場所タスク",calendarDays:"直近4週間で {n} 日完了"},
+      ko:{home:"홈",verify:"인증",keyholder:"키홀더",me:"내 정보",nav:"주요 메뉴",skip:"건너뛰기",quick:"빠른 인증",yes:"조건 충족",no:"조건 미충족",hint:"왼쪽으로 밀면 미충족 · 오른쪽은 충족",done:"오늘 확인을 모두 마쳤어요",thanks:"감사합니다. 덕분에 커뮤니티가 더 믿을 만해져요.",count:"이번에 {n}건을 확인했어요",close:"닫기",task:"오늘의 인증 방식 선택",more:"이 과제 신고",reviewed:"오늘 {n}명이 확인 · 충족률 {rate}%",waiting:"제출 완료. 다른 회원의 확인을 기다리는 중",calendar:"최근 4주 기록",calendarCode:"코드 과제",calendarBoth:"둘 다 완료",calendarPlace:"장소 과제",calendarDays:"최근 4주 중 {n}일 완료"},
+      vi:{home:"Trang chủ",verify:"Xác minh",keyholder:"Người giữ khóa",me:"Tôi",nav:"Menu chính",skip:"Bỏ qua",quick:"Xác minh nhanh",yes:"Đạt",no:"Không đạt",hint:"Vuốt trái: không đạt · phải: đạt",done:"Hôm nay đã xác minh hết",thanks:"Cảm ơn bạn. Cộng đồng nhờ đó đáng tin hơn.",count:"Lần này bạn đã xác minh {n} ảnh",close:"Đóng",task:"Chọn cách xác minh hôm nay",more:"Báo cáo nhiệm vụ này",reviewed:"Hôm nay {n} người đã xác minh · {rate}% đạt",waiting:"Đã gửi. Đang chờ thành viên khác xác minh",calendar:"4 tuần gần đây",calendarCode:"Nhiệm vụ mã",calendarBoth:"Cả hai",calendarPlace:"Nhiệm vụ địa điểm",calendarDays:"Hoàn thành {n} ngày trong 4 tuần gần đây"},
+      ms:{home:"Utama",verify:"Sahkan",keyholder:"Pemegang kunci",me:"Saya",nav:"Menu utama",skip:"Langkau",quick:"Semakan pantas",yes:"Layak",no:"Tidak layak",hint:"Leret kiri: tidak layak · kanan: layak",done:"Semua sudah disemak hari ini",thanks:"Terima kasih. Komuniti jadi lebih dipercayai.",count:"Anda menyemak {n} kali ini",close:"Tutup",task:"Pilih pengesahan hari ini",more:"Laporkan tugasan ini",reviewed:"{n} ahli menyemak hari ini · {rate}% layak",waiting:"Dihantar. Menunggu semakan ahli lain",calendar:"4 minggu lepas",calendarCode:"Tugasan kod",calendarBoth:"Kedua-duanya",calendarPlace:"Tugasan lokasi",calendarDays:"Selesai {n} hari dalam 4 minggu lepas"},
+      fil:{home:"Home",verify:"I-verify",keyholder:"Keyholder",me:"Ako",nav:"Pangunahing menu",skip:"Laktawan",quick:"Mabilis na review",yes:"Pasok",no:"Hindi pasok",hint:"Swipe pakaliwa: hindi pasok · pakanan: pasok",done:"Na-review mo na lahat ngayon",thanks:"Salamat. Mas mapagkakatiwalaan ang komunidad dahil dito.",count:"{n} ang na-review mo ngayon",close:"Isara",task:"Piliin ang verification ngayon",more:"I-report ang task na ito",reviewed:"{n} ang nag-check ngayon · {rate}% pasok",waiting:"Naipadala. Hinihintay ang check ng ibang miyembro",calendar:"Huling 4 linggo",calendarCode:"Code task",calendarBoth:"Parehong task",calendarPlace:"Location task",calendarDays:"Natapos sa {n} araw sa huling 4 linggo"}
     };
     function v5Text(key) {
       const language = document.getElementById("languageSelect")?.value || "zh-Hant";
@@ -3085,6 +3088,91 @@
     document.getElementById("closeQuickReview").addEventListener("click", () => quickReviewDialog.close());
     quickReviewDialog.addEventListener("close", () => { markHomeTab(); renderFeed(); });
     renderV5Labels();
+
+    // Today card (v5.1.0): how members judged today's own photo(s). Read at most every 2 minutes.
+    // var, not const: renderTaskChoice can run while the module is still loading (cached home paint).
+    var todayReviews = { key: "", at: 0, text: "" };
+    function renderTodayReviews() {
+      const element = document.getElementById("todayReviews");
+      element.textContent = todayReviews.text;
+      element.classList.toggle("hidden", !todayReviews.text);
+    }
+    async function loadTodayReviews(force = false) {
+      if (!todayReviews) return;
+      const uid = state.member?.uid;
+      if (!uid || !memberVerified()) return;
+      const date = memberDate(), ids = Object.keys(TASK_KINDS).map(kind => taskKey(uid, date, kind)).filter(id => knownSubmitted(id));
+      const key = `${uid}|${ids.join(",")}`;
+      if (!ids.length) { todayReviews.key = key; todayReviews.text = ""; renderTodayReviews(); return; }
+      if (!force && key === todayReviews.key && Date.now() - todayReviews.at < 120000) { renderTodayReviews(); return; }
+      todayReviews.key = key; todayReviews.at = Date.now();
+      try {
+        const snapshot = await getDocs(query(collection(db, "reviews"), where("submissionId", "in", ids)));
+        if (state.member?.uid !== uid || todayReviews.key !== key) return;
+        const votes = snapshot.docs.map(item => item.data()), approved = votes.filter(vote => vote.decision === "approved").length;
+        todayReviews.text = votes.length ? v5Text("reviewed").replace("{n}", votes.length).replace("{rate}", Math.round((approved / votes.length) * 100)) : v5Text("waiting");
+      } catch (error) { console.warn("Today's reviews could not be loaded.", error); todayReviews.text = ""; }
+      renderTodayReviews();
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && state.member) void loadTodayReviews(); });
+    document.getElementById("languageSelect")?.addEventListener("change", () => { todayReviews.at = 0; void loadTodayReviews(); });
+
+    // Profile calendar (v5.1.0): the last 4 weeks of submissions (Taipei dates), code task, location task or both.
+    // One query (owner + the 28 dates, no composite index needed); cached for the session.
+    const recentDays = new Map();
+    function taipeiDateOffset(days) {
+      return new Date(Date.now() + 8 * 3600000 + days * 86400000).toISOString().slice(0, 10);
+    }
+    async function loadRecentDays(uid) {
+      if (recentDays.has(uid)) return recentDays.get(uid);
+      const dates = Array.from({ length: 28 }, (_, index) => taipeiDateOffset(index - 27));
+      const promise = getDocs(query(collection(db, "submissions"), where("ownerId", "==", uid), where("submittedDate", "in", dates))).then(snapshot => {
+        const days = new Map();
+        snapshot.docs.forEach(item => {
+          const date = item.data().submittedDate, kind = item.id.endsWith("_place") ? "place" : "code";
+          days.set(date, days.has(date) && days.get(date) !== kind ? "both" : kind);
+        });
+        return { dates, days };
+      });
+      recentDays.set(uid, promise);
+      promise.catch(() => recentDays.delete(uid));
+      return promise;
+    }
+    async function renderProfileCalendar(uid, container) {
+      const holder = document.createElement("section");
+      holder.className = "profile-group profile-calendar";
+      holder.dataset.noTranslate = "";
+      holder.setAttribute("aria-busy", "true");
+      holder.innerHTML = `<h3>${escapeHtml(v5Text("calendar"))}</h3><div class="calendar-dots" aria-hidden="true">${"<i></i>".repeat(28)}</div>`;
+      container.prepend(holder);
+      try {
+        const { dates, days } = await loadRecentDays(uid);
+        if (!holder.isConnected) return;
+        const today = taipeiDateOffset(0);
+        holder.querySelector(".calendar-dots").innerHTML = dates.map(date => `<i class="${days.get(date) || ""}${date === today ? " today" : ""}" title="${escapeHtml(date)}"></i>`).join("");
+        holder.insertAdjacentHTML("beforeend", `<p class="calendar-summary">${escapeHtml(v5Text("calendarDays").replace("{n}", days.size))}</p><p class="calendar-legend"><span><i class="code"></i>${escapeHtml(v5Text("calendarCode"))}</span><span><i class="place"></i>${escapeHtml(v5Text("calendarPlace"))}</span><span><i class="both"></i>${escapeHtml(v5Text("calendarBoth"))}</span></p>`);
+      } catch (error) {
+        console.warn("Profile calendar could not be loaded.", error);
+        holder.remove();
+      } finally {
+        holder.removeAttribute("aria-busy");
+      }
+    }
+
+    // Landing page numbers (v5.1.0): publicStats/summary, written each night by the maintenance job.
+    (async () => {
+      try {
+        const snapshot = await getDoc(doc(db, "publicStats", "summary"));
+        const stats = snapshot.exists() ? snapshot.data() : null;
+        if (!stats || !(stats.totalVerifications > 0)) return;
+        const number = value => Number(value || 0).toLocaleString("zh-TW");
+        document.getElementById("statYesterday").textContent = number(stats.yesterdayVerifications);
+        document.getElementById("statTotal").textContent = number(stats.totalVerifications);
+        document.getElementById("statMatch").textContent = Number.isFinite(stats.matchRate) ? `${stats.matchRate}%` : "—";
+        document.getElementById("statUpdated").textContent = stats.yesterdayDate ? `統計至 ${stats.yesterdayDate}（台北時間），每天凌晨更新` : "";
+        document.getElementById("communityStats").classList.remove("hidden");
+      } catch (error) { console.warn("Community numbers could not be loaded.", error); }
+    })();
     // Swipe the photo: right = 符合, left = 不符合 (the card follows the finger; short drags snap back).
     (() => {
       const stage = document.getElementById("quickReviewStage");
