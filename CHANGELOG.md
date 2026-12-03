@@ -2,6 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.2.0 — 2026-12-03
+
+- Members: a report that is still open can be withdrawn from the report sheet (撤回檢舉). Reports sent on an earlier visit are found when the sheet opens.
+- Members: each admin reply under 通知 → 問題回饋 has 刪除, which removes that feedback (message and reply).
+- Admin: feedback without a reply can be marked 標為已處理 (and 改回待處理); push history entries can be deleted (刪除紀錄, does not recall the push).
+- Rules: admins may delete broadcastLog entries.
+
 ## 6.1.0 — 2026-12-03
 
 - Members: a pending task idea can be edited (編輯 loads it into the form, which switches to 儲存修改) and any of your own ideas can be deleted, from 我的提案.
