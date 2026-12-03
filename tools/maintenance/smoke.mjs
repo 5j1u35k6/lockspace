@@ -1,6 +1,6 @@
 // Loads the live public pages in a desktop and an Android-sized browser and lists script errors,
 // failed requests and HTTP errors. Only public pages, no sign-in, so the result can go in the log.
-// Run by .github/workflows/maintenance-digest.yml; prints one SMOKE:<json> line.
+// Run by .github/workflows/maintenance-digest.yml; prints one SMOKE:<hex of json> line.
 import { chromium } from "playwright";
 
 const pages = [
@@ -37,4 +37,5 @@ for (const [device, options] of Object.entries(devices)) {
   await context.close();
 }
 await browser.close();
-console.log(`SMOKE:${JSON.stringify(results)}`);
+// Hex: GitHub masks each line of the service-account secret, including a lone "{", in the log.
+console.log(`SMOKE:${Buffer.from(JSON.stringify(results)).toString("hex")}`);
