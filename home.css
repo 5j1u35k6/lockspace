@@ -1,0 +1,153 @@
+/* Member home v5.0.0: one today card (time left, streak, both task kinds, start, task ideas), the feed opening on
+   待我驗證, a bottom tab bar (首頁 / 驗證 / ＋ / 持鑰者 / 我的) and quick review. Loaded after welcome.css. */
+
+/* Line icons: the same stroke set as the account menu, drawn as masks so they take the text colour. */
+.ui-icon { display: inline-block; flex: none; width: 1.15em; height: 1.15em; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; vertical-align: -.2em; }
+.icon-home { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M9 22V12h6v10'/%3E%3C/svg%3E"); }
+.icon-verify { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 11.08V12a10 10 0 1 1-5.93-9.14'/%3E%3Cpath d='m9 11 3 3L22 4'/%3E%3C/svg%3E"); }
+.icon-plus { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
+.icon-key { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7.5' cy='15.5' r='5.5'/%3E%3Cpath d='m21 2-9.6 9.6'/%3E%3Cpath d='m15.5 7.5 3 3L22 7l-3-3'/%3E%3C/svg%3E"); }
+.icon-user { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M20 21a8 8 0 0 0-16 0'/%3E%3C/svg%3E"); }
+.icon-idea { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6M10 22h4'/%3E%3C/svg%3E"); }
+.icon-flame { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z'/%3E%3C/svg%3E"); }
+.icon-hash { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h16M4 15h16M10 3 8 21M16 3l-2 18'/%3E%3C/svg%3E"); }
+.icon-pin { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E"); }
+.icon-check, .today-kind.done .ui-icon { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.icon-x { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E"); }
+.icon-more { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='5' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='19' cy='12' r='1.8'/%3E%3C/svg%3E"); }
+.icon-chevron { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E"); }
+.icon-recovery { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Ccircle cx='10' cy='14' r='2'/%3E%3Cpath d='m11.5 12.5 4-4M14.5 9.5l1 1'/%3E%3C/svg%3E"); }
+.icon-push { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3Cpath d='M22 8c0-2.3-.8-4.3-2-6'/%3E%3Cpath d='M4 2C2.8 3.7 2 5.7 2 8'/%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3C/svg%3E"); }
+
+/* The home no longer fills exactly one screen: the feed starts on the first screen, the tab bar sits below. */
+#dashboardPage { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+#dashboardPage .member-hero, #dashboardPage .member-hero[class] { min-height: 0 !important; margin-bottom: 18px; padding-bottom: 0; gap: 10px; }
+#dashboardPage .site-footer { padding-bottom: 8px; }
+
+/* Reminders keep the full width: an icon tile and two lines of text, easy to notice. */
+.home-reminder-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #b6ff701c; color: var(--lime); font-size: 21px; }
+.home-reminder.recovery-reminder, .home-reminder.push-reminder { font-size: 14px; line-height: 1.5; }
+
+/* Today card. */
+.today-card { display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: var(--lime); color: #10150c; }
+.today-head { display: flex; align-items: center; gap: 14px; min-height: 76px; }
+.today-ring { position: relative; flex: none; width: 76px; height: 76px; }
+.today-ring.hidden { display: none; }
+.today-ring .tile-ring { width: 100%; height: 100%; }
+.today-ring .tile-ring circle { stroke-width: 11; }
+.today-ring .tile-ring-center b { font-size: 17px; }
+.today-ring .tile-ring-center small { font-size: 10px; line-height: 1.2; max-width: 62px; }
+.today-ring.done .tile-ring-center b { font-size: 26px; }
+#dashboardPage .today-card .streak-card { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #10150c; }
+#dashboardPage .today-card .streak-head { display: flex; align-items: flex-start; gap: 8px; }
+#dashboardPage .today-card .streak-flame { width: 22px; height: 22px; margin-top: 2px; font-size: 22px; }
+#dashboardPage .today-card .streak-head strong { display: block; color: #10150c; font-size: 19px; line-height: 1.3; }
+#dashboardPage .today-card .streak-message { margin: 2px 0 0; color: #2c3a22; font-size: 13px; line-height: 1.45; }
+#dashboardPage .today-card .streak-side { display: none; }
+#dashboardPage .today-card .streak-zone { display: none; }
+#dashboardPage .today-card #streakReminderNote { margin: 4px 0 0; color: #2c3a22; font-size: 12px; }
+#dashboardPage .today-card .streak-card.urgent .streak-message { color: #6b1111; font-weight: 700; }
+.today-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.today-kind { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid #10150c33; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.today-kind.done { background: #10150c; border-color: #10150c; color: var(--lime); }
+.today-start { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 12px 16px; border: 0; border-radius: 13px; background: #10150c; color: var(--lime); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.today-start:active { transform: scale(.99); }
+.today-idea { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 12px; border: 1px solid #10150c26; border-radius: 13px; background: #10150c12; color: #10150c; font: inherit; text-align: left; cursor: pointer; }
+.today-idea-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: #10150c; color: var(--lime); font-size: 19px; }
+.today-idea .member-action-text { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.today-idea .member-action-text strong { font-size: 15px; line-height: 1.35; }
+.today-idea .member-action-text small { color: #2c3a22; font-size: 12.5px; line-height: 1.4; }
+.today-idea > .icon-chevron { font-size: 18px; opacity: .7; }
+.today-card .tile-ideas { display: none; }
+
+/* Before the review is approved only the task-idea entry shows, as before with the idea examples. */
+.verification-locked .today-card { background: #121512e6; border: 1px solid #b6ff7040; color: var(--text); }
+.verification-locked .today-head, .verification-locked .today-kinds { display: none !important; }
+.verification-locked .today-idea { flex-wrap: wrap; border: 0; background: transparent; color: var(--text); padding: 4px 0; }
+.verification-locked .today-idea .member-action-text small { color: var(--muted); }
+.verification-locked .today-idea-icon { background: #b6ff7018; }
+.verification-locked .today-card .tile-ideas { display: grid; order: 5; width: 100%; min-height: 0; margin-top: 8px; }
+.lockproof-locked #todayCard { display: none !important; }
+html:not(.home-known) .member-loading #todayCard { visibility: hidden; }
+
+/* Feed: 待我驗證／全部／我的 as one segmented control. */
+#dashboardPage .feed-heading { margin-bottom: 10px; }
+.feed-browser { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: stretch; gap: 8px; margin: 0 0 14px; }
+.feed-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border: 1px solid var(--line, #ffffff18); border-radius: 13px; background: var(--panel, #151714); }
+.feed-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 42px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.feed-tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-tab.active { background: var(--lime); color: #10150c; }
+.feed-tab-count, .tab-count { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #ff6b6b; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
+.feed-tab-count.hidden, .tab-count.hidden { display: none; }
+.feed-browser #feedResultCount { margin: 0; font-size: 12px; }
+.review-done { display: grid; justify-items: center; gap: 6px; padding: 26px 16px; text-align: center; }
+.review-done-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 16px; background: var(--lime); color: #10150c; font-size: 28px; }
+.review-done strong { font-size: 17px; }
+.review-done p { margin: 0; }
+
+/* Feed card: name and time, the photo first, then the task chips and two equal vote buttons. Report sits in ⋯. */
+#dashboardPage .submission-card { padding: 14px; }
+#dashboardPage .submission-meta { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+#dashboardPage .submission-meta .publisher-button { min-width: 0; }
+.post-time { font-size: 13px; white-space: nowrap; }
+.post-more { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: -6px -6px -6px auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
+.post-more:hover { background: #ffffff0d; color: var(--text); }
+.post-more.reported { color: var(--red, #ff91a6); }
+#dashboardPage .submission-card .preview-frame { margin: 10px 0 0; padding: 0; border: 0; background: #0d0e0d; overflow: hidden; }
+#dashboardPage .submission-card .preview-frame img { width: 100%; max-height: 62vh; }
+#dashboardPage .submission-card .public-details { margin: 10px 0 0; padding: 0; border: 0; }
+#dashboardPage .submission-card .task-summary { margin: 8px 0 0; }
+#dashboardPage .review-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+#dashboardPage .review-actions:empty { display: none; }
+#dashboardPage .review-actions .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; font-size: 15px; }
+#dashboardPage .review-actions .review-result { grid-column: 1 / -1; }
+
+/* Bottom tab bar. */
+.home-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding: 6px max(8px, calc((100% - 560px) / 2)) calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #ffffff14; background: #0d0f0cf0; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.home-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; min-height: 52px; padding: 4px 2px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 700; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.home-tab > span:not(.ui-icon):not(.home-tab-plus) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-tab .ui-icon { width: 24px; height: 24px; }
+.home-tab.active { color: var(--lime); }
+.home-tab-plus { display: grid; place-items: center; width: 50px; height: 50px; margin-top: -20px; border-radius: 16px; background: var(--lime); color: #10150c; box-shadow: 0 6px 20px #b6ff7033; }
+.home-tab-plus .ui-icon { width: 26px; height: 26px; }
+.home-tab .tab-count { position: absolute; top: 0; left: calc(50% + 5px); }
+.verification-locked .home-tab:is([data-home-tab="verify"], [data-home-tab="task"]) { visibility: hidden; }
+/* welcome.css makes every direct child of the home position: relative; the tab bar stays fixed. */
+#dashboardPage > .home-tabs:not(.home-ambient):not(.topbar) { position: fixed; z-index: 30; }
+body:not(.dashboard-active) .home-tabs { display: none; }
+
+/* 我的: the account menu opens as a sheet above the tab bar. Its old summary button is no longer shown. */
+#dashboardPage .account-menu > summary { display: none; }
+#dashboardPage .account-menu[open]::before { content: ""; position: fixed; inset: 0; z-index: 24; background: #000b; }
+#dashboardPage .account-menu .header-actions { position: fixed; top: auto; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 25; width: auto; max-width: 560px; max-height: calc(100dvh - 140px); margin: 0 auto; padding: 16px; overflow: auto; border: 1px solid #ffffff1a; border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--panel, #151714); box-shadow: 0 -18px 60px #000a; animation: sheet-up .18s cubic-bezier(.2, .8, .2, 1); }
+#dashboardPage .account-menu .header-actions .member-chip { font-size: 15px; font-weight: 800; color: var(--text); }
+
+/* Quick review: a full-screen pop-up, one photo at a time. */
+dialog.quick-review { width: 100%; max-width: 560px; height: 100%; max-height: 100%; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); border: 0; background: #0b0c0b; color: var(--text); }
+dialog.quick-review[open] { display: flex; flex-direction: column; gap: 12px; }
+dialog.quick-review::backdrop { background: #000; }
+.qr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.qr-head strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.qr-icon-button, .qr-skip { min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.qr-icon-button { display: grid; place-items: center; font-size: 22px; }
+.qr-bar { height: 4px; border-radius: 2px; background: #ffffff12; overflow: hidden; }
+.qr-bar span { display: block; height: 100%; width: 0; background: var(--lime); transition: width .25s ease; }
+.qr-stage { position: relative; flex: 1; min-height: 0; display: flex; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.qr-card { display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 0; padding: 12px; border: 2px solid #ffffff14; border-radius: 18px; background: var(--panel, #151714); transition: border-color .12s ease; will-change: transform; }
+.qr-card[data-lean="yes"] { border-color: var(--lime); }
+.qr-card[data-lean="no"] { border-color: #ff6b6b; }
+.qr-meta { display: flex; align-items: center; gap: 8px; }
+.qr-meta .member-avatar { width: 32px; height: 32px; font-size: 14px; }
+.qr-photo { flex: 1; min-height: 0; display: grid; place-items: center; border-radius: 12px; background: #0d0e0d; overflow: hidden; }
+.qr-photo img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+.qr-card .public-details { margin: 0; padding: 0; border: 0; }
+.qr-card .task-summary { margin: 0; }
+.qr-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.qr-actions .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 56px; font-size: 16px; }
+.qr-hint { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
+.quick-review.finished :is(.qr-actions, .qr-hint, .qr-skip) { visibility: hidden; }
+.quick-review.finished .qr-stage { align-items: center; justify-content: center; }
+.quick-review.finished .review-done { width: 100%; border: 0; background: transparent; }
+.quick-review-count { margin: 6px 0 0; color: var(--lime); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .qr-bar span { transition: none; } }
+#dashboardPage .account-menu .header-actions .member-chip:not(:empty) { display: block !important; grid-column: 1 / -1; padding: 0 2px 4px; background: transparent; border: 0; }
