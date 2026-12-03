@@ -618,3 +618,10 @@ dialog :focus:not(:focus-visible) { outline: none; }
 /* Every consent checkbox: a lime box beside its text, the whole row tappable. */
 .check-row, .lock-proof-upload label.check-row { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; line-height: 1.55; cursor: pointer; }
 .check-row input[type="checkbox"] { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; border: 0; accent-color: var(--lime); }
+/* The Chinese welcome already shows the logo above; don't repeat it inside the sign-up card. */
+html[lang="zh-Hant"] #authPage > .auth-card > .brand { display: none; }
+html[lang="zh-Hant"] #authPage > .auth-card .eyebrow { margin-top: 0; }
+/* Registration: the "keyholder only?" shortcut belongs to the first step only; links read as links. */
+#profileForm:not(.first-step) #keyholderSwitch { display: none; }
+.keyholder-switch .button { color: var(--text); }
+#profileForm a:not(.button) { color: var(--cyan); }

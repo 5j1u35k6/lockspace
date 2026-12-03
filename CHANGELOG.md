@@ -2,6 +2,12 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.10.0 — 2026-12-03
+
+- Bottom sheets can be pulled down to close on phones (`sheet-swipe.js`, loaded on every page and in the admin app build). The pull only starts when the sheet is scrolled to its top and the target is not a text box; a short pull springs back. Sheets without a close button (age warning, first-open push question) cannot be swiped away.
+- New shared photo picker (`photo-picker.js`, member site and keyholder page): every file input becomes one large "📷 選擇照片" box with the file name and a thumbnail (task photo keeps its own watermarked preview via `data-no-preview`). The real input stays on top, so `required` checks and existing change handlers are unchanged. Text in all 7 languages, following `<html lang>`.
+- Second audit pass (signup steps 2–5, keyholder sign-in / wearer / keyholder views, install guide, admin with data): the "keyholder only?" shortcut shows on signup step 1 only; registration links use the cyan link colour; keyholder sign-in tabs use the filled lime active tab like the home; ending a held link uses the red danger button like the wearer side; admin stats use a 3-column grid on phones; feed and admin times drop the seconds; the Chinese landing no longer shows the logo twice; the duplicated "每天檢查回饋與錯誤" line above the release notes is removed (the 4.9.6 note says it).
+
 ## 4.9.7 — 2026-12-03
 
 - UI consistency pass. Every pop-up on the member site (`.modal-dialog`, `.guide-dialog`, language and calendar dialogs) now shares one header (title + round × close that keeps its text for screen readers) and opens as a bottom sheet on phones (≤640px) with a drag handle, sticky action row and safe-area padding. Read-only sheets (`data-light-dismiss`: language, profile, photo, notifications, badge, invite, recovery code, push settings) close on a tap above them (`scroll-lock.js`). Tap focus no longer draws a ring inside dialogs.
