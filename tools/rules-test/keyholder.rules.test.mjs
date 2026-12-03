@@ -146,6 +146,11 @@ test('task lifecycle', async () => {
   await assertFails(setDoc(doc(db('kh'), 'keyholderTasks', 't0'), task));
   await linked();
   await assertSucceeds(setDoc(doc(db('kh'), 'keyholderTasks', 't1'), task));
+  // v6.3.0: the keyholder rewords an open task; the wearer and others cannot.
+  await assertSucceeds(setDoc(doc(db('kh'), 'keyholderTasks', 't1'), { instruction: 'Photo by the door', dueDate: '2026-12-02' }, { merge: true }));
+  await assertFails(setDoc(doc(db('kh'), 'keyholderTasks', 't1'), { instruction: 'x' }, { merge: true }));
+  await assertFails(setDoc(doc(db('wearer'), 'keyholderTasks', 't1'), { instruction: 'Wearer rewrite' }, { merge: true }));
+  await assertFails(setDoc(doc(db('kh'), 'keyholderTasks', 't1'), { instruction: 'Sneaky', status: 'approved' }, { merge: true }));
   await assertFails(setDoc(doc(db('other'), 'keyholderTasks', 't2'), { ...task, keyholderId: 'other' }));
   await assertFails(setDoc(doc(db('kh'), 'keyholderTasks', 't3'), { ...task, wearerId: 'other' }));
   await assertFails(setDoc(doc(db('kh'), 'keyholderTasks', 't4'), { ...task, status: 'approved' }));
@@ -157,6 +162,7 @@ test('task lifecycle', async () => {
   await assertSucceeds(setDoc(doc(db('wearer'), 'keyholderTasks', 't1'), { status: 'done', completedAt: 'x' }, { merge: true }));
   await assertFails(setDoc(doc(db('wearer'), 'keyholderTasks', 't1'), { status: 'done', completedAt: 'y' }, { merge: true }));
   await assertSucceeds(setDoc(doc(db('kh'), 'keyholderTasks', 't1'), { status: 'approved', reviewedAt: 'x' }, { merge: true }));
+  await assertFails(setDoc(doc(db('kh'), 'keyholderTasks', 't1'), { instruction: 'After approval' }, { merge: true }));
   await assertSucceeds(setDoc(doc(db('kh'), 'keyholderTasks', 't5'), task));
   await assertSucceeds(setDoc(doc(db('kh'), 'keyholderTasks', 't5'), { status: 'cancelled', reviewedAt: 'x' }, { merge: true }));
   await assertSucceeds(deleteDoc(doc(db('kh'), 'keyholderLinks', 'wearer')));
