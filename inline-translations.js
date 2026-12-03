@@ -47,7 +47,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
       "選擇繼續即表示你確認已年滿 18 歲，並同意遵守上述政策與規範。":"By continuing, you confirm that you are at least 18 and agree to follow these policies and rules.","離開":"Leave","我已年滿 18 歲並同意":"I am 18+ and agree",
       "會員資料":"Member profile","關閉":"Close","通知與版本更新":"Notifications and updates","版本更新":"Release notes","版本編號規則":"Version numbering","主版本號":"Major","次版本號":"Minor","修訂號":"Patch",
       "：不相容的 API 或資料契約修改。":": incompatible API or data-contract changes.","：向下相容的新功能。":": backward-compatible features.","：向下相容的問題修正。":": backward-compatible fixes.",
-      "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。":"After administrator approval, this may enter the user-submitted daily-task pool.","任務內容":"Task details","送出想法":"Submit idea",
+      "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每天可選擇驗證碼或指定地點任務。":"Suggestions for shooting locations or verification methods are welcome; an administrator will review them. Each day you can choose a code task or a location task.","任務內容":"Task details","送出想法":"Submit idea",
       "日":"Sun","一":"Mon","二":"Tue","三":"Wed","四":"Thu","五":"Fri","六":"Sat","取消":"Cancel","這位會員的資料目前無法查看。":"This member's profile is unavailable.","會員":"Member",
       "鎖具品牌":"Device brand","籠體尺寸":"Cage dimensions","包皮狀態":"Circumcision status","公開備註":"Public note","這位會員尚未填寫公開資料。":"This member has not added public profile details.",
       "無法讀取會員資料，請檢查網路後再試。":"Unable to load member data. Check your connection and try again.","此會員帳號已停用。":"This member account has been disabled.",
@@ -181,7 +181,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "先看看今日任務，或分享你的新點子。": "まず今日のタスクを見るか、新しいアイデアを共有しましょう。",
     "抽選今日驗證": "今日の認証を引く",
     "請只在私密、安全、無第三者可見的空間執行。若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。": "プライベートで安全な、第三者に見られない場所でのみ実施してください。痛み、めまい、ふらつきなど不調があれば、すぐに中止してこのタスクを放棄してください。",
-    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "撮影場所や認証方法の提案を歓迎します。管理者が確認して評価します。毎日の抽選は認証コードかデバイスの外観の2種類です。"
+    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每天可選擇驗證碼或指定地點任務。": "撮影場所や認証方法の提案を歓迎します。管理者が確認して評価します。毎日、認証コードか指定場所のタスクを選べます。"
   },
   "ko": {
     "你已選擇": "내 선택: ",
@@ -225,7 +225,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "先看看今日任務，或分享你的新點子。": "먼저 오늘의 과제를 보거나 새 아이디어를 공유해 보세요.",
     "抽選今日驗證": "오늘의 인증 뽑기",
     "請只在私密、安全、無第三者可見的空間執行。若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。": "사적이고 안전하며 제3자가 볼 수 없는 공간에서만 진행하세요. 통증, 어지러움, 균형 상실 등 불편함이 있으면 즉시 중단하고 이번 과제를 포기하세요.",
-    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "촬영 장소나 인증 방법 제안을 환영합니다. 관리자가 확인하고 평가합니다. 매일 추첨은 인증 코드 또는 장치 외관 두 가지입니다."
+    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每天可選擇驗證碼或指定地點任務。": "촬영 장소나 인증 방법 제안을 환영합니다. 관리자가 확인하고 평가합니다. 매일 인증 코드 미션 또는 지정 장소 미션을 선택할 수 있어요."
   },
   "vi": {
     "你已選擇": "Bạn đã chọn ",
@@ -269,7 +269,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "先看看今日任務，或分享你的新點子。": "Hãy xem nhiệm vụ hôm nay hoặc chia sẻ ý tưởng mới của bạn.",
     "抽選今日驗證": "Rút nhiệm vụ xác minh hôm nay",
     "請只在私密、安全、無第三者可見的空間執行。若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。": "Chỉ thực hiện ở nơi riêng tư, an toàn và không ai khác nhìn thấy. Nếu bị đau, chóng mặt, mất thăng bằng hoặc khó chịu, hãy dừng ngay và bỏ nhiệm vụ này.",
-    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "Hoan nghênh đề xuất địa điểm chụp hoặc cách xác minh. Quản trị viên sẽ xem xét và đánh giá. Mỗi ngày rút một trong hai loại: mã xác minh hoặc hình dạng thiết bị."
+    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每天可選擇驗證碼或指定地點任務。": "Hoan nghênh đề xuất địa điểm chụp hoặc cách xác minh. Quản trị viên sẽ xem xét và đánh giá. Mỗi ngày bạn có thể chọn nhiệm vụ mã xác minh hoặc địa điểm chỉ định."
   },
   "ms": {
     "你已選擇": "Anda memilih ",
@@ -313,7 +313,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "先看看今日任務，或分享你的新點子。": "Lihat tugasan hari ini dahulu, atau kongsi idea baharu anda.",
     "抽選今日驗證": "Cabut pengesahan hari ini",
     "請只在私密、安全、無第三者可見的空間執行。若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。": "Lakukan hanya di ruang yang peribadi, selamat dan tidak dapat dilihat orang lain. Jika anda berasa sakit, pening, hilang imbangan atau tidak selesa, berhenti serta-merta dan lepaskan tugasan ini.",
-    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "Cadangan lokasi rakaman atau kaedah pengesahan dialu-alukan. Pentadbir akan menyemak dan menilai. Cabutan harian ialah kod pengesahan atau rupa peranti."
+    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每天可選擇驗證碼或指定地點任務。": "Cadangan lokasi rakaman atau kaedah pengesahan dialu-alukan. Pentadbir akan menyemak dan menilai. Setiap hari anda boleh memilih tugasan kod pengesahan atau lokasi ditetapkan."
   },
   "fil": {
     "你已選擇": "Pinili mo ang ",
@@ -357,7 +357,7 @@ window.LOCKSPACE_INLINE_TRANSLATIONS = (() => {
     "先看看今日任務，或分享你的新點子。": "Tingnan muna ang task ngayong araw, o ibahagi ang bago mong ideya.",
     "抽選今日驗證": "Mag-draw ng verification ngayong araw",
     "請只在私密、安全、無第三者可見的空間執行。若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。": "Gawin lamang sa pribado, ligtas na lugar na walang ibang makakakita. Kung makaramdam ng sakit, pagkahilo, pagkawala ng balanse o anumang hindi komportable, huminto agad at isuko ang task na ito.",
-    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。": "Malugod na tinatanggap ang mungkahi sa lokasyon o paraan ng verification. Rerepasuhin at susuriin ito ng administrator. Dalawa ang pang-araw-araw na draw: verification code o hitsura ng device."
+    "歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每天可選擇驗證碼或指定地點任務。": "Malugod na tinatanggap ang mungkahi sa lokasyon o paraan ng verification. Rerepasuhin ito ng administrator. Araw-araw, puwede kang pumili ng code task o location task."
   }
 };
     Object.entries(ADDITIONS).forEach(([language, values]) => { TRANSLATIONS[language] = Object.assign(TRANSLATIONS[language] || {}, values); });

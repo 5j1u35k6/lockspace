@@ -2,6 +2,15 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.12.0 — 2026-12-03
+
+- The home card 「抽選今日驗證」 is now 「選擇今天驗證方式」: tapping it opens a bottom sheet with two kinds, 驗證碼任務 (write today's code on paper next to the lock) and 指定地點任務 (photo of the lock at an assigned private location). Each shows whether it is done today; the task page has 「改選其他驗證方式」 to switch.
+- The two kinds are independent: each has its own daily task and submission. The code task keeps the old ids (`dailyMemberTasks/{uid}_{date}`, `submissions/{uid}_{date}`); the location task uses `{uid}_{date}_place`. Either one counts for the daily streak; doing both is allowed.
+- Firestore rules: submissions and daily tasks accept the `_place` id only for type 鎖具外觀; the streak rule accepts either submission for the day.
+- A location task drawn earlier today under the plain id (before this version) is replaced by a code task when the member picks the code task, unless it was already submitted.
+- Keyholder history reads both submissions per day; the evening reminder skips members who submitted either kind.
+- Feed and task page label the kinds 驗證碼任務 / 指定地點任務. Onboarding tour step and task-idea note updated in all 7 languages.
+
 ## 4.11.0 — 2026-12-03
 
 - Filter dropdowns (member feed, feedback page, admin queues) open the same bottom-sheet option list as the rest of the app (`select-sheet.js`); the real `<select>` keeps the value and change events.

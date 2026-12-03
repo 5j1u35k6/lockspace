@@ -324,7 +324,15 @@ service cloud.firestore {
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.submittedDate is string
         && isTaipeiToday(request.resource.data.submittedDate)
-        && submissionId == request.auth.uid + "_" + request.resource.data.submittedDate
+        // v4.12.0: one code-task submission ({uid}_{date}) and one location-task
+        // submission ({uid}_{date}_place) per day; the two are independent.
+        && (
+          submissionId == request.auth.uid + "_" + request.resource.data.submittedDate
+          || (
+            submissionId == request.auth.uid + "_" + request.resource.data.submittedDate + "_place"
+            && request.resource.data.taskType == "鎖具外觀"
+          )
+        )
         && request.resource.data.keys().hasAll([
           "ownerId",
           "displayName",
@@ -572,7 +580,13 @@ service cloud.firestore {
         && request.resource.data.taskDate is string
         && request.resource.data.taskCode is string
         && request.resource.data.taskCode.size() == 6
-        && taskId == request.auth.uid + "_" + request.resource.data.taskDate
+        && (
+          taskId == request.auth.uid + "_" + request.resource.data.taskDate
+          || (
+            taskId == request.auth.uid + "_" + request.resource.data.taskDate + "_place"
+            && request.resource.data.type == "鎖具外觀"
+          )
+        )
         && isTaipeiToday(request.resource.data.taskDate)
         && request.resource.data.type in [
           "驗證任務碼", "鎖具外觀", "指定動作", "用戶提供"
@@ -627,7 +641,10 @@ service cloud.firestore {
           || (
             isTaipeiToday(request.resource.data.lastDate)
             && dateOfDay(request.resource.data.lastDay) == request.resource.data.lastDate
-            && existsAfter(/databases/$(database)/documents/submissions/$(memberId + "_" + request.resource.data.lastDate))
+            && (
+              existsAfter(/databases/$(database)/documents/submissions/$(memberId + "_" + request.resource.data.lastDate))
+              || existsAfter(/databases/$(database)/documents/submissions/$(memberId + "_" + request.resource.data.lastDate + "_place"))
+            )
             && (
               (
                 resource == null

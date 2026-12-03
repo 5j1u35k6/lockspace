@@ -18,7 +18,7 @@ function harness() {
   const dbWrites=[],badgeSyncs=[];let error='',dashboardCalls=0,taskCalls=0,changeAccount;
   const ctx={auth:{currentUser:user},state,taskViewRevision:0,feedLoadedAt:10,readCount:0,
     document:{getElementById:id=>nodes[id]},onAuthStateChanged:(a,cb)=>{changeAccount=cb;},
-    db:{},doc:(_,c,id)=>id,memberDate:()=>date,recordStreak:async(...args)=>{badgeSyncs.push(args);},formatTaskCode:x=>x,serverTimestamp:()=>date,
+    db:{},doc:(_,c,id)=>id,taskKey:(u,d,k)=>`${u}_${d}${k==='place'?'_place':''}`,memberDate:()=>date,recordStreak:async(...args)=>{badgeSyncs.push(args);},formatTaskCode:x=>x,serverTimestamp:()=>date,
     watermark:async file=>({full:'image:'+file.name,preview:'small:'+file.name}),setDoc:async(id,data)=>{dbWrites.push({id,data});},
     // One batch = submission + full photo; commit goes through setDoc so tests can fail or delay it.
     writeBatch:()=>{const ops=[];return {set:(id,data)=>ops.push({id,data}),commit:()=>ctx.setDoc(ops[0].id,ops[0].data,ops)};},

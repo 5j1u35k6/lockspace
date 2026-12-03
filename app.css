@@ -344,3 +344,16 @@ button[aria-busy="true"], form[aria-busy="true"] button[type="submit"] { cursor:
 
 /* 推播通知 settings: styles are injected by push-settings.js */
 .release-more { margin-top: 2px; min-height: 48px; }
+
+/* v4.12.0: "選擇今天驗證方式" sheet. Two independent kinds, each with today's status. */
+.task-choice-list { display: grid; gap: 10px; margin-top: 14px; }
+.task-choice { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); text-align: left; transition: border-color .12s, background .12s; }
+.task-choice:active { background: #b6ff7014; border-color: var(--lime); }
+@media (hover: hover) { .task-choice:hover { border-color: var(--lime); } }
+.task-choice-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #b6ff7018; color: var(--lime); font-size: 20px; font-weight: 700; }
+.task-choice-text { display: grid; gap: 2px; min-width: 0; }
+.task-choice-text strong { font-size: 16px; }
+.task-choice-text small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.task-choice-status { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.task-choice-status.done { border-color: #b6ff7066; color: var(--lime); }
+.task-switch { margin-top: 12px; }

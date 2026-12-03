@@ -34,10 +34,11 @@ for (const item of subscriptions.docs) {
     // Keyholder-only accounts can turn on push (for activity pushes) but have no daily task.
     const member = await db.collection("members").doc(uid).get();
     if (!member.exists || member.get("deleted") === true) { skipped++; continue; }
-    // The streak write is best-effort on the client, so confirm against the submission itself.
+    // The streak write is best-effort on the client, so confirm against the submissions themselves
+    // (either the code task or, since v4.12.0, the location task counts for the day).
     // select() keeps the photo out of the read.
     const submitted = await db.collection("submissions")
-      .where(FieldPath.documentId(), "==", `${uid}_${due.today}`).select("ownerId").limit(1).get();
+      .where(FieldPath.documentId(), "in", [`${uid}_${due.today}`, `${uid}_${due.today}_place`]).select("ownerId").limit(1).get();
     if (!submitted.empty) { skipped++; continue; }
     await webpush.sendNotification(
       { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
