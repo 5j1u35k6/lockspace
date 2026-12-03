@@ -56,6 +56,10 @@ const digest = {
 };
 
 const publicKey = fs.readFileSync(new URL("./digest-public.pem", import.meta.url), "utf8");
-fs.writeFileSync(process.env.DIGEST_OUT || "digest.enc.json", JSON.stringify(encryptDigest(JSON.stringify(digest, null, 2), publicKey)));
+const box = JSON.stringify(encryptDigest(JSON.stringify(digest, null, 2), publicKey));
+fs.writeFileSync(process.env.DIGEST_OUT || "digest.enc.json", box);
+// Encrypted, so safe in the public log; the maintenance task reads it from here because its network
+// cannot download artifacts.
+console.log(`DIGEST:${Buffer.from(box).toString("base64")}`);
 const failed = [digest.feedback, digest.openFeedback, digest.clientErrors, ...Object.values(digest.queues), digest.removedOldErrors].filter(part => part?.error).length;
 console.log(`Encrypted digest written (${failed} part(s) failed to load).`);
