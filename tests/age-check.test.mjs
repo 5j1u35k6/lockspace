@@ -28,7 +28,9 @@ test('admin blocks under-18 approvals and records reasons and history', () => {
   const rules = read('firestore.rules');
   assert.match(rules, /match \/adminLog\/\{entryId\}[\s\S]*?request\.resource\.data\.byUid == request\.auth\.uid[\s\S]*?allow update, delete: if false;/);
   assert.match(rules, /match \/adminStats\/\{statId\} \{\s*allow read: if isAdmin\(\);\s*\}/);
-  assert.match(rules, /match \/broadcastLog\/\{entryId\} \{\s*allow read: if isAdmin\(\);\s*\}/);
+  // v6.2.0: admins may delete push history entries; nobody writes them from a client.
+  assert.match(rules, /match \/broadcastLog\/\{entryId\} \{\s*allow read: if isAdmin\(\);[^}]*allow delete: if isAdmin\(\);\s*\}/);
+  assert.doesNotMatch(rules.match(/match \/broadcastLog\/\{entryId\} \{[^}]*\}/)[0], /allow (create|update|write)/);
   assert.match(read('app.js'), /ageRejectText\(currentLanguage\(\), state\.member\.verification\?\.rejectReason\)/);
   assert.match(read('keyholder.html'), /ageRejectText\(pageLanguage\(\)/);
 });

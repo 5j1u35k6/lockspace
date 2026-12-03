@@ -1,17 +1,17 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.1.0";
-    import { createOnboarding } from "./onboarding.js?v=6.1.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.1.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.2.0";
+    import { createOnboarding } from "./onboarding.js?v=6.2.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.2.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.1.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.1.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.2.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.2.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.1.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.2.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=6.1.0";
-    import { pushSettingsText } from "./push-events.js?v=6.1.0";
-    import { ageRejectText } from "./age-check.js?v=6.1.0";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.1.0";
+    import { createPushSettings } from "./push-settings.js?v=6.2.0";
+    import { pushSettingsText } from "./push-events.js?v=6.2.0";
+    import { ageRejectText } from "./age-check.js?v=6.2.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.2.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -163,8 +163,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.1.0";
+    const APP_VERSION = "6.2.0";
     const RELEASE_NOTES = [
+      { version:"6.2.0", date:"2026-12-03", changes:["可撤回自己的檢舉、刪除收到的回饋回覆"] },
       { version:"6.1.0", date:"2026-12-03", changes:["可編輯、刪除自己的提案與驗證，投票可改選"] },
       { version:"6.0.3", date:"2026-12-03", changes:["頁面最底下的文字不再被功能列擋住"] },
       { version:"6.0.2", date:"2026-12-03", changes:["首頁倒數改成即時跑秒的計時器"] },
@@ -2670,7 +2671,7 @@
       const status = { pending:"sending", slow:"slow", failed:"failed", confirmed:"confirmed" }[action?.status];
       if (status) document.getElementById("reportMessage").textContent = reportCopy(status);
     }
-    const reportComposer = { submissionId:null, reporterUid:null, pendingKey:null };
+    const reportComposer = { submissionId:null, reporterUid:null, pendingKey:null, existingKey:null };
     let feedLoadedAt = 0;
     let feedHasSnapshot = false;
     let feedLoadRevision = 0, feedCursor = null, feedHasMore = false, feedLoading = false, profileLoadRevision = 0;
@@ -2828,10 +2829,24 @@
       if (revision !== authRevision || state.member?.uid !== uid) return;
       state.feedback = snapshot.docs.map(item => ({ id: item.id, ...item.data() })).filter(item => item.adminReply).sort((a, b) => String(b.repliedAtIso || "").localeCompare(String(a.repliedAtIso || "")));
       document.getElementById("feedbackRepliesSection").classList.toggle("hidden", state.feedback.length === 0);
-      document.getElementById("notificationsList").innerHTML = state.feedback.map(item => `<article class="notification-item"><strong><span>管理員回覆：</span><span class="notranslate">${escapeHtml(item.opinion || "問題回饋")}</span></strong><p class="notranslate">${escapeHtml(item.adminReply)}</p><span class="muted">${escapeHtml(formatDate(item.repliedAtIso))}</span></article>`).join("");
+      document.getElementById("notificationsList").innerHTML = state.feedback.map(item => `<article class="notification-item"><strong><span>管理員回覆：</span><span class="notranslate">${escapeHtml(item.opinion || "問題回饋")}</span></strong><p class="notranslate">${escapeHtml(item.adminReply)}</p><span class="muted">${escapeHtml(formatDate(item.repliedAtIso))}</span><button class="text-button danger notification-delete" type="button" data-feedback-delete="${escapeHtml(item.id)}" data-no-translate>${escapeHtml(uiText("刪除"))}</button></article>`).join("");
       updateNotificationBadge();
     }
 
+    // v6.2.0: members delete a feedback thread (their message and the admin's reply).
+    document.getElementById("notificationsList").addEventListener("click", async event => {
+      const button = event.target.closest("[data-feedback-delete]"), uid = state.member?.uid;
+      if (!button || !uid || button.disabled || !confirm(uiText("刪除這則回饋？你的意見與管理員回覆會一併刪除。"))) return;
+      button.disabled = true;
+      try {
+        await deleteDoc(doc(db, "feedback", button.dataset.feedbackDelete));
+        if (state.member?.uid !== uid) return;
+        state.feedback = state.feedback.filter(item => item.id !== button.dataset.feedbackDelete);
+        button.closest("article")?.remove();
+        document.getElementById("feedbackRepliesSection").classList.toggle("hidden", state.feedback.length === 0);
+        updateNotificationBadge();
+      } catch { button.disabled = false; alert(uiText("刪除失敗，請稍後再試。")); }
+    });
     function openNotifications() {
       const releaseHtml = release => `<article class="release-item"><div class="release-head"><strong>v${escapeHtml(release.version)}</strong><span class="muted">${escapeHtml(release.date)}</span></div><ul>${release.changes.map(change => `<li>${escapeHtml(localizedReleaseChange(change))}</li>`).join("")}</ul></article>`;
       const list = document.getElementById("releaseNotesList");
@@ -3352,7 +3367,10 @@
       const details = document.getElementById("reportDetails"), key = reportComposer.reporterUid && reportComposer.submissionId ? `report:${reportComposer.reporterUid}:${reportComposer.submissionId}` : "";
       const action = key ? feedWrites.get(key) : null;
       details.required = reason === "other";
-      const locked = reportComposer.pendingKey === key || ["pending", "slow", "confirmed"].includes(action?.status);
+      const locked = reportComposer.pendingKey === key || reportComposer.existingKey === key || ["pending", "slow", "confirmed"].includes(action?.status);
+      const withdraw = document.getElementById("withdrawReport");
+      withdraw.textContent = uiText("撤回檢舉");
+      withdraw.classList.toggle("hidden", !key || !(reportComposer.existingKey === key || action?.status === "confirmed"));
       form.querySelectorAll("input, textarea").forEach(field => { field.disabled = locked; });
       document.getElementById("submitReport").disabled = locked || !reason || (reason === "other" && !details.value.trim());
     }
@@ -3384,12 +3402,38 @@
       else if (action?.status === "pending") document.getElementById("reportMessage").textContent = reportCopy("sending");
       else if (action?.status === "slow") document.getElementById("reportMessage").textContent = reportCopy("slow");
       else if (action?.status === "failed") document.getElementById("reportMessage").textContent = reportCopy("failed");
+      reportComposer.existingKey = null;
       updateReportComposerForm();
+      // v6.2.0: a report sent earlier (another visit) can be withdrawn while it is still open.
+      if (!action) {
+        const key = `report:${uid}:${submissionId}`;
+        getDoc(doc(db, "reports", `${submissionId}_${uid}`)).then(snapshot => {
+          if (!snapshot.exists() || snapshot.data().status !== "open" || reportComposer.submissionId !== submissionId || reportComposer.reporterUid !== uid) return;
+          reportComposer.existingKey = key;
+          document.getElementById("reportMessage").textContent = uiText("你已檢舉過這筆任務，管理員處理前可以撤回。");
+          updateReportComposerForm();
+        }, () => {});
+      }
       const dialog = document.getElementById("reportDialog");
       if (!dialog.open) dialog.showModal();
       form.querySelector('input[name="reason"]')?.focus({ preventScroll:true });
     }
 
+    async function withdrawReport() {
+      const uid = state.member?.uid, submissionId = reportComposer.submissionId, key = uid && submissionId ? `report:${uid}:${submissionId}` : "";
+      if (!key || uid !== reportComposer.reporterUid || reportComposer.pendingKey === key || !confirm(uiText("確定撤回這筆檢舉？"))) return;
+      reportComposer.pendingKey = key;
+      updateReportComposerForm();
+      const message = document.getElementById("reportMessage");
+      try {
+        await deleteDoc(doc(db, "reports", `${submissionId}_${uid}`));
+        feedWrites.forget(key);
+        if (reportComposer.existingKey === key) reportComposer.existingKey = null;
+        if (reportComposer.submissionId === submissionId) { document.getElementById("reportForm").reset(); message.textContent = uiText("已撤回檢舉。"); }
+      } catch { message.textContent = uiText("撤回失敗，請稍後再試。"); }
+      finally { if (reportComposer.pendingKey === key) reportComposer.pendingKey = null; updateReportComposerForm(); }
+    }
+    document.getElementById("withdrawReport").addEventListener("click", () => void withdrawReport());
     async function submitReportComposer(event) {
       event.preventDefault();
       const uid = state.member?.uid, submissionId = reportComposer.submissionId, revision = authRevision;

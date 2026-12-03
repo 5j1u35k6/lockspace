@@ -808,6 +808,8 @@ service cloud.firestore {
     }
     match /broadcastLog/{entryId} {
       allow read: if isAdmin();
+      // v6.2.0: admins tidy the history (e.g. test sends).
+      allow delete: if isAdmin();
     }
 
     // Landing-page community numbers (v5.1.0), written by the nightly maintenance job with the
