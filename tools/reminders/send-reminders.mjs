@@ -1,10 +1,12 @@
 // Sends the daily "task not submitted yet" push to members whose local reminder hour is now.
-// Runs hourly from .github/workflows/streak-reminders.yml.
+// Runs every 5 minutes inside .github/workflows/password-resets.yml (cron-job.org trigger), with
+// REMINDER_WINDOW_ONLY=1 so runs before the reminder hour exit without reading Firestore.
+// .github/workflows/streak-reminders.yml still runs it on demand.
 // Env: FIREBASE_SERVICE_ACCOUNT (JSON), VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: or https:).
 import { initializeApp, cert } from "firebase-admin/app";
 import { getFirestore, FieldPath } from "firebase-admin/firestore";
 import webpush from "web-push";
-import { reminderDue, isValidTimeZone, localDate, localHour, DEFAULT_REMINDER_HOUR } from "../../streak.js";
+import { reminderDue, isValidTimeZone, localDate, localHour, DEFAULT_REMINDER_HOUR, DEFAULT_TIME_ZONE } from "../../streak.js";
 import { reminderMessage, reviewSummaryMessage } from "./reminder-copy.mjs";
 
 const required = ["FIREBASE_SERVICE_ACCOUNT", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"];
@@ -12,6 +14,12 @@ const missing = required.filter(name => !process.env[name]);
 if (missing.length) {
   console.error(`Missing configuration: ${missing.join(", ")}`);
   process.exit(1);
+}
+
+// Every member is on Taipei time with the default reminder hour, so earlier runs have nothing to send.
+if (process.env.REMINDER_WINDOW_ONLY === "1" && localHour(DEFAULT_TIME_ZONE, new Date()) < DEFAULT_REMINDER_HOUR) {
+  console.log(JSON.stringify({ at: new Date().toISOString(), skipped: "before reminder hour" }));
+  process.exit(0);
 }
 
 initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
