@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.0.3 — 2026-12-03
+
+- The member home's footer (18+ notice, privacy, rules, version) was hidden behind the fixed bottom tab bar: the 86px bottom padding meant to clear the bar in home.css lost to `#dashboardPage.site-shell` in welcome.css (40px desktop / 24px phone). The padding is now `calc(96px + env(safe-area-inset-bottom))` with a selector that wins, so the footer scrolls fully above the bar on desktop and phones. The keyholder page already cleared its bar.
+
 ## 6.0.2 — 2026-12-03
 
 - The today card's ring now shows a live HH:MM:SS countdown to the Taipei-midnight rollover, ticking every second, instead of a rounded "8 小時". The ring grew from 76px to 92px (thinner stroke, tabular digits) so the timer fits, and its arc shrinks smoothly with the seconds left.
