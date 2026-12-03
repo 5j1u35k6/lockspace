@@ -2,6 +2,14 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.1.0 — 2026-12-03
+
+- Members: a pending task idea can be edited (編輯 loads it into the form, which switches to 儲存修改) and any of your own ideas can be deleted, from 我的提案.
+- Members: the ⋯ button on your own feed post deletes it after a confirmation, together with its full photo and the votes on it. Deleting today's post lets you submit that task again.
+- Members: 改選 next to "你已選擇…" withdraws your vote so the 符合／不符合 buttons come back.
+- Admin: member detail has 編輯公開資料 (display name, lock model, public note; only those keys change). Task ideas have 編輯 for the wording. The report review sheet can delete the reported post (photo and votes; reports are kept), and clear the reports of a post that no longer exists. Both edits and deletions go to the 操作紀錄.
+- Rules: owners update their own pending task idea (content only, 6–180 characters); a submission's owner may delete the votes on it.
+
 ## 6.0.3 — 2026-12-03
 
 - The member home's footer (18+ notice, privacy, rules, version) was hidden behind the fixed bottom tab bar: the 86px bottom padding meant to clear the bar in home.css lost to `#dashboardPage.site-shell` in welcome.css (40px desktop / 24px phone). The padding is now `calc(96px + env(safe-area-inset-bottom))` with a selector that wins, so the footer scrolls fully above the bar on desktop and phones. The keyholder page already cleared its bar.

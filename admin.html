@@ -6,7 +6,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="application-version" content="6.0.3">
+  <meta name="application-version" content="6.1.0">
   <link rel="icon" href="public/favicon.svg?v=3" type="image/svg+xml">
   <link rel="manifest" href="admin.webmanifest?v=6.0.1">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png?v=3">
@@ -76,7 +76,7 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v6.0.3</p>
+    <p class="version-stamp">Lockspace Admin v6.1.0</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
@@ -109,7 +109,7 @@
     <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
     <symbol id="i-verify" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol>
   </svg>
-    <header class="top"><div class="brand-wrap"><div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b> <small>管理</small></div><span class="version-stamp">v6.0.3</span></div><div class="actions"><button id="refreshAll" class="icon-button" type="button" aria-label="重新整理" title="重新整理"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button><button id="adminPushButton" class="icon-button" type="button" aria-pressed="false" aria-label="後台推播" title="後台推播：有新的待審項目時推播到這台裝置" data-no-translate><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="moreButton" class="icon-button" type="button" aria-label="更多" aria-haspopup="dialog" title="更多"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div></header>
+    <header class="top"><div class="brand-wrap"><div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b> <small>管理</small></div><span class="version-stamp">v6.1.0</span></div><div class="actions"><button id="refreshAll" class="icon-button" type="button" aria-label="重新整理" title="重新整理"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button><button id="adminPushButton" class="icon-button" type="button" aria-pressed="false" aria-label="後台推播" title="後台推播：有新的待審項目時推播到這台裝置" data-no-translate><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="moreButton" class="icon-button" type="button" aria-label="更多" aria-haspopup="dialog" title="更多"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div></header>
     <nav id="adminTabs" class="tabbar" aria-label="後台分頁"><button type="button" data-tab="inbox" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>待辦</span><b class="tab-badge hidden" data-tab-badge="inbox"></b></button><button type="button" data-tab="members"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>會員</span></button><button type="button" data-tab="reports"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span>檢舉</span><b class="tab-badge hidden" data-tab-badge="reports"></b></button><button type="button" data-tab="push"><svg class="i" aria-hidden="true"><use href="#i-megaphone"/></svg><span>推播</span></button><button type="button" data-tab="stats"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>統計</span></button></nav>
     <p id="pullHint" class="pull-hint" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>放開以更新</span></p>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
@@ -181,10 +181,11 @@
       <div class="review-extra"><button id="skipLock" class="button hidden" type="button">略過，稍後再審</button></div>
     </div></dialog>
   <dialog id="replyDialog"><form id="replyForm"><div class="proof-head"><strong>回覆會員</strong><button id="closeReply" class="button" type="button">關閉</button></div><div class="reply-body"><label>回覆內容<textarea name="reply" maxlength="1200" required></textarea></label><p id="replyHint" class="reply-hint" role="status" data-no-translate></p><p id="replyError" class="error hidden" role="alert" data-no-translate></p></div><div class="reply-actions"><button class="button primary" type="submit">送出回覆</button></div></form></dialog>
+  <dialog id="profileEditDialog" class="member-sheet" data-no-translate><form id="profileEditForm"><div class="proof-head"><strong>編輯會員公開資料</strong><button id="closeProfileEdit" class="button" type="button">關閉</button></div><div class="reply-body"><label>顯示名稱<input name="displayName" required maxlength="32"></label><label>鎖具型號<input name="lockModel" maxlength="64"></label><label>公開備註<textarea name="lockProfileNote" rows="4" maxlength="240"></textarea></label><p class="muted">只修改這三項，其他資料（生日、身材等）不變。已發布的任務仍顯示當時的名稱。</p><p id="profileEditError" class="error hidden" role="alert"></p></div><div class="reply-actions"><button class="button primary" type="submit">儲存</button></div></form></dialog>
 
   <dialog id="reportReviewDialog" class="review-sheet" aria-labelledby="reportReviewTitle" data-no-translate>
     <div class="proof-head"><strong id="reportReviewTitle">檢舉審核</strong><button id="closeReportReview" class="button" type="button">關閉</button></div>
-    <div class="report-review-body"><img id="reportTaskImage" alt="被檢舉任務的驗證照片"><p id="reportTaskDetails"></p><p id="reportReviewMessage" class="action-status" role="status" aria-live="polite"></p><div id="reportReasons"></div><button id="reloadReportReview" class="button" type="button">重新讀取任務與原因</button><p class="muted">同意檢舉後會保留任務並記錄判定。</p></div>
+    <div class="report-review-body"><img id="reportTaskImage" alt="被檢舉任務的驗證照片"><p id="reportTaskDetails"></p><p id="reportReviewMessage" class="action-status" role="status" aria-live="polite"></p><div id="reportReasons"></div><button id="reloadReportReview" class="button" type="button">重新讀取任務與原因</button><p class="muted">同意檢舉後會保留任務並記錄判定。內容不當時可直接刪除任務。</p><button id="deleteReportedTask" class="button danger" type="button">刪除這筆任務（照片與投票）</button></div>
     <div class="review-actions"><label id="reportConfirmLabel" class="report-read-confirm hidden"><input id="confirmReportRead" type="checkbox" disabled>我已查看任務照片與檢舉原因</label><div id="pendingReportDecisions"></div></div>
   </dialog>
   <script src="admin-startup.js?v=3"></script>
@@ -198,7 +199,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="6.0.3";
+    const APP_VERSION="6.1.0";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -654,7 +655,7 @@
       ["skipProof", "skipLock"].forEach(id => document.getElementById(id).classList.add("hidden"));
     }
     // Admin history (E3): adminLog/{auto id}, written after each decision; best effort, never blocks the action.
-    const ADMIN_LOG_LABELS = { ageApproved:"生日查驗通過", ageRejected:"生日查驗退回", ageReset:"生日查驗改回待查驗", lockApproved:"配戴證明通過", lockRejected:"配戴證明退回", lockRequested:"要求補傳配戴證明", lockCancelled:"取消配戴證明補傳要求", memberDeactivated:"停用會員", keyholderDeleted:"刪除持鑰者帳號", accountRemovalRequested:"申請永久刪除帳號" };
+    const ADMIN_LOG_LABELS = { ageApproved:"生日查驗通過", ageRejected:"生日查驗退回", ageReset:"生日查驗改回待查驗", lockApproved:"配戴證明通過", lockRejected:"配戴證明退回", lockRequested:"要求補傳配戴證明", lockCancelled:"取消配戴證明補傳要求", memberDeactivated:"停用會員", profileEdited:"修改會員公開資料", submissionDeleted:"刪除驗證任務", keyholderDeleted:"刪除持鑰者帳號", accountRemovalRequested:"申請永久刪除帳號" };
     function logAdmin(action, member, reason = "") {
       const admin = auth.currentUser;
       if (!admin || !member?.id || !ADMIN_LOG_LABELS[action]) return;
@@ -1053,7 +1054,7 @@
         const proofButton = `<button class="button wide" type="button" data-view="${id}" data-kind="${member.kind === "keyholder" ? "keyholder" : "member"}" data-operation-key="proof:${id}">${icon("id")}<span data-admin-copy="verificationView" data-no-translate>${esc(adminCopy("verificationView"))}</span><span class="status ${state}">${esc(adminCopy(state))}</span></button>`;
         const lockButton = member.kind === "keyholder" ? "" : lockProofActions(member).replace('class="button', 'class="button wide');
         const danger = member.kind === "keyholder" ? `<button class="button danger wide" type="button" data-delete-keyholder="${id}">${icon("trash")}刪除持鑰者帳號</button>` : `<button class="button danger wide" type="button" data-delete-member="${id}">${icon("trash")}停用會員（之後可永久刪除）</button>`;
-        body.innerHTML = `<p class="muted">@${esc(member.username || member.id)}</p><div class="detail-head">${memberBadges(member)}<span class="status ${state}">${esc(adminCopy(state))}</span>${lockProofBadge(member)}</div><dl class="kv"><dt>生日</dt><dd>${birth}</dd>${extra.map(([label, value]) => `<dt>${label}</dt><dd>${esc(value)}</dd>`).join("")}</dl><div class="detail-actions">${proofButton}${lockButton}<button class="button wide" type="button" data-member-log="${id}">${icon("history")}操作紀錄</button></div><div class="danger-zone">${danger}</div>`;
+        body.innerHTML = `<p class="muted">@${esc(member.username || member.id)}</p><div class="detail-head">${memberBadges(member)}<span class="status ${state}">${esc(adminCopy(state))}</span>${lockProofBadge(member)}</div><dl class="kv"><dt>生日</dt><dd>${birth}</dd>${extra.map(([label, value]) => `<dt>${label}</dt><dd>${esc(value)}</dd>`).join("")}</dl><div class="detail-actions">${proofButton}${lockButton}${member.kind === "keyholder" ? "" : `<button class="button wide" type="button" data-edit-profile="${id}">${icon("id")}編輯公開資料</button>`}<button class="button wide" type="button" data-member-log="${id}">${icon("history")}操作紀錄</button></div><div class="danger-zone">${danger}</div>`;
       }
       bindMemberActions(body);
       updateOperationButtons();
@@ -1069,10 +1070,43 @@
       container.querySelectorAll("[data-delete-member]").forEach(button => button.addEventListener("click", () => void deleteMember(button.dataset.deleteMember, button).then(reason => { if (typeof reason === "string") log("memberDeactivated", reason); })));
       container.querySelectorAll("[data-deactivation-note]").forEach(button => button.addEventListener("click", () => void editDeactivationReason(button.dataset.deactivationNote)));
       container.querySelectorAll("[data-remove-account]").forEach(button => button.addEventListener("click", () => void requestAccountRemoval(button.dataset.removeAccount).then(done => done && log("accountRemovalRequested"))));
+      container.querySelectorAll("[data-edit-profile]").forEach(button => button.addEventListener("click", () => openProfileEdit(button.dataset.editProfile)));
       container.querySelectorAll("[data-member-log]").forEach(button => button.addEventListener("click", () => void showAdminLog(button.dataset.memberLog, member?.profile?.displayName || member?.username)));
     }
     document.getElementById("closeMemberDialog").addEventListener("click", () => document.getElementById("memberDialog").close());
     document.getElementById("memberDialog").addEventListener("close", () => { memberDialogKey = ""; });
+    // v6.1.0: admins fix a member's public name, lock model or note (e.g. inappropriate wording).
+    // Dotted field paths change only these three keys, so the private birth date never enters the profile.
+    let profileEditId = "";
+    function openProfileEdit(id) {
+      const member = allMembers.find(item => item.id === id && item.kind !== "keyholder");
+      if (!member) return;
+      profileEditId = id;
+      const form = document.getElementById("profileEditForm"), profile = member.profile || {};
+      for (const key of ["displayName", "lockModel", "lockProfileNote"]) form.elements[key].value = profile[key] || "";
+      document.getElementById("profileEditError").classList.add("hidden");
+      document.getElementById("profileEditDialog").showModal();
+    }
+    document.getElementById("closeProfileEdit").addEventListener("click", () => document.getElementById("profileEditDialog").close());
+    document.getElementById("profileEditForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget, button = form.querySelector('button[type="submit"]'), error = document.getElementById("profileEditError");
+      const member = allMembers.find(item => item.id === profileEditId && item.kind !== "keyholder");
+      if (!member || button.disabled) return;
+      const values = Object.fromEntries(["displayName", "lockModel", "lockProfileNote"].map(key => [key, String(form.elements[key].value || "").trim()]));
+      if (!values.displayName) { error.textContent = "顯示名稱不能空白。"; error.classList.remove("hidden"); return; }
+      const changed = Object.keys(values).filter(key => values[key] !== (member.profile?.[key] || ""));
+      if (!changed.length) { document.getElementById("profileEditDialog").close(); return; }
+      button.disabled = true; button.textContent = "儲存中…";
+      try {
+        await updateDoc(doc(db, "members", member.id), { ...Object.fromEntries(changed.map(key => [`profile.${key}`, values[key]])), updatedAt:serverTimestamp() });
+        logAdmin("profileEdited", member, changed.map(key => ({ displayName:"名稱", lockModel:"鎖具型號", lockProfileNote:"公開備註" })[key]).join("、"));
+        member.profile = { ...(member.profile || {}), ...values };
+        document.getElementById("profileEditDialog").close();
+        renderMembers();
+      } catch { error.textContent = "沒有存成功，請檢查連線後再試。"; error.classList.remove("hidden"); }
+      finally { button.disabled = false; button.textContent = "儲存"; }
+    });
     async function deleteMember(id, button) {
       const key = `delete-member:${id}`;
       if (operationLocks.has(key) || !confirm("確定刪除這位會員的個人資料與相關內容，並停用其會員資格？此操作無法復原。")) return;
@@ -1591,6 +1625,8 @@
       document.getElementById("pendingReportDecisions").replaceChildren();
       document.getElementById("reportTaskDetails").textContent = "";
       document.getElementById("confirmReportRead").checked = false;
+      reportViewer.missing = false;
+      document.getElementById("deleteReportedTask").textContent = "刪除這筆任務（照片與投票）";
       if (close && document.getElementById("reportReviewDialog").open) document.getElementById("reportReviewDialog").close();
       updateReportDecisionButtons();
     }
@@ -1606,6 +1642,7 @@
       });
       document.getElementById("closeReportReview").disabled = reportViewer.saving;
       document.getElementById("reloadReportReview").disabled = reportViewer.saving;
+      document.getElementById("deleteReportedTask").disabled = reportViewer.saving || !reportViewer.taskId;
     }
     function renderReportReasons() {
       const statusLabels = { open:"待處理", accepted:"已同意檢舉", rejected:"已駁回檢舉", handled:"舊版已處理" };
@@ -1630,7 +1667,7 @@
         reportViewer.reports = reportSnapshot.docs.map(snapshot => ({ id:snapshot.id, ...snapshot.data() }));
         reportViewer.reasonsReady = reportViewer.reports.length > 0;
         renderReportReasons();
-        if (!taskSnapshot.exists()) { message.textContent = "原任務已不存在，無法查看照片，暫不開放判定。"; return; }
+        if (!taskSnapshot.exists()) { reportViewer.missing = true; document.getElementById("deleteReportedTask").textContent = "清除這筆任務的檢舉紀錄"; message.textContent = "原任務已不存在，無法查看照片，暫不開放判定。"; return; }
         reportViewer.task = taskSnapshot.data();
         const task = reportViewer.task;
         document.getElementById("reportTaskDetails").textContent = `${task.displayName || "會員"} · ${task.taskType || "驗證任務"}\n${task.taskInstruction || ""}${task.taskCode ? `\n驗證碼：${task.taskCode}` : ""}`;
@@ -1681,6 +1718,37 @@
         message.textContent = changed ? "任務或檢舉狀態已變更，請重新讀取後再判定。" : "判定未能儲存，請確認連線後重試。";
       } finally { clearTimeout(timer); if (reportContextMatches(revision)) { reportViewer.saving = false; updateReportDecisionButtons(); } }
     }
+    // v6.1.0: remove an inappropriate post outright: the submission, its full photo and its votes.
+    // The reports stay so the decision history is kept; once the post is gone they can be cleared too.
+    async function deleteReportedTask() {
+      const taskId = reportViewer.taskId, button = document.getElementById("deleteReportedTask");
+      if (!taskId || reportViewer.saving) return;
+      const listed = allTasks.find(task => task.id === taskId), missing = reportViewer.missing === true;
+      if (!missing && !reportViewer.task) return;
+      if (!confirm(missing ? "原任務已不存在。要刪除這筆任務的所有檢舉紀錄嗎？" : "確定刪除這筆任務？照片與所有投票會一併刪除，無法復原。檢舉紀錄會保留。")) return;
+      reportViewer.saving = true; updateReportDecisionButtons(); button.disabled = true;
+      const message = document.getElementById("reportReviewMessage"); message.textContent = "刪除中…";
+      try {
+        if (missing) {
+          const reports = await getDocs(query(collection(db, "reports"), where("submissionId", "==", taskId)));
+          await Promise.all(reports.docs.map(item => deleteDoc(item.ref)));
+        } else {
+          const votes = await getDocs(query(collection(db, "reviews"), where("submissionId", "==", taskId)));
+          await Promise.all(votes.docs.map(item => deleteDoc(item.ref)));
+          await deleteDoc(doc(db, "submissionPhotos", taskId)).catch(() => {});
+          await deleteDoc(doc(db, "submissions", taskId));
+          const ownerId = String(reportViewer.task.ownerId || taskId.split("_")[0]);
+          logAdmin("submissionDeleted", { id:ownerId, profile:{ displayName:reportViewer.task.displayName || listed?.displayName || "" } }, `${reportViewer.task.submittedDate || ""} ${reportViewer.task.taskType || ""}`.trim());
+        }
+        reportViewer.saving = false;
+        resetReportViewer();
+        await loadSection("tasks");
+      } catch {
+        reportViewer.saving = false; updateReportDecisionButtons();
+        message.textContent = "刪除失敗，請確認連線後重試。";
+      } finally { button.disabled = false; }
+    }
+    document.getElementById("deleteReportedTask").addEventListener("click", () => void deleteReportedTask());
     async function loadTaskIdeas() {
       const snapshot = await getDocs(collection(db, "taskIdeas"));
       allIdeas = snapshot.docs.map(item => ({ id:item.id, ...item.data() })).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
@@ -1696,10 +1764,11 @@
         const state = ideaState(item), statusKey = state === "pending" ? "ideaPending" : state;
         const approve = state !== "approved" ? `<button class="button primary" type="button" data-idea-action="approved" data-idea-id="${esc(item.id)}" data-operation-key="idea:${esc(item.id)}">通過</button>` : "";
         const reject = state !== "rejected" ? `<button class="button" type="button" data-idea-action="rejected" data-idea-id="${esc(item.id)}" data-operation-key="idea:${esc(item.id)}">退回</button>` : "";
-        return `<tr><td data-no-translate>${esc(item.displayName || "會員")}</td><td><div class="feedback-copy" data-no-translate>${esc(item.content || "—")}</div></td><td data-no-translate>${esc(formatDate(item.createdAt))}</td><td><span class="status ${state}" data-admin-copy="${statusKey}" data-no-translate>${esc(adminCopy(statusKey))}</span></td><td><div class="row-actions">${approve}${reject}<button class="button danger" type="button" data-delete-idea="${esc(item.id)}">刪除</button></div></td></tr>`;
+        return `<tr><td data-no-translate>${esc(item.displayName || "會員")}</td><td><div class="feedback-copy" data-no-translate>${esc(item.content || "—")}</div></td><td data-no-translate>${esc(formatDate(item.createdAt))}</td><td><span class="status ${state}" data-admin-copy="${statusKey}" data-no-translate>${esc(adminCopy(statusKey))}</span></td><td><div class="row-actions">${approve}${reject}<button class="button" type="button" data-edit-idea="${esc(item.id)}" data-operation-key="idea:${esc(item.id)}">編輯</button><button class="button danger" type="button" data-delete-idea="${esc(item.id)}">刪除</button></div></td></tr>`;
       }).join("");
       ideaRows.querySelectorAll("[data-idea-action]").forEach(button => button.addEventListener("click", () => reviewTaskIdea(button.dataset.ideaId, button.dataset.ideaAction)));
       ideaRows.querySelectorAll("[data-delete-idea]").forEach(button => button.addEventListener("click", () => deleteTaskIdea(button.dataset.deleteIdea, button)));
+      ideaRows.querySelectorAll("[data-edit-idea]").forEach(button => button.addEventListener("click", () => editTaskIdea(button.dataset.editIdea)));
       enhanceTable(ideaRows);
       updateOperationButtons();
     }
@@ -1713,6 +1782,23 @@
         try { await updateDoc(doc(db, "taskIdeas", id), { status, reviewedAt:serverTimestamp(), reviewedBy:auth.currentUser.uid }); }
         catch (error) { undo(); throw error; }
         return "ideaDone";
+      }, null, "ideaError");
+    }
+    // v6.1.0: tidy an idea's wording before (or after) approving it.
+    async function editTaskIdea(id) {
+      const item = allIdeas.find(entry => entry.id === id);
+      if (!item || operationLocks.has(`idea:${id}`)) return;
+      const value = prompt("修改任務提案內容（6–180 字）：", item.content || "");
+      if (value === null) return;
+      const content = String(value).trim();
+      if (content.length < 6 || content.length > 180) { alert("內容需為 6–180 字。"); return; }
+      if (content === item.content) return;
+      const previous = item.content;
+      item.content = content; renderTaskIdeas();
+      return runAdminAction(`idea:${id}`, async () => {
+        try { await updateDoc(doc(db, "taskIdeas", id), { content, updatedAt:serverTimestamp() }); }
+        catch (error) { if (item.content === content) { item.content = previous; renderTaskIdeas(); } throw error; }
+        return "operationDone";
       }, null, "ideaError");
     }
     async function deleteTaskIdea(id, button) {

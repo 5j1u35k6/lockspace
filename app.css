@@ -357,3 +357,9 @@ button[aria-busy="true"], form[aria-busy="true"] button[type="submit"] { cursor:
 .task-choice-status { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .task-choice-status.done { border-color: #b6ff7066; color: var(--lime); }
 .task-switch { margin-top: 12px; }
+.own-task-idea.editing{border-color:#b6ff7060}
+.own-task-idea-actions{display:flex;justify-content:flex-end;gap:4px;margin-top:8px}
+.own-task-idea-actions .text-button,.review-undo{min-height:36px;padding:6px 10px;border:0;border-radius:6px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.own-task-idea-actions .text-button.danger{color:var(--red)}
+.own-task-idea-actions .text-button:disabled{opacity:.5;cursor:default}
+.review-undo{color:var(--lime);padding:6px 8px}
