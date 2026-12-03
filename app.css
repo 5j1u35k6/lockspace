@@ -38,6 +38,14 @@ html.opening-task #taskPage { display: block !important; }
 }
 .boot-page { color: var(--muted); }
 .boot-page .brand { margin-bottom: 12px; }
+.boot-page > div { display: grid; justify-items: center; gap: 14px; width: min(360px, 100%); text-align: center; }
+.boot-page .brand { margin-bottom: 0; }
+.boot-page p { margin: 0; line-height: 1.55; }
+.boot-spinner { width: 26px; height: 26px; border: 3px solid #ffffff1f; border-top-color: var(--accent, #b6ff70); border-radius: 50%; animation: boot-spin .8s linear infinite; }
+#retryMemberButton:not(.hidden) + .boot-spinner { display: none; }
+#retryMemberButton { width: 100%; min-height: 48px; }
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .boot-spinner { animation-duration: 2.4s; } }
 .auth-card, .registration-card, .panel, .task-panel, .upload-panel, .submission-card {
   background: var(--panel);
   border: 1px solid #ffffff17;
@@ -335,3 +343,4 @@ button[aria-busy="true"], form[aria-busy="true"] button[type="submit"] { cursor:
 @media (prefers-reduced-motion: reduce) { button:not(:disabled):active, a:active, summary:active { transform: none; } }
 
 /* 推播通知 settings: styles are injected by push-settings.js */
+.release-more { margin-top: 2px; min-height: 48px; }

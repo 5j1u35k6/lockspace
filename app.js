@@ -1,16 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.10.0";
-    import { createOnboarding } from "./onboarding.js?v=4.10.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.10.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.11.0";
+    import { createOnboarding } from "./onboarding.js?v=4.11.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.11.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.10.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.10.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.11.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.11.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.10.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.11.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.10.0";
-    import { pushSettingsText } from "./push-events.js?v=4.10.0";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.10.0";
+    import { createPushSettings } from "./push-settings.js?v=4.11.0";
+    import { pushSettingsText } from "./push-events.js?v=4.11.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.11.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -162,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.10.0";
+    const APP_VERSION = "4.11.0";
     const RELEASE_NOTES = [
+      { version:"4.11.0", date:"2026-12-03", changes:["日期與篩選改用底部選單，補齊各語言翻譯。"] },
       { version:"4.10.0", date:"2026-12-03", changes:["彈出視窗可往下滑關閉，選照片會顯示預覽。"] },
       { version:"4.9.7", date:"2026-12-03", changes:["所有彈出視窗與各頁介面統一，手機上更好點。"] },
       { version:"4.9.6", date:"2026-12-03", changes:["每天檢查回饋與錯誤，更新不中斷服務。"] },
@@ -1987,7 +1988,7 @@
       profileForm.classList.toggle("last-step", profileStep === profileSteps.length - 1);
       const bar = document.getElementById("profileProgressBar");
       bar.querySelector(".form-progress-track span").style.width = `${((profileStep + 1) / profileSteps.length) * 100}%`;
-      bar.querySelector("[data-progress-count]").textContent = `第 ${profileStep + 1} / ${profileSteps.length} 步`;
+      bar.querySelector("[data-progress-count]").textContent = `${profileStep + 1} / ${profileSteps.length}`;
       bar.querySelector("[data-progress-title]").textContent = profileSteps[profileStep].dataset.stepTitle;
     }
     // Required picker fields (custom selects and date pickers store their value in hidden inputs).
@@ -2606,11 +2607,30 @@
     }
 
     function openNotifications() {
-      document.getElementById("releaseNotesList").innerHTML = PUBLIC_RELEASE_NOTES.slice(0, RELEASES_SHOWN).map(release => `<article class="release-item"><div class="release-head"><strong>v${escapeHtml(release.version)}</strong><span class="muted">${escapeHtml(release.date)}</span></div><ul>${release.changes.map(change => `<li>${escapeHtml(localizedReleaseChange(change))}</li>`).join("")}</ul></article>`).join("");
+      const releaseHtml = release => `<article class="release-item"><div class="release-head"><strong>v${escapeHtml(release.version)}</strong><span class="muted">${escapeHtml(release.date)}</span></div><ul>${release.changes.map(change => `<li>${escapeHtml(localizedReleaseChange(change))}</li>`).join("")}</ul></article>`;
+      const list = document.getElementById("releaseNotesList");
+      list.innerHTML = PUBLIC_RELEASE_NOTES.slice(0, RELEASES_SHOWN).map(releaseHtml).join("")
+        + (PUBLIC_RELEASE_NOTES.length > RELEASES_SHOWN ? `<button type="button" class="button secondary full release-more" data-release-more data-no-translate>${escapeHtml(releaseMoreText())}</button>` : "");
+      // Older versions load on request so the newest stay short, but the full history can still be scrolled.
+      list.querySelector("[data-release-more]")?.addEventListener("click", event => {
+        event.currentTarget.insertAdjacentHTML("beforebegin", PUBLIC_RELEASE_NOTES.slice(RELEASES_SHOWN).map(release => releaseHtml(release).replace('class="release-item"', 'class="release-item release-older"')).join(""));
+        event.currentTarget.remove();
+      });
       localStorage.setItem(`lockspace-seen-version-${state.member.uid}`, APP_VERSION);
       localStorage.setItem(`lockspace-seen-reply-${state.member.uid}`, state.feedback[0]?.repliedAtIso || "");
       updateNotificationBadge();
       document.getElementById("notificationsDialog").showModal();
+    }
+
+    function profileLabel(name) {
+      const language = document.getElementById("languageSelect").value;
+      const template = { "zh-Hant": "查看 {name} 的資料", en: "View {name}'s profile", ja: "{name} のプロフィールを見る", ko: "{name}님의 프로필 보기", vi: "Xem hồ sơ của {name}", ms: "Lihat profil {name}", fil: "Tingnan ang profile ni {name}" }[language] || "View {name}'s profile";
+      return template.replace("{name}", name);
+    }
+
+    function releaseMoreText() {
+      const language = document.getElementById("languageSelect").value;
+      return { "zh-Hant": "查看更早的版本", en: "Show earlier versions", ja: "以前のバージョンを見る", ko: "이전 버전 보기", vi: "Xem các phiên bản trước", ms: "Lihat versi terdahulu", fil: "Tingnan ang mga naunang bersyon" }[language] || "Show earlier versions";
     }
 
     function localizedReleaseChange(change) {
@@ -2663,7 +2683,7 @@
             : `<button class="button primary" type="button" data-review="approved" data-submission="${escapeHtml(post.id)}">符合條件</button><button class="button danger" type="button" data-review="rejected" data-submission="${escapeHtml(post.id)}">不符合條件</button>`;
         const card = `<article class="submission-card">
           <div class="submission-meta">
-            <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="查看 ${escapeHtml(post.displayName || "會員")} 的資料"><span class="member-avatar" data-no-translate>${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong data-no-translate>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
+            <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="${escapeHtml(profileLabel(post.displayName || "會員"))}"><span class="member-avatar" data-no-translate>${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong data-no-translate>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
             <span class="muted">${new Date(post.createdAt).toLocaleString(memberLocale(), { timeZone: memberTimeZone(), month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}</span>
           </div>
           <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span>${badgeChipHtml(post.ownerId)}</div>
