@@ -16,6 +16,7 @@ node_modules/
 # misc
 .DS_Store
 *.pem
+!tools/maintenance/digest-public.pem
 
 # debug
 npm-debug.log*
