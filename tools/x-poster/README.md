@@ -1,6 +1,6 @@
 # Daily X post
 
-Posts are in English. Posts are in English. Currently posts go out through Claude's browser on the owner's computer (no API cost): each post is the text from `posts.json` plus `https://lockspace-app.github.io/s/NN.html` (NN = post number, 01–30). Those share pages carry `og:image`/`twitter:card` tags, so X shows the matching card image from `s/img/NN.jpg` (headlines in `cards.json`) as a large preview, then redirect to the site. The API workflow below is kept as an off-by-default fallback.
+Posts are in English. Currently posts go out through Claude's browser on the owner's computer (no API cost): each post is the text from `posts.json` plus `https://lockspace-app.github.io/s/NN.html` (NN = post number, 01–30). Those share pages carry `og:image`/`twitter:card` tags, so X shows the matching card image from `s/en/NN.jpg` (moved from `s/img/` on 2026-12-03 because X had cached the old Chinese images under those URLs) (headlines in `cards.json`) as a large preview, then redirect to the site. The API workflow below is kept as an off-by-default fallback.
 
 ## API workflow (fallback)
 
