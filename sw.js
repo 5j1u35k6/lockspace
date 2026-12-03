@@ -14,8 +14,8 @@ self.addEventListener("push", event => {
     // `icon` is the large picture on the right of an Android notification. Without one, Chrome draws a grey letter circle ("L"),
     // so we pass a fully transparent image to leave that spot empty; the app icon already shows on the left.
     icon: new URL("public/notification-blank.png?v=2", self.registration.scope).href,
-    // The badge is the small status-bar icon; Android only uses its alpha channel, so it must be a white lock on transparent.
-    badge: new URL("public/badge-96.png?v=2", self.registration.scope).href,
+    // The badge is the small status-bar icon; Android only uses its alpha channel, so it is the Lockspace logo as a white silhouette on transparent.
+    badge: new URL("public/badge-96.png?v=3", self.registration.scope).href,
     data: { url: new URL(data.url || "./", self.registration.scope).href }
   }));
 });
