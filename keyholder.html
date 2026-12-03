@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="8d83902e5a">
+  <meta name="translations-version" content="f7b77e4243">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -150,7 +150,7 @@
   </main>
 
   <script src="scroll-lock.js?v=4.6.6"></script>
-  <script src="i18n-runtime.js?v=8d83902e5a"></script>
+  <script src="i18n-runtime.js?v=f7b77e4243"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
@@ -448,7 +448,7 @@
       cards.innerHTML=state.held.map((link,index)=>{
         const history=link.history
           ?`<div class="history">${link.history.map(day=>day.submission
-              ?`<figure>${safeImage(day.submission.previewDataUrl||day.submission.imageDataUrl)?`<img src="${esc(day.submission.previewDataUrl||day.submission.imageDataUrl)}" alt="${esc(day.date)}" loading="lazy"${day.submission.previewDataUrl?` data-full-photo="${esc(link.wearerId)}_${esc(day.date)}" style="cursor:zoom-in"`:""}>`:""}<figcaption>${esc(day.date)}${day.submission.taskCode?` · ${esc(copy("任務碼"))} ${esc(day.submission.taskCode)}`:""}<br>${esc(day.submission.taskInstruction||"")}</figcaption></figure>`
+              ?`<figure>${safeImage(day.submission.previewDataUrl||day.submission.imageDataUrl)?`<img src="${esc(day.submission.previewDataUrl||day.submission.imageDataUrl)}" alt="${esc(day.date)}" loading="lazy"${day.submission.previewDataUrl?` data-full-photo="${esc(day.id)}" style="cursor:zoom-in"`:""}>`:""}<figcaption>${esc(day.date)}${day.submission.taskCode&&(!day.submission.taskType||day.submission.taskType==="驗證任務碼")?` · ${esc(copy("任務碼"))} ${esc(day.submission.taskCode)}`:""}<br>${esc(day.submission.taskInstruction||"")}</figcaption></figure>`
               :`<figure><div class="missing">${esc(day.date)}<br>${esc(copy("沒有提交"))}</div></figure>`).join("")}</div>
              <div class="actions"><button class="button" type="button" data-action="load-more-history" data-index="${index}">${esc(copy("載入更早的紀錄"))}</button></div>`
           :`<div class="actions" style="justify-content:flex-start"><button class="button" type="button" data-action="load-history" data-index="${index}">${esc(copy("載入驗證紀錄"))}</button></div>`;
@@ -467,8 +467,13 @@
         const dates=historyDates(new Date(),days);
         // One get per day by document id: the rules allow a keyholder to read
         // a single submission, never to list the collection.
-        const snaps=await Promise.all(dates.map(date=>getDoc(doc(db,"submissions",`${link.wearerId}_${date}`))));
-        link.history=dates.map((date,i)=>({date,submission:snaps[i].exists()?snaps[i].data():null}));
+        // Since v4.12.0 a day can hold a code task ({uid}_{date}) and a location task ({uid}_{date}_place).
+        const ids=dates.flatMap(date=>[`${link.wearerId}_${date}`,`${link.wearerId}_${date}_place`]);
+        const snaps=await Promise.all(ids.map(id=>getDoc(doc(db,"submissions",id))));
+        link.history=dates.flatMap((date,i)=>{
+          const found=[0,1].filter(k=>snaps[i*2+k].exists()).map(k=>({date,id:ids[i*2+k],submission:snaps[i*2+k].data()}));
+          return found.length?found:[{date,id:"",submission:null}];
+        });
         link.historyState="";
       }catch(error){console.warn(error);link.historyState="error"}
       renderHeld();

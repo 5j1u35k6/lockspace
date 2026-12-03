@@ -51,6 +51,20 @@ await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), 'me
 await check('gap cannot continue', assertFails(setDoc(ref, rec({ current: 4, best: 7, lastDate: today, lastDay: day(today) }))));
 await check('best must stay max', assertFails(setDoc(ref, rec({ current: 1, best: 1, lastDate: today, lastDay: day(today) }))));
 await check('gap restarts at 1', assertSucceeds(setDoc(ref, rec({ current: 1, best: 7, lastDate: today, lastDay: day(today) }))));
+// v4.12.0: a location task is saved under {uid}_{date}_place, independent of the code task, and also counts for the streak.
+const bobSub = (d, o = {}) => ({ ...sub(d), ownerId: 'bob', ...o });
+await check('location submission needs the location type', assertFails(setDoc(doc(bob, `submissions/bob_${today}_place`), bobSub(today, { taskType: '驗證任務碼' }))));
+await check('other suffixes refused', assertFails(setDoc(doc(bob, `submissions/bob_${today}_extra`), bobSub(today, { taskType: '鎖具外觀' }))));
+await check('location submission allowed', assertSucceeds(setDoc(doc(bob, `submissions/bob_${today}_place`), bobSub(today, { taskType: '鎖具外觀' }))));
+await check('code submission still allowed the same day', assertSucceeds(setDoc(doc(bob, `submissions/bob_${today}`), bobSub(today, { taskType: '驗證任務碼' }))));
+await check('location submission alone counts for the streak', assertSucceeds((async () => {
+  await env.withSecurityRulesDisabled(async ctx => { await deleteDoc(doc(ctx.firestore(), `submissions/bob_${today}`)); });
+  await setDoc(doc(bob, 'memberStreaks/bob'), rec({ current: 1, best: 1, lastDate: today, lastDay: day(today) }));
+})()));
+const task = (o) => ({ ownerId: 'bob', taskDate: today, taskCode: 'ABC234', type: '鎖具外觀', instruction: 'i', sourceIdeaId: '', createdAt: 'now', ...o });
+await check('location daily task must be a location task', assertFails(setDoc(doc(bob, `dailyMemberTasks/bob_${today}_place`), task({ type: '驗證任務碼' }))));
+await check('location daily task allowed', assertSucceeds(setDoc(doc(bob, `dailyMemberTasks/bob_${today}_place`), task())));
+await check('code daily task allowed beside it', assertSucceeds(setDoc(doc(bob, `dailyMemberTasks/bob_${today}`), task({ type: '驗證任務碼' }))));
 const push = { endpoint: 'https://push.example/abc', p256dh: 'k', auth: 'a', timeZone: 'Asia/Taipei', reminderHour: 21, language: 'en', lastSentDate: '', updatedAt: 'x' };
 await check('push subscription create', assertSucceeds(setDoc(doc(alice, 'pushSubscriptions/alice'), push)));
 await check('push http endpoint refused', assertFails(setDoc(doc(alice, 'pushSubscriptions/alice'), { ...push, endpoint: 'http://x' })));
@@ -77,5 +91,5 @@ await env.cleanup();
 test('streak, push subscription and Taipei date rules', () => {
   const failures = results.filter(r => r[0] === 'FAIL');
   assert.deepEqual(failures, [], failures.map(r => r.join(' | ')).join('\n'));
-  assert.equal(results.length, 35);
+  assert.equal(results.length, 43);
 });

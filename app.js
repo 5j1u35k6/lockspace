@@ -1,16 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.11.0";
-    import { createOnboarding } from "./onboarding.js?v=4.11.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.11.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=4.12.0";
+    import { createOnboarding } from "./onboarding.js?v=4.12.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.12.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.11.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.11.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.12.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.12.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.11.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.12.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.11.0";
-    import { pushSettingsText } from "./push-events.js?v=4.11.0";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.11.0";
+    import { createPushSettings } from "./push-settings.js?v=4.12.0";
+    import { pushSettingsText } from "./push-events.js?v=4.12.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.12.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -162,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.11.0";
+    const APP_VERSION = "4.12.0";
     const RELEASE_NOTES = [
+      { version:"4.12.0", date:"2026-12-03", changes:["每日驗證可自選驗證碼或指定地點，兩種都能做。"] },
       { version:"4.11.0", date:"2026-12-03", changes:["日期與篩選改用底部選單，補齊各語言翻譯。"] },
       { version:"4.10.0", date:"2026-12-03", changes:["彈出視窗可往下滑關閉，選照片會顯示預覽。"] },
       { version:"4.9.7", date:"2026-12-03", changes:["所有彈出視窗與各頁介面統一，手機上更好點。"] },
@@ -303,10 +304,18 @@
       members: new Map(),
       feedback: [],
       dailyTask: null,
+      dailyTasks: new Map(),
+      taskKind: "code",
       clock: null
     };
 
     const CODE_TASK = { type: "驗證任務碼", instruction: "將今日隨機任務碼寫在紙條上，與鎖具外觀同框拍照。" };
+    // v4.12.0: members choose the day's verification instead of drawing one. The two kinds are independent: each has its
+    // own task and submission (code keeps the plain {uid}_{date} id, the location task adds "_place"), and either counts for the streak.
+    const TASK_KINDS = { code: { suffix: "", type: "驗證任務碼" }, place: { suffix: "_place", type: "鎖具外觀" } };
+    function taskKey(uid, date, kind = "code") {
+      return `${uid}_${date}${TASK_KINDS[kind]?.suffix || ""}`;
+    }
     const PHOTO_LOCATIONS = [
       "自家樓梯間",
       "私人半戶外露台",
@@ -377,7 +386,7 @@
     document.getElementById("welcomeLogin").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("logoutButton").addEventListener("click", logout);
     document.getElementById("editProfileButton").addEventListener("click", editProfile);
-    document.getElementById("openTaskButton").addEventListener("click", openTask);
+    document.getElementById("openTaskButton").addEventListener("click", () => chooseTask());
     document.getElementById("streakReminderButton").addEventListener("click", toggleReminders);
     document.getElementById("languageSelect").addEventListener("change", renderStreakCard);
     document.getElementById("refreshFeedButton").addEventListener("click", () => void loadSubmissions());
@@ -1067,72 +1076,116 @@
     }
 
     const retryDailyTask = document.getElementById("retryDailyTask");
-    retryDailyTask.addEventListener("click", openTask);
+    retryDailyTask.addEventListener("click", () => openTask(state.taskKind));
     let taskViewRevision = 0;
-    // Today's task and whether it was submitted, read ahead of the tap (read-only: no task is drawn early).
+    // Today's tasks and whether each was submitted, read ahead of the tap (read-only: no task is drawn early).
     const submittedToday = new Set();
     function knownSubmitted(submissionId) {
       return submittedToday.has(submissionId) || state.posts.some(post => post.id === submissionId);
     }
+    function cachedTask(uid, date, kind) {
+      const task = state.dailyTasks.get(taskKey(uid, date, kind));
+      return task?.ownerId === uid && task.taskDate === date ? task : null;
+    }
     function prefetchTodayTask() {
       const uid = state.member?.uid;
       if (!uid) return;
-      const date = memberDate(), key = `${uid}_${date}`;
-      const reads = [];
-      if (!(state.dailyTask?.ownerId === uid && state.dailyTask.taskDate === date) && !pendingDailyTasks.has(key))
-        reads.push(getDoc(doc(db, "dailyMemberTasks", key)).then(snapshot => {
-          if (state.member?.uid !== uid || (state.dailyTask?.ownerId === uid && state.dailyTask.taskDate === date)) return;
-          if (snapshot.exists()) state.dailyTask = normalizeTask(snapshot.data());
-          else if (!pendingDailyTasks.has(key)) missingDailyTasks.add(key);
-        }));
-      if (!knownSubmitted(key))
-        reads.push(getDoc(doc(db, "submissions", key)).then(snapshot => { if (snapshot.exists() && state.member?.uid === uid) submittedToday.add(key); }));
+      const date = memberDate(), reads = [];
+      for (const kind of Object.keys(TASK_KINDS)) {
+        const key = taskKey(uid, date, kind);
+        if (!cachedTask(uid, date, kind) && !pendingDailyTasks.has(key))
+          reads.push(getDoc(doc(db, "dailyMemberTasks", key)).then(snapshot => {
+            if (state.member?.uid !== uid || cachedTask(uid, date, kind)) return;
+            // A location task drawn under the plain id before v4.12.0 is redrawn as the code task on open.
+            if (snapshot.exists() && (kind !== "code" || snapshot.data().type === CODE_TASK.type)) state.dailyTasks.set(key, normalizeTask(snapshot.data()));
+            else if (!snapshot.exists() && !pendingDailyTasks.has(key)) missingDailyTasks.add(key);
+          }));
+        if (!knownSubmitted(key))
+          reads.push(getDoc(doc(db, "submissions", key)).then(snapshot => { if (snapshot.exists() && state.member?.uid === uid) { submittedToday.add(key); renderTaskChoice(); } }));
+      }
       Promise.allSettled(reads);
     }
-    async function openTask() {
+
+    // "選擇今天驗證方式": a bottom sheet with the two independent kinds and whether each is done today.
+    const taskChoiceDialog = document.getElementById("taskChoiceDialog");
+    function renderTaskChoice() {
+      const uid = state.member?.uid;
+      if (!uid) return;
+      const date = memberDate();
+      for (const kind of Object.keys(TASK_KINDS)) {
+        const done = knownSubmitted(taskKey(uid, date, kind));
+        const status = document.getElementById(`taskChoiceStatus-${kind}`);
+        status.textContent = done ? "今天已完成" : "尚未完成";
+        status.classList.toggle("done", done);
+      }
+    }
+    function chooseTask() {
       const viewer = state.member?.uid;
       if (!viewer || viewer !== auth.currentUser?.uid) return;
       if (!memberVerified()) { renderVerificationGate(); return; }
+      prefetchTodayTask();
+      renderTaskChoice();
+      if (!taskChoiceDialog.open) taskChoiceDialog.showModal();
+    }
+    document.getElementById("closeTaskChoice").addEventListener("click", () => taskChoiceDialog.close());
+    taskChoiceDialog.querySelectorAll("[data-task-kind]").forEach(button => button.addEventListener("click", () => {
+      taskChoiceDialog.close();
+      openTask(button.dataset.taskKind);
+    }));
+    document.getElementById("switchTaskKind").addEventListener("click", chooseTask);
+
+    const TASK_DONE_TEXT = { code: "今天的驗證碼任務已送出。", place: "今天的指定地點任務已送出。" };
+    async function openTask(kind = state.taskKind) {
+      const viewer = state.member?.uid;
+      if (!viewer || viewer !== auth.currentUser?.uid) return;
+      if (!memberVerified()) { renderVerificationGate(); return; }
+      if (!TASK_KINDS[kind]) kind = "code";
+      state.taskKind = kind;
       const revision = ++taskViewRevision;
       const upload = document.getElementById("upload");
       const date = memberDate();
-      const submissionId = viewer + "_" + date;
+      const submissionId = taskKey(viewer, date, kind);
       if (photoTaskId !== submissionId) {
         clearPhotoDraft();
         upload.reset();
         photoTaskId = submissionId;
       }
-      const ready = state.dailyTask?.ownerId === viewer && state.dailyTask.taskDate === date;
+      const known = cachedTask(viewer, date, kind);
+      const ready = Boolean(known);
       const submittedKnown = knownSubmitted(submissionId);
+      document.getElementById("taskSubmissionStatus").textContent = TASK_DONE_TEXT[kind];
       retryDailyTask.classList.add("hidden");
       if (ready) {
-        // Already known: show today's task in the same frame as the tap.
+        // Already known: show the task in the same frame as the tap.
+        state.dailyTask = known;
         renderDailyTask();
         upload.classList.toggle("hidden", submittedKnown);
         document.getElementById("taskSubmissionStatus").classList.toggle("hidden", !submittedKnown);
       } else {
+        state.dailyTask = null;
         document.getElementById("taskSubmissionStatus").classList.add("hidden");
         upload.classList.add("hidden");
         document.getElementById("taskCode").classList.add("hidden");
-        document.getElementById("taskType").textContent = "";
-        document.getElementById("taskInstruction").textContent = "正在抽選今日驗證…";
+        document.getElementById("taskType").textContent = displayTaskType(TASK_KINDS[kind].type);
+        document.getElementById("taskInstruction").textContent = "正在準備今日任務…";
       }
       showOnly(taskPage);
       // The streak card loads on its own; the task date is fixed to Taipei time and does not wait for it.
       void ensureMemberClock().catch(error => console.warn("Member time zone could not be loaded.", error));
+      const current = () => revision === taskViewRevision && auth.currentUser?.uid === viewer;
       try {
         const submitted = submittedKnown
           ? true : getDoc(doc(db, "submissions", submissionId)).then(snapshot => snapshot.exists());
         const fresh = missingDailyTasks.has(submissionId);
-        const drawn = loadOrCreateDailyTask({ onDraw: task => {
-          if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer || state.dailyTask?.taskDate === date) return;
+        const drawn = loadOrCreateDailyTask(kind, { onDraw: task => {
+          if (!current() || state.dailyTask?.taskDate === date) return;
           state.dailyTask = task;
           renderDailyTask();
-          // No task existed a moment ago, so nothing was submitted today either.
+          // No task existed a moment ago, so nothing was submitted for it either.
           if (fresh && !submittedKnown) { upload.classList.remove("hidden"); document.getElementById("taskSubmissionStatus").classList.add("hidden"); }
         } });
         const [task, alreadySubmitted] = await withTimeout(Promise.all([drawn, submitted]), 12000, "task-load-timeout");
-        if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
+        if (!current()) return;
         if (alreadySubmitted) submittedToday.add(submissionId);
         const shown = state.dailyTask;
         state.dailyTask = task;
@@ -1142,10 +1195,11 @@
         // Repairs a streak update that failed after an earlier submission.
         if (alreadySubmitted) void recordStreak(viewer, date).catch(error => console.warn("Streak could not be updated.", error));
       } catch {
-        if (revision !== taskViewRevision || auth.currentUser?.uid !== viewer) return;
+        if (!current()) return;
         if (ready) return;
         // A drawn task that could not be saved is dropped, so a retry draws and saves again.
-        if (state.dailyTask?.ownerId === viewer && state.dailyTask.taskDate === date) state.dailyTask = null;
+        state.dailyTasks.delete(submissionId);
+        state.dailyTask = null;
         upload.classList.add("hidden");
         document.getElementById("taskCode").classList.add("hidden");
         document.getElementById("taskInstruction").textContent = "暫時無法取得今日驗證，請再試一次。";
@@ -1764,27 +1818,37 @@
     const pendingDailyTasks = new Map();
     // Days for which a read just now found no task yet, so the draw can skip a second read.
     const missingDailyTasks = new Set();
-    function loadOrCreateDailyTask(options = {}) {
-      const uid = state.member.uid, date = memberDate(), key = `${uid}_${date}`;
-      if (state.dailyTask?.ownerId === uid && state.dailyTask.taskDate === date) return Promise.resolve(normalizeTask(state.dailyTask));
+    function loadOrCreateDailyTask(kind = "code", options = {}) {
+      const uid = state.member.uid, date = memberDate(), key = taskKey(uid, date, kind);
+      const known = cachedTask(uid, date, kind);
+      if (known) return Promise.resolve(normalizeTask(known));
       if (!pendingDailyTasks.has(key)) {
         const knownMissing = missingDailyTasks.delete(key);
-        pendingDailyTasks.set(key, createDailyTask(uid, date, { ...options, knownMissing }).finally(() => pendingDailyTasks.delete(key)));
+        pendingDailyTasks.set(key, createDailyTask(uid, date, kind, { ...options, knownMissing })
+          .then(task => { if (state.member?.uid === uid) state.dailyTasks.set(key, task); return task; })
+          .finally(() => pendingDailyTasks.delete(key)));
       }
       return pendingDailyTasks.get(key);
     }
-    async function createDailyTask(uid, date, { knownMissing = false, onDraw } = {}) {
-      const reference = doc(db, "dailyMemberTasks", `${uid}_${date}`);
+    async function createDailyTask(uid, date, kind = "code", { knownMissing = false, onDraw } = {}) {
+      const key = taskKey(uid, date, kind);
+      const reference = doc(db, "dailyMemberTasks", key);
       if (!knownMissing) {
         const existing = await getDoc(reference);
-        if (existing.exists()) return normalizeTask(existing.data());
+        if (existing.exists()) {
+          const data = existing.data();
+          if (kind !== "code" || data.type === CODE_TASK.type) return normalizeTask(data);
+          // Before v4.12.0 the plain id held one randomly drawn task. A location task drawn there today
+          // and already submitted stays as it was; one not yet submitted is replaced by today's code task.
+          const submitted = await getDoc(doc(db, "submissions", key));
+          if (submitted.exists()) return normalizeTask(data);
+          await deleteDoc(reference);
+        }
       }
-      const randomValue = new Uint32Array(1);
-      crypto.getRandomValues(randomValue);
-      const selected = randomValue[0] % 2 === 0 ? CODE_TASK : generateLockPhotoTask();
+      const selected = kind === "place" ? generateLockPhotoTask() : CODE_TASK;
       if (state.member?.uid !== uid) throw new Error("session-changed");
       const task = { ownerId: uid, taskDate: date, taskCode: randomTaskCode(), type: selected.type, instruction: selected.instruction, sourceIdeaId: selected.sourceIdeaId || "", createdAt: new Date().toISOString() };
-      // Show the drawn task while it is being saved; a refused save means another tab drew first.
+      // Show the task while it is being saved; a refused save means another tab created it first.
       onDraw?.(normalizeTask(task));
       try {
         await setDoc(reference, task);
@@ -1810,7 +1874,7 @@
       return DATE_LOCALES[document.getElementById("languageSelect")?.value] || "zh-TW";
     }
     function displayTaskType(type) {
-      return type === "用戶提供" ? "使用者提供" : type;
+      return { "用戶提供": "使用者提供", "驗證任務碼": "驗證碼任務", "鎖具外觀": "指定地點任務" }[type] || type;
     }
 
     function renderDailyTask() {
@@ -2393,10 +2457,10 @@
 
     async function submitPreview(event) {
       event.preventDefault();
-      const uid = state.member?.uid, date = memberDate(), task = state.dailyTask;
+      const uid = state.member?.uid, date = memberDate(), task = state.dailyTask, submissionId = photoTaskId;
       if (uploadAttempt || !sameViewer(uid)) return;
-      if (!task || task.ownerId !== uid || task.taskDate !== date || photoTaskId !== uid + "_" + date) {
-        await openTask();
+      if (!task || task.ownerId !== uid || task.taskDate !== date || submissionId !== taskKey(uid, date, state.taskKind)) {
+        await openTask(state.taskKind);
         if (sameViewer(uid)) showError("uploadError", "驗證日期已更新，請依今天的任務重新選擇照片。");
         return;
       }
@@ -2408,7 +2472,7 @@
       uploadAttempt = attempt;
       lockPhotoForm(true);
       hideError("uploadError");
-      const reference = doc(db, "submissions", photoTaskId);
+      const reference = doc(db, "submissions", submissionId);
       const submission = {
         ownerId: uid,
         displayName: state.member.profile.displayName || state.member.account,
@@ -2424,12 +2488,12 @@
         // the full photo is a separate document read only when opened.
         const batch = writeBatch(db);
         batch.set(reference, { ...submission, updatedAt: serverTimestamp() });
-        batch.set(doc(db, "submissionPhotos", photoTaskId), { ownerId: uid, dataUrl: state.previewUrl, createdAt: submission.createdAt });
+        batch.set(doc(db, "submissionPhotos", submissionId), { ownerId: uid, dataUrl: state.previewUrl, createdAt: submission.createdAt });
         await batch.commit();
         if (uploadAttempt !== attempt || !sameViewer(uid)) return;
         // The photo is saved. Streak and badge updates finish in the background.
         void recordStreak(uid, date).catch(error => console.warn("Streak could not be updated.", error));
-        rememberOwnSubmission(submission);
+        rememberOwnSubmission(submission, submissionId);
         clearPhotoDraft();
         document.getElementById("upload").reset();
         await renderDashboard();
@@ -2452,8 +2516,7 @@
 
     const FEED_PAGE_SIZE = 5;
     // Put a just-saved submission at the top of the feed without downloading every photo again.
-    function rememberOwnSubmission(submission) {
-      const id = `${submission.ownerId}_${submission.submittedDate}`;
+    function rememberOwnSubmission(submission, id = `${submission.ownerId}_${submission.submittedDate}`) {
       submittedToday.add(id);
       state.posts = [{ id, ...submission }, ...state.posts.filter(post => post.id !== id)];
       reviewReady.add(id);
@@ -3036,6 +3099,8 @@
         feedHasSnapshot = false;
         state.member = null;
         state.dailyTask = null;
+        state.dailyTasks.clear();
+        state.taskKind = "code";
         state.clock = null;
         clockLoad = null;
         state.earlyPaintUid = null;

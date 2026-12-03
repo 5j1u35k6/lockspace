@@ -6,21 +6,21 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
-  <meta name="application-version" content="4.11.0">
-  <meta name="translations-version" content="8d83902e5a">
+  <meta name="application-version" content="4.12.0">
+  <meta name="translations-version" content="f7b77e4243">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=4.9.3">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="modulepreload" href="app.js?v=4.11.0">
+  <link rel="modulepreload" href="app.js?v=4.12.0">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
-  <link rel="modulepreload" href="confirmed-actions.js?v=4.11.0">
-  <link rel="modulepreload" href="onboarding.js?v=4.11.0">
-  <link rel="modulepreload" href="return-cache.js?v=4.11.0">
+  <link rel="modulepreload" href="confirmed-actions.js?v=4.12.0">
+  <link rel="modulepreload" href="onboarding.js?v=4.12.0">
+  <link rel="modulepreload" href="return-cache.js?v=4.12.0">
   <link rel="modulepreload" href="streak.js?v=0.30.0">
-  <link rel="modulepreload" href="badge-streak.js?v=4.11.0">
-  <link rel="modulepreload" href="badge-copy.js?v=4.11.0">
+  <link rel="modulepreload" href="badge-streak.js?v=4.12.0">
+  <link rel="modulepreload" href="badge-copy.js?v=4.12.0">
   <link rel="modulepreload" href="photo-encode.js?v=0.32.0">
   <link rel="modulepreload" href="referral.js?v=0.36.1">
   <link rel="modulepreload" href="recovery.js?v=0.38.0">
@@ -33,8 +33,8 @@
       if (mobile && !standalone && !/bot|crawler|spider|Lighthouse/i.test(ua)) document.documentElement.classList.add("install-gate");
     })();
   </script>
-  <script src="error-report.js?v=4.11.0"></script>
-  <script src="install-gate.js?v=4.11.0" defer></script>
+  <script src="error-report.js?v=4.12.0"></script>
+  <script src="install-gate.js?v=4.12.0" defer></script>
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v3"))
@@ -66,9 +66,8 @@
         event.stopImmediatePropagation();
         if (!button.id && !button.dataset.memberProfile && !button.dataset.report) return;
         pending = { id:button.id, profile:button.dataset.memberProfile, report:button.dataset.report };
-        root.classList.toggle("opening-task", button.id === "openTaskButton");
         const label = button.querySelector("strong")?.textContent || button.getAttribute("aria-label") || button.textContent.trim();
-        document.getElementById("homeActionNotice").textContent = button.id === "openTaskButton" ? "" : "即將開啟：" + label;
+        document.getElementById("homeActionNotice").textContent = "即將開啟：" + label;
       }, true);
       // iOS Safari only shows :active pressed states when a touch listener exists.
       document.addEventListener("touchstart", () => {}, { passive: true });
@@ -98,8 +97,8 @@
   <meta property="og:url" content="https://lockspace-app.github.io/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@LockspaceTW">
-  <link rel="stylesheet" href="app.css?v=4.11.0">
-  <link rel="stylesheet" href="welcome.css?v=4.11.0">
+  <link rel="stylesheet" href="app.css?v=4.12.0">
+  <link rel="stylesheet" href="welcome.css?v=4.12.0">
 </head>
 <body>
   <div id="installGate" class="install-gate-screen" role="main" data-no-translate></div>
@@ -195,7 +194,7 @@
       </form>
       <div class="keyholder-entry"><span>只當持鑰者、不配戴貞操鎖？</span><a id="keyholderSignupLink" class="button secondary full" href="keyholder.html?signup=1">建立持鑰者帳號</a><span class="field-help">持鑰者不用填身體與貞操鎖資料，只要通過 18 歲生日查驗。</span></div>
       <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v4.11.0</p>
+      <p class="version-stamp">Lockspace v4.12.0</p>
     </section>
   </main>
 
@@ -354,7 +353,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v4.11.0</p>
+      <p class="version-stamp">Lockspace v4.12.0</p>
     </form>
   </main>
 
@@ -414,7 +413,7 @@
           <p id="streakZone" class="muted streak-zone"></p>
         </section>
         <div class="member-action-grid">
-          <button id="openTaskButton" class="member-action member-action-primary" type="button"><span class="member-action-icon" aria-hidden="true">↗</span><span id="taskTileStatus" class="tile-visual tile-day hidden" data-no-translate><svg class="tile-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tile-ring-track" cx="60" cy="60" r="52"/><circle id="taskTileRing" class="tile-ring-fill" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg><span class="tile-ring-center"><b id="taskTileTime"></b><small id="taskTileState"></small></span></span><span class="member-action-text"><strong>抽選今日驗證</strong><small>開啟今天的任務並提交驗證</small></span></button>
+          <button id="openTaskButton" class="member-action member-action-primary" type="button"><span class="member-action-icon" aria-hidden="true">↗</span><span id="taskTileStatus" class="tile-visual tile-day hidden" data-no-translate><svg class="tile-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tile-ring-track" cx="60" cy="60" r="52"/><circle id="taskTileRing" class="tile-ring-fill" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg><span class="tile-ring-center"><b id="taskTileTime"></b><small id="taskTileState"></small></span></span><span class="member-action-text"><strong>選擇今天驗證方式</strong><small>驗證碼或指定地點，可擇一或都做</small></span></button>
           <button id="taskIdeaButton" class="member-action" type="button"><span class="member-action-icon" aria-hidden="true">＋</span><span class="tile-visual tile-ideas" aria-hidden="true" data-no-translate><span class="tile-idea" data-tile="chip1"><i></i><span></span></span><em class="tile-or">OR</em><span class="tile-idea" data-tile="chip2"><i></i><span></span></span><em class="tile-or">OR</em><span class="tile-idea" data-tile="chip3"><i></i><span></span></span><span class="tile-idea tile-pool"><i>🎲</i><small data-tile="pool"></small></span></span><span class="member-action-text"><strong>提出任務點子</strong><small>分享你想拍攝的地點與驗證點子</small></span></button>
         </div>
       </section>
@@ -433,7 +432,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.11.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.12.0</span></footer>
   </main>
 
   <main id="taskPage" class="site-shell hidden">
@@ -441,12 +440,13 @@
     <div class="dashboard-main">
       <section id="taskFlow" class="task-flow">
         <section class="task-panel">
-          <div class="task-label">ONE TASK TODAY</div>
+          <div class="task-label">TODAY'S VERIFICATION</div>
           <p id="taskType" class="task-label">驗證任務碼</p>
           <h2 id="taskInstruction">載入今日任務中…</h2>
           <div id="taskCode" class="task-code hidden"></div>
           <p id="taskSubmissionStatus" class="muted hidden" role="status">今天的驗證已送出。</p>
-          <button id="retryDailyTask" class="button hidden" type="button">重新抽選</button>
+          <button id="retryDailyTask" class="button hidden" type="button">重新載入</button>
+          <button id="switchTaskKind" class="button quiet task-switch" type="button">改選其他驗證方式</button>
         </section>
         <div class="callout warning"><strong>🔞 僅限年滿 18 歲且自願參與</strong><br>請只在私密、安全、無第三者可見的空間執行。若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。</div>
         <form id="upload" class="upload-panel">
@@ -459,7 +459,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.11.0</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v4.12.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -506,11 +506,22 @@
     </form>
   </dialog>
 
+  <dialog id="taskChoiceDialog" data-light-dismiss class="modal-dialog" aria-labelledby="taskChoiceTitle">
+    <div class="modal-head"><strong id="taskChoiceTitle">選擇今天驗證方式</strong><button id="closeTaskChoice" class="button quiet" type="button">關閉</button></div>
+    <div class="modal-body">
+      <p class="muted">兩種任務互不影響，可以只做一種，也可以兩種都完成。</p>
+      <div class="task-choice-list">
+        <button class="task-choice" type="button" data-task-kind="code"><span class="task-choice-icon" aria-hidden="true">#</span><span class="task-choice-text"><strong>驗證碼任務</strong><small>把今日任務碼寫在紙條上，與鎖具同框拍照。</small></span><span id="taskChoiceStatus-code" class="task-choice-status">尚未完成</span></button>
+        <button class="task-choice" type="button" data-task-kind="place"><span class="task-choice-icon" aria-hidden="true">⌖</span><span class="task-choice-text"><strong>指定地點任務</strong><small>在指定的私密地點拍攝鎖具。</small></span><span id="taskChoiceStatus-place" class="task-choice-status">尚未完成</span></button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="taskIdeaDialog" class="modal-dialog">
     <div class="modal-head"><strong>提供任務想法</strong><button id="closeTaskIdea" class="button quiet" type="button">關閉</button></div>
     <form id="taskIdeaForm">
       <div class="modal-body">
-        <p class="muted">歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每日抽選為驗證碼或鎖具外觀兩種。</p>
+        <p class="muted">歡迎提出拍攝地點或驗證方式建議，管理員會查看與評估。每天可選擇驗證碼或指定地點任務。</p>
         <label class="field-label">任務內容<textarea name="content" maxlength="180" rows="4" placeholder="簡短描述拍攝地點或驗證方式" required></textarea></label>
         <p id="taskIdeaMessage" class="muted" role="status" aria-live="polite" data-no-translate></p>
       </div>
@@ -608,12 +619,12 @@
       <button id="passwordResetCheck" class="button secondary full hidden" type="button" data-recovery="check"></button>
     </form>
   </dialog>
-  <script src="scroll-lock.js?v=4.11.0"></script>
+  <script src="scroll-lock.js?v=4.12.0"></script>
   <script src="entry.js?v=0.30.0"></script>
-  <script type="module" src="app.js?v=4.11.0"></script>
-<script src="sheet-swipe.js?v=4.11.0" defer></script>
-<script src="net-status.js?v=4.11.0" defer></script>
-<script src="photo-picker.js?v=4.11.0" defer></script>
-<script src="select-sheet.js?v=4.11.0" defer></script>
+  <script type="module" src="app.js?v=4.12.0"></script>
+<script src="sheet-swipe.js?v=4.12.0" defer></script>
+<script src="net-status.js?v=4.12.0" defer></script>
+<script src="photo-picker.js?v=4.12.0" defer></script>
+<script src="select-sheet.js?v=4.12.0" defer></script>
 </body>
 </html>
