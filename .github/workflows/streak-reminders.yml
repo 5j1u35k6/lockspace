@@ -1,11 +1,12 @@
 name: Streak reminders
 on:
-  # Started by cron-job.org; GitHub's own schedule never fired in this repository.
+  # Manual runs only. The 21:00 reminder is sent by password-resets.yml every 5 minutes.
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: streak-reminders
+  # Shared with password-resets.yml so two senders never run at once and double-send.
+  group: password-resets
   cancel-in-progress: false
 jobs:
   send:
