@@ -2,6 +2,15 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.11.0 — 2026-12-03
+
+- Filter dropdowns (member feed, feedback page, admin queues) open the same bottom-sheet option list as the rest of the app (`select-sheet.js`); the real `<select>` keeps the value and change events.
+- Keyholder task deadline uses a bottom-sheet month calendar with quick chips for today, tomorrow, +3 and +7 days (`date-sheet.js`, Taipei time).
+- Admin member list shows compact rows on phones (account, name, status); tap a row to see the rest.
+- Notifications sheet shows the latest 5 releases plus a "see earlier versions" button that lists the rest.
+- Offline notice bar on member pages and admin (`net-status.js`); loading screen is centered with a spinner and a full-width retry button.
+- Translations: "Welcome back", keyholder, step titles, back/next, lock section and proof-policy sentences, photo-location task text and more no longer show Chinese or mixed text in other languages.
+
 ## 4.10.0 — 2026-12-03
 
 - Bottom sheets can be pulled down to close on phones (`sheet-swipe.js`, loaded on every page and in the admin app build). The pull only starts when the sheet is scrolled to its top and the target is not a text box; a short pull springs back. Sheets without a close button (age warning, first-open push question) cannot be swiped away.

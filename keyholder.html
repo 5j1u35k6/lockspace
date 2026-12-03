@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="9d15f2e011">
+  <meta name="translations-version" content="8d83902e5a">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -150,7 +150,7 @@
   </main>
 
   <script src="scroll-lock.js?v=4.6.6"></script>
-  <script src="i18n-runtime.js?v=9d15f2e011"></script>
+  <script src="i18n-runtime.js?v=8d83902e5a"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
@@ -456,7 +456,7 @@
         return `<article class="wearer"><div class="item-head"><h3>${esc(link.wearerName)}</h3><button class="button danger" type="button" data-action="end-held-link" data-index="${index}">${esc(copy("解除"))}</button></div>
           <h3 style="margin-top:14px">${esc(copy("近 {days} 天驗證紀錄",{days:link.historyDays}))}</h3>${link.historyState?`<p class="status ${link.historyState==="error"?"error":""}">${esc(copy(link.historyState==="error"?"無法讀取驗證紀錄。":"正在讀取…"))}</p>`:""}${history}
           <h3 style="margin-top:18px">${esc(copy("指派任務"))}</h3>
-          <form data-assign="${index}"><div class="row"><label>${esc(copy("任務內容"))}<textarea name="instruction" maxlength="300" required></textarea></label><label>${esc(copy("期限"))}<input type="date" name="dueDate" value="${esc(taipeiDate(new Date()))}" required></label></div><p class="status hidden" role="status" data-assign-status></p><div class="actions"><button class="button primary" type="submit">${esc(copy("送出任務"))}</button></div></form>
+          <form data-assign="${index}"><div class="row"><label>${esc(copy("任務內容"))}<textarea name="instruction" maxlength="300" required></textarea></label><label>${esc(copy("期限"))}<input type="date" name="dueDate" value="${esc(taipeiDate(new Date()))}" min="${esc(taipeiDate(new Date()))}" required data-date-sheet data-date-quick></label></div><p class="status hidden" role="status" data-assign-status></p><div class="actions"><button class="button primary" type="submit">${esc(copy("送出任務"))}</button></div></form>
           <div class="list">${tasks}</div></article>`;
       }).join("");
     }
@@ -550,7 +550,9 @@
 
     syncCopy();
   </script>
-<script src="sheet-swipe.js?v=4.10.0" defer></script>
-<script src="photo-picker.js?v=4.10.0" defer></script>
+<script src="sheet-swipe.js?v=4.11.0" defer></script>
+<script src="net-status.js?v=4.11.0" defer></script>
+<script src="photo-picker.js?v=4.11.0" defer></script>
+<script src="date-sheet.js?v=4.11.0" defer></script>
 </body>
 </html>

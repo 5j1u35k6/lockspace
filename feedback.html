@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
-  <meta name="application-version" content="4.10.0">
-  <meta name="translations-version" content="9d15f2e011">
+  <meta name="application-version" content="4.11.0">
+  <meta name="translations-version" content="8d83902e5a">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 問題回饋</title>
@@ -57,7 +57,7 @@
           <span id="feedbackSearchHint" class="field-hint" data-no-translate>搜尋意見、內容或管理員回覆</span>
         </label>
         <label for="feedbackState"><span id="feedbackStateLabel" data-no-translate>回饋狀態</span>
-          <select id="feedbackState" data-no-translate>
+          <select id="feedbackState" data-no-translate data-select-sheet>
             <option id="feedbackFilterAll" value="all">全部</option>
             <option id="feedbackFilterOpen" value="open">待回覆</option>
             <option id="feedbackFilterReplied" value="replied">已回覆</option>
@@ -73,7 +73,7 @@
     </section>
   </main>
 
-  <script src="i18n-runtime.js?v=9d15f2e011"></script>
+  <script src="i18n-runtime.js?v=8d83902e5a"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     import { initializeApp, getAuth, onAuthStateChanged, readMemberProfile, getFirestore, collection, doc, getDocs, setDoc, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
@@ -261,6 +261,8 @@
 
     function esc(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char])}
   </script>
-<script src="sheet-swipe.js?v=4.10.0" defer></script>
+<script src="sheet-swipe.js?v=4.11.0" defer></script>
+<script src="net-status.js?v=4.11.0" defer></script>
+<script src="select-sheet.js?v=4.11.0" defer></script>
 </body>
 </html>

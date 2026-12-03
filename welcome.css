@@ -625,3 +625,5 @@ html[lang="zh-Hant"] #authPage > .auth-card .eyebrow { margin-top: 0; }
 #profileForm:not(.first-step) #keyholderSwitch { display: none; }
 .keyholder-switch .button { color: var(--text); }
 #profileForm a:not(.button) { color: var(--cyan); }
+/* Languages with spaces: keep a space after the bold first sentence of the age warning. */
+html:not([lang="zh-Hant"]):not([lang="ja"]) #ageGateDialog p > strong:first-child { margin-right: .28em; }
