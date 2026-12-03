@@ -1,16 +1,16 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=4.12.0";
-    import { createOnboarding } from "./onboarding.js?v=4.12.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=4.12.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=5.0.0";
+    import { createOnboarding } from "./onboarding.js?v=5.0.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=5.0.0";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=4.12.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=4.12.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=5.0.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=5.0.0";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=4.12.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=5.0.0";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=4.12.0";
-    import { pushSettingsText } from "./push-events.js?v=4.12.0";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=4.12.0";
+    import { createPushSettings } from "./push-settings.js?v=5.0.0";
+    import { pushSettingsText } from "./push-events.js?v=5.0.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=5.0.0";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -162,8 +162,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "4.12.0";
+    const APP_VERSION = "5.0.0";
     const RELEASE_NOTES = [
+      { version:"5.0.0", date:"2026-12-03", changes:["首頁改版：底部功能列、快速驗證、待我驗證優先"] },
       { version:"4.12.0", date:"2026-12-03", changes:["每日驗證可自選驗證碼或指定地點，兩種都能做。"] },
       { version:"4.11.0", date:"2026-12-03", changes:["日期與篩選改用底部選單，補齊各語言翻譯。"] },
       { version:"4.10.0", date:"2026-12-03", changes:["彈出視窗可往下滑關閉，選照片會顯示預覽。"] },
@@ -364,11 +365,28 @@
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && accountMenu.open) {
         accountMenu.open = false;
-        accountMenu.querySelector("summary").focus();
+        document.getElementById("tabMe").focus();
       }
     });
     document.addEventListener("click", event => {
-      if (!accountMenu.contains(event.target)) accountMenu.open = false;
+      if (!accountMenu.contains(event.target) && !event.target.closest("#tabMe")) accountMenu.open = false;
+    });
+    // Bottom tab bar (v5.0.0): 首頁, 驗證 (quick review), ＋ (today's task), 持鑰者, 我的 (the account sheet).
+    const homeTabs = document.getElementById("homeTabs");
+    function markHomeTab() {
+      const active = accountMenu.open ? "me" : quickReviewDialog.open ? "verify" : "home";
+      homeTabs.querySelectorAll("[data-home-tab]").forEach(tab => tab.classList.toggle("active", tab.dataset.homeTab === active));
+    }
+    accountMenu.addEventListener("toggle", markHomeTab);
+    homeTabs.addEventListener("click", event => {
+      const tab = event.target.closest("button[data-home-tab]");
+      if (!tab) return;
+      const name = tab.dataset.homeTab;
+      if (name === "me") { accountMenu.open = !accountMenu.open; return; }
+      accountMenu.open = false;
+      if (name === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+      else if (name === "task") chooseTask();
+      else if (name === "verify") void openQuickReview();
     });
     const feedWrites = createWriteTracker({ notify: (key, entry) => { updateFeedActionStates(); updateReportComposerStatus(key, entry); } });
     const onboarding = createOnboarding({ getUid: () => state.member?.uid, getLanguage: () => document.getElementById("languageSelect")?.value || "zh-Hant", isLocked: () => dashboardPage.classList.contains("verification-locked") });
@@ -1117,6 +1135,7 @@
         const status = document.getElementById(`taskChoiceStatus-${kind}`);
         status.textContent = done ? "今天已完成" : "尚未完成";
         status.classList.toggle("done", done);
+        document.querySelector(`[data-home-kind="${kind}"]`)?.classList.toggle("done", done);
       }
     }
     function chooseTask() {
@@ -1873,6 +1892,19 @@
     function memberLocale() {
       return DATE_LOCALES[document.getElementById("languageSelect")?.value] || "zh-TW";
     }
+    // Feed times read as "3 小時前"; older than a day shows the date. The full Taipei time is in the title.
+    function relativePostTime(iso) {
+      const at = new Date(iso).getTime();
+      if (!Number.isFinite(at)) return "";
+      const minutes = Math.round((Date.now() - at) / 60000);
+      if (minutes >= 1440 || minutes < -5) return new Date(at).toLocaleDateString(memberLocale(), { timeZone: memberTimeZone(), month: "numeric", day: "numeric" });
+      const format = new Intl.RelativeTimeFormat(memberLocale(), { numeric: "auto" });
+      return minutes < 60 ? format.format(-Math.max(0, minutes), "minute") : format.format(-Math.floor(minutes / 60), "hour");
+    }
+    function fullPostTime(iso) {
+      const at = new Date(iso);
+      return Number.isFinite(at.getTime()) ? at.toLocaleString(memberLocale(), { timeZone: memberTimeZone(), month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+    }
     function displayTaskType(type) {
       return { "用戶提供": "使用者提供", "驗證任務碼": "驗證碼任務", "鎖具外觀": "指定地點任務" }[type] || type;
     }
@@ -2577,7 +2609,45 @@
       const filter = document.getElementById("feedFilter").value;
       return state.posts.filter(post => filter === "mine" ? post.ownerId === state.member?.uid : filter === "unreviewed" ? post.ownerId !== state.member?.uid && !state.reviews.some(review => review.submissionId === post.id && review.reviewerId === state.member?.uid) : true);
     }
+    // Posts this member can still judge: someone else's, reviews loaded, and no vote of theirs yet.
+    function pendingReviewPosts() {
+      const uid = state.member?.uid;
+      if (!uid) return [];
+      return state.posts.filter(post => post.ownerId !== uid && reviewReady.has(post.id) && !state.reviews.some(review => review.submissionId === post.id && review.reviewerId === uid));
+    }
+    // 待我驗證 is picked once per load when there is something to judge; after a tap the member's choice stays.
+    let feedFilterChosen = false;
+    function autoPickFeedFilter() {
+      if (feedFilterChosen || !state.posts.some(post => reviewReady.has(post.id))) return;
+      feedFilterChosen = true;
+      document.getElementById("feedFilter").value = pendingReviewPosts().length ? "unreviewed" : "all";
+    }
+    document.querySelectorAll("[data-feed-filter]").forEach(button => button.addEventListener("click", () => {
+      feedFilterChosen = true;
+      const select = document.getElementById("feedFilter");
+      if (select.value === button.dataset.feedFilter) return;
+      select.value = button.dataset.feedFilter;
+      select.dispatchEvent(new Event("change"));
+    }));
+    function renderPendingCounts() {
+      const pending = pendingReviewPosts().length, text = pending > 9 ? "9+" : String(pending);
+      for (const id of ["feedPendingCount", "verifyTabCount"]) {
+        const badge = document.getElementById(id);
+        if (!badge) continue;
+        badge.textContent = pending ? text : "";
+        badge.classList.toggle("hidden", !pending);
+      }
+    }
     function renderFeedBrowser() {
+      autoPickFeedFilter();
+      const current = document.getElementById("feedFilter").value;
+      document.querySelectorAll("[data-feed-filter]").forEach(button => {
+        button.querySelector("[data-feed-tab-label]").textContent = feedBrowseText(button.dataset.feedFilter);
+        button.classList.toggle("active", button.dataset.feedFilter === current);
+        button.setAttribute("aria-selected", String(button.dataset.feedFilter === current));
+      });
+      renderPendingCounts();
+      renderTaskChoice();
       document.getElementById("feedFilterLabel").textContent = feedBrowseText("label");
       const filter = document.getElementById("feedFilter");
       [...filter.options].forEach(option => { option.textContent = feedBrowseText(option.value); });
@@ -2716,6 +2786,9 @@
       const badge = document.getElementById("notificationsBadge");
       badge.textContent = String(Math.min(count, 9));
       badge.classList.toggle("hidden", count === 0);
+      const tabBadge = document.getElementById("meTabCount");
+      tabBadge.textContent = badge.textContent;
+      tabBadge.classList.toggle("hidden", count === 0);
     }
 
     function renderFeed() {
@@ -2723,6 +2796,7 @@
       const posts = filteredFeedPosts();
       renderFeedBrowser();
       if (!posts.length) {
+        if (state.posts.length && document.getElementById("feedFilter").value === "unreviewed" && state.posts.some(post => reviewReady.has(post.id))) { feed.innerHTML = reviewDoneHtml(); return; }
         if (state.posts.length) { feed.innerHTML = `<div class="panel"><p class="muted" data-no-translate>${escapeHtml(feedBrowseText("empty"))}</p></div>`; return; }
         feed.innerHTML = feedHasSnapshot ? '<div class="panel"><p class="muted">目前還沒有驗證紀錄。</p></div>' : '';
         return;
@@ -2731,7 +2805,8 @@
         const isLegacyCodeTask = !post.taskType && Boolean(post.taskCode);
         const rawTaskType = post.taskType || (isLegacyCodeTask ? "驗證任務碼" : "驗證任務");
         const taskType = displayTaskType(rawTaskType);
-        const taskInstruction = post.taskInstruction || (isLegacyCodeTask ? CODE_TASK.instruction : "");
+        // The code task's instruction is the same on every card, so only other instructions (places, keyholder tasks) are shown.
+        const taskInstruction = rawTaskType === CODE_TASK.type && (!post.taskInstruction || post.taskInstruction === CODE_TASK.instruction) ? "" : post.taskInstruction || "";
         const reviews = state.reviews.filter(review => review.submissionId === post.id);
         const cachedReviewSummary = !reviewReady.has(post.id) ? state.reviewSummaryCache.get(post.id) : null;
         const approved = cachedReviewSummary?.approved ?? reviews.filter(review => review.decision === "approved").length;
@@ -2743,16 +2818,17 @@
           ? `<span class="review-result">符合率 ${matchRate}% · ${totalReviews} 人驗證</span>`
           : mine
             ? `<span class="review-result">你已選擇${mine.decision === "approved" ? "符合條件" : "不符合條件"} · 符合率 ${matchRate}% · ${totalReviews} 人驗證</span>`
-            : `<button class="button primary" type="button" data-review="approved" data-submission="${escapeHtml(post.id)}">符合條件</button><button class="button danger" type="button" data-review="rejected" data-submission="${escapeHtml(post.id)}">不符合條件</button>`;
+            : `<button class="button primary" type="button" data-review="approved" data-submission="${escapeHtml(post.id)}"><span class="ui-icon icon-check" aria-hidden="true"></span><span class="review-label">符合條件</span></button><button class="button danger" type="button" data-review="rejected" data-submission="${escapeHtml(post.id)}"><span class="ui-icon icon-x" aria-hidden="true"></span><span class="review-label">不符合條件</span></button>`;
         const card = `<article class="submission-card">
           <div class="submission-meta">
             <button class="publisher-button" type="button" data-member-profile="${escapeHtml(post.ownerId)}" aria-label="${escapeHtml(profileLabel(post.displayName || "會員"))}"><span class="member-avatar" data-no-translate>${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong data-no-translate>${escapeHtml(post.displayName || "會員")}${post.ownerId === state.member.uid ? "（我）" : ""}</strong></button>
-            <span class="muted">${new Date(post.createdAt).toLocaleString(memberLocale(), { timeZone: memberTimeZone(), month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}</span>
+            <time class="muted post-time" datetime="${escapeHtml(post.createdAt)}" title="${escapeHtml(fullPostTime(post.createdAt))}" data-no-translate>${escapeHtml(relativePostTime(post.createdAt))}</time>
+            ${post.ownerId !== state.member.uid ? `<button class="post-more" type="button" data-report="${escapeHtml(post.id)}" aria-label="檢舉此任務" title="檢舉此任務"><span class="ui-icon icon-more" aria-hidden="true"></span></button>` : ""}
           </div>
+          <figure class="preview-frame"><button class="photo-open" type="button" data-full-photo="${escapeHtml(post.id)}" aria-label="查看原圖"><img alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" loading="lazy" decoding="async"></button></figure>
           <div class="public-details">${rawTaskType === "驗證任務碼" ? `<span>任務碼 ${escapeHtml(post.taskCode || "—")}</span>` : ""}<span>${escapeHtml(taskType)}</span>${badgeChipHtml(post.ownerId)}</div>
           ${taskInstruction ? `<p class="task-summary">${escapeHtml(taskInstruction)}</p>` : ""}
-          <figure class="preview-frame"><button class="photo-open" type="button" data-full-photo="${escapeHtml(post.id)}" aria-label="查看原圖"><img alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" loading="lazy" decoding="async"></button></figure>
-          <div class="review-actions">${reviewControls}${post.ownerId !== state.member.uid ? `<button class="button quiet" type="button" data-report="${escapeHtml(post.id)}">檢舉此任務</button>` : ""}</div>
+          <div class="review-actions">${reviewControls}</div>
         </article>`;
         return { post, html: card };
       });
@@ -2884,7 +2960,11 @@
         const status = action?.status;
         button.disabled = ["pending", "slow", "confirmed"].includes(status);
         button.setAttribute("aria-busy", String(status === "pending" || status === "slow"));
-        button.textContent = status === "pending" ? "正在送出檢舉…" : status === "slow" ? "連線較慢，仍在確認…" : status === "confirmed" ? "已送出檢舉" : status === "failed" ? "檢舉失敗，點此重試" : "檢舉此任務";
+        const label = status === "pending" ? "正在送出檢舉…" : status === "slow" ? "連線較慢，仍在確認…" : status === "confirmed" ? "已送出檢舉" : status === "failed" ? "檢舉失敗，點此重試" : "檢舉此任務";
+        // The report control is the "⋯" icon on the card; its state shows in its label and the report sheet.
+        button.title = label;
+        button.setAttribute("aria-label", label);
+        button.classList.toggle("reported", status === "confirmed");
       });
       document.querySelectorAll("[data-review]").forEach(button => {
         const action = feedWrites.get(`review:${uid}:${button.dataset.submission}`);
@@ -2892,7 +2972,9 @@
         button.disabled = Boolean(busy || reviewLocks.has(button.dataset.submission));
         const chosen = action?.meta.decision === button.dataset.review;
         button.setAttribute("aria-busy", String(Boolean(busy && action.status !== "confirmed")));
-        button.textContent = chosen && action.status === "pending" ? "正在送出…" : chosen && action.status === "slow" ? "連線較慢，仍在確認…" : chosen && action.status === "failed" ? "送出失敗，點此重試" : button.dataset.review === "approved" ? "符合條件" : "不符合條件";
+        const text = chosen && action.status === "pending" ? "正在送出…" : chosen && action.status === "slow" ? "連線較慢，仍在確認…" : chosen && action.status === "failed" ? "送出失敗，點此重試" : button.dataset.review === "approved" ? "符合條件" : "不符合條件";
+        const label = button.querySelector(".review-label");
+        if (label) label.textContent = text; else button.textContent = text;
       });
     }
 
@@ -2920,6 +3002,115 @@
       reviewLocks.delete(submissionId);
       renderFeed();
     }
+
+    // Short labels of the v5 home (tab bar, quick review). Kept out of the sentence dictionary: words like 驗證 or 我的
+    // would otherwise be swapped inside longer sentences.
+    const V5_TEXT = {
+      "zh-Hant":{home:"首頁",verify:"驗證",keyholder:"持鑰者",me:"我的",nav:"主要功能",skip:"略過",quick:"快速驗證",yes:"符合條件",no:"不符合條件",hint:"左滑不符合・右滑符合",done:"今天都驗完了",thanks:"謝謝你，社群因此更可信。",count:"這次驗證了 {n} 張",close:"關閉",task:"選擇今天驗證方式",more:"檢舉此任務"},
+      en:{home:"Home",verify:"Verify",keyholder:"Keyholder",me:"Me",nav:"Main menu",skip:"Skip",quick:"Quick review",yes:"Eligible",no:"Not eligible",hint:"Swipe left: not eligible · right: eligible",done:"All reviewed for today",thanks:"Thank you. It makes the community more trustworthy.",count:"You reviewed {n} this time",close:"Close",task:"Choose today's verification",more:"Report this task"},
+      ja:{home:"ホーム",verify:"認証",keyholder:"キーホルダー",me:"マイページ",nav:"メインメニュー",skip:"スキップ",quick:"クイック認証",yes:"条件に合う",no:"条件に合わない",hint:"左へスワイプで合わない・右で合う",done:"今日の確認はすべて完了",thanks:"ありがとうございます。コミュニティの信頼性が高まります。",count:"今回 {n} 件を確認しました",close:"閉じる",task:"今日の認証方法を選ぶ",more:"このタスクを報告"},
+      ko:{home:"홈",verify:"인증",keyholder:"키홀더",me:"내 정보",nav:"주요 메뉴",skip:"건너뛰기",quick:"빠른 인증",yes:"조건 충족",no:"조건 미충족",hint:"왼쪽으로 밀면 미충족 · 오른쪽은 충족",done:"오늘 확인을 모두 마쳤어요",thanks:"감사합니다. 덕분에 커뮤니티가 더 믿을 만해져요.",count:"이번에 {n}건을 확인했어요",close:"닫기",task:"오늘의 인증 방식 선택",more:"이 과제 신고"},
+      vi:{home:"Trang chủ",verify:"Xác minh",keyholder:"Người giữ khóa",me:"Tôi",nav:"Menu chính",skip:"Bỏ qua",quick:"Xác minh nhanh",yes:"Đạt",no:"Không đạt",hint:"Vuốt trái: không đạt · phải: đạt",done:"Hôm nay đã xác minh hết",thanks:"Cảm ơn bạn. Cộng đồng nhờ đó đáng tin hơn.",count:"Lần này bạn đã xác minh {n} ảnh",close:"Đóng",task:"Chọn cách xác minh hôm nay",more:"Báo cáo nhiệm vụ này"},
+      ms:{home:"Utama",verify:"Sahkan",keyholder:"Pemegang kunci",me:"Saya",nav:"Menu utama",skip:"Langkau",quick:"Semakan pantas",yes:"Layak",no:"Tidak layak",hint:"Leret kiri: tidak layak · kanan: layak",done:"Semua sudah disemak hari ini",thanks:"Terima kasih. Komuniti jadi lebih dipercayai.",count:"Anda menyemak {n} kali ini",close:"Tutup",task:"Pilih pengesahan hari ini",more:"Laporkan tugasan ini"},
+      fil:{home:"Home",verify:"I-verify",keyholder:"Keyholder",me:"Ako",nav:"Pangunahing menu",skip:"Laktawan",quick:"Mabilis na review",yes:"Pasok",no:"Hindi pasok",hint:"Swipe pakaliwa: hindi pasok · pakanan: pasok",done:"Na-review mo na lahat ngayon",thanks:"Salamat. Mas mapagkakatiwalaan ang komunidad dahil dito.",count:"{n} ang na-review mo ngayon",close:"Isara",task:"Piliin ang verification ngayon",more:"I-report ang task na ito"}
+    };
+    function v5Text(key) {
+      const language = document.getElementById("languageSelect")?.value || "zh-Hant";
+      return (V5_TEXT[language] || V5_TEXT.en)[key] ?? V5_TEXT["zh-Hant"][key];
+    }
+    function renderV5Labels() {
+      document.querySelectorAll("[data-v5]").forEach(element => { element.textContent = v5Text(element.dataset.v5); });
+      document.getElementById("homeTabs").setAttribute("aria-label", v5Text("nav"));
+      document.querySelector('[data-home-tab="task"]').setAttribute("aria-label", v5Text("task"));
+      quickReviewDialog.setAttribute("aria-label", v5Text("quick"));
+      document.getElementById("closeQuickReview").setAttribute("aria-label", v5Text("close"));
+    }
+    document.getElementById("languageSelect")?.addEventListener("change", () => { renderV5Labels(); if (quickReviewDialog.open) renderQuickReview(); });
+
+    // "今天都驗完了": shown in the 待我驗證 feed and at the end of quick review.
+    function reviewDoneHtml() {
+      return `<div class="panel review-done" data-no-translate><span class="review-done-icon" aria-hidden="true"><span class="ui-icon icon-verify"></span></span><strong>${escapeHtml(v5Text("done"))}</strong><p class="muted">${escapeHtml(v5Text("thanks"))}</p></div>`;
+    }
+
+    // Quick review (v5.0.0, the 驗證 tab): one photo at a time, 符合／不符合 by button or swipe, then the next.
+    const quickReviewDialog = document.getElementById("quickReviewDialog");
+    const quickReview = { ids: [], index: 0, done: 0 };
+    function quickReviewPost() {
+      return state.posts.find(post => post.id === quickReview.ids[quickReview.index]) || null;
+    }
+    function renderQuickReview() {
+      const stage = document.getElementById("quickReviewStage"), total = quickReview.ids.length;
+      const post = quickReview.index < total ? quickReviewPost() : null;
+      document.getElementById("quickReviewProgress").textContent = post ? `${quickReview.index + 1} / ${total}` : "";
+      document.getElementById("quickReviewBar").style.width = `${total ? Math.round((Math.min(quickReview.index, total) / total) * 100) : 100}%`;
+      quickReviewDialog.classList.toggle("finished", !post);
+      if (!post) {
+        stage.innerHTML = reviewDoneHtml();
+        const note = document.createElement("p");
+        note.className = "quick-review-count";
+        note.textContent = quickReview.done ? v5Text("count").replace("{n}", quickReview.done) : "";
+        stage.firstElementChild.append(note);
+        return;
+      }
+      const type = displayTaskType(post.taskType || (post.taskCode ? "驗證任務碼" : "驗證任務"));
+      const instruction = post.taskInstruction && post.taskInstruction !== CODE_TASK.instruction ? post.taskInstruction : "";
+      stage.innerHTML = `<article class="qr-card">
+          <div class="qr-meta" data-no-translate><span class="member-avatar">${escapeHtml(String(post.displayName || "會").trim().charAt(0) || "會")}</span><strong>${escapeHtml(post.displayName || "會員")}</strong><time class="muted">${escapeHtml(relativePostTime(post.createdAt))}</time></div>
+          <div class="qr-photo"><img alt="${escapeHtml(post.displayName || "會員")}的任務驗證照片" decoding="async"></div>
+          <div class="public-details">${post.taskCode ? `<span>任務碼 ${escapeHtml(post.taskCode)}</span>` : ""}<span>${escapeHtml(type)}</span></div>
+          ${instruction ? `<p class="task-summary">${escapeHtml(instruction)}</p>` : ""}
+        </article>`;
+      stage.querySelector("img").src = listImage(post);
+    }
+    async function openQuickReview() {
+      if (!state.member || !memberVerified()) return;
+      if (!feedHasSnapshot) await loadSubmissions().catch(() => false);
+      quickReview.ids = pendingReviewPosts().map(post => post.id);
+      quickReview.index = 0;
+      quickReview.done = 0;
+      renderQuickReview();
+      if (!quickReviewDialog.open) quickReviewDialog.showModal();
+      markHomeTab();
+    }
+    function quickReviewNext(decision) {
+      const post = quickReviewPost();
+      if (!post) return;
+      if (decision) { quickReview.done += 1; void reviewSubmission({ dataset: { submission: post.id, review: decision } }); }
+      quickReview.index += 1;
+      renderQuickReview();
+    }
+    document.getElementById("quickReviewYes").addEventListener("click", () => quickReviewNext("approved"));
+    document.getElementById("quickReviewNo").addEventListener("click", () => quickReviewNext("rejected"));
+    document.getElementById("skipQuickReview").addEventListener("click", () => quickReviewNext(null));
+    document.getElementById("closeQuickReview").addEventListener("click", () => quickReviewDialog.close());
+    quickReviewDialog.addEventListener("close", () => { markHomeTab(); renderFeed(); });
+    renderV5Labels();
+    // Swipe the photo: right = 符合, left = 不符合 (the card follows the finger; short drags snap back).
+    (() => {
+      const stage = document.getElementById("quickReviewStage");
+      let startX = null, dx = 0;
+      stage.addEventListener("pointerdown", event => {
+        if (!quickReviewPost() || event.button > 0) return;
+        startX = event.clientX; dx = 0;
+        stage.setPointerCapture?.(event.pointerId);
+      });
+      stage.addEventListener("pointermove", event => {
+        if (startX === null) return;
+        dx = event.clientX - startX;
+        const card = stage.querySelector(".qr-card");
+        if (card) { card.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`; card.dataset.lean = dx > 40 ? "yes" : dx < -40 ? "no" : ""; }
+      });
+      const end = () => {
+        if (startX === null) return;
+        startX = null;
+        const card = stage.querySelector(".qr-card");
+        if (Math.abs(dx) > 90) quickReviewNext(dx > 0 ? "approved" : "rejected");
+        else if (card) { card.style.transform = ""; card.dataset.lean = ""; }
+        dx = 0;
+      };
+      stage.addEventListener("pointerup", end);
+      stage.addEventListener("pointercancel", end);
+    })();
 
     function updateReportComposerForm() {
       const form = document.getElementById("reportForm"), reason = form.elements.reason.value;
@@ -3131,6 +3322,9 @@
         document.getElementById("notificationsBadge").textContent = "";
         document.getElementById("notificationsBadge").classList.add("hidden");
         document.getElementById("feedFilter").value = "all";
+        feedFilterChosen = false;
+        quickReviewDialog.open && quickReviewDialog.close();
+        document.getElementById("meTabCount").classList.add("hidden");
         state.posts = [];
         state.reviews = [];
         state.reviewSummaryCache.clear();

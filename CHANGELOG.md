@@ -2,6 +2,14 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 5.0.0 — 2026-12-03
+
+- Home redesign (Major): one today card replaces the two big tiles — time left, streak, both task kinds with today's status, a 選擇今天驗證方式 button and the 提出任務點子 entry inside the card. The feed now starts on the first screen.
+- Bottom tab bar on the member home: 首頁, 驗證 (quick review, with the number of photos waiting), ＋ (today's task), 持鑰者, 我的 (the account menu opens as a sheet above the bar). The old 我的帳號 button is gone; the tour points at 我的.
+- Quick review (驗證 tab): one photo at a time, 符合條件／不符合條件 by button or swipe (right/left), 略過, progress, and a 今天都驗完了 screen.
+- Feed: 待我驗證／全部／我的紀錄 segmented control (the select stays as hidden state); opens on 待我驗證 when there is something to judge; relative times (「3 小時前」, full time on hover); photo first; equal vote buttons with icons; report moved into the ⋯ button; the code task's repeated instruction is no longer shown on every card.
+- Reminders keep full width with line-icon tiles; every new icon uses the account-menu line icon set (home.css).
+
 ## 4.12.0 — 2026-12-03
 
 - The home card 「抽選今日驗證」 is now 「選擇今天驗證方式」: tapping it opens a bottom sheet with two kinds, 驗證碼任務 (write today's code on paper next to the lock) and 指定地點任務 (photo of the lock at an assigned private location). Each shows whether it is done today; the task page has 「改選其他驗證方式」 to switch.
