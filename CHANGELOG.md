@@ -2,6 +2,14 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 4.9.7 — 2026-12-03
+
+- UI consistency pass. Every pop-up on the member site (`.modal-dialog`, `.guide-dialog`, language and calendar dialogs) now shares one header (title + round × close that keeps its text for screen readers) and opens as a bottom sheet on phones (≤640px) with a drag handle, sticky action row and safe-area padding. Read-only sheets (`data-light-dismiss`: language, profile, photo, notifications, badge, invite, recovery code, push settings) close on a tap above them (`scroll-lock.js`). Tap focus no longer draws a ring inside dialogs.
+- Keyholder, feedback, badge, privacy and terms pages: the grey "語言 [select]" bar is replaced by the same globe button + language sheet as the home (`LockspaceI18n.picker` in `i18n-runtime.js`; the page's `<select>` stays as the source of truth). `badge.html` now loads `i18n-runtime.js` and is stamped by `scripts/stamp-translations.mjs`. All pages show the lime brand mark; on phones the task, keyholder and feedback pages use one header row (back on the left, tools on the right).
+- Admin: phone toolbar is a 3-column grid (no more one-character-wide buttons); admin dialogs use the same × close and bottom sheet.
+- Consent checkboxes (lock proof, photo submission) sit beside their text with the lime box and a 44px tap row.
+- Notifications dialog shows only the latest 5 releases and drops the technical version-numbering note. Release notes from 4.6.6 on (including 4.9.6) were shortened, with translations for the new 4.9.6/4.9.7 lines; `tests/version.test.mjs` now fails if any of the 5 shown releases has more than 2 lines or a line over 40 characters.
+
 ## 4.9.6 — 2026-12-03
 
 - Release notes (更新內容) and the feedback page now say that feedback and error reports are checked every day and updates never interrupt the service, in all 7 languages. The nightly maintenance task runs at 03:00 Taipei time.

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
-  <meta name="application-version" content="4.9.6">
-  <meta name="translations-version" content="a654f3c28e">
+  <meta name="application-version" content="4.9.7">
+  <meta name="translations-version" content="a746871723">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 問題回饋</title>
@@ -18,11 +18,11 @@
     select{font:inherit;color:var(--text);width:100%;min-height:44px;margin-top:6px;padding:10px 11px;border:1px solid var(--line);border-radius:5px;background:#101017}select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}.history-tools{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(140px,1fr);gap:0 14px;margin:16px 0}.history-tools label{min-width:0;margin:0 0 12px}.history-tools .button{grid-column:1/-1;justify-self:start;max-width:100%;white-space:normal}.field-hint{display:block;margin-top:6px;font-size:12px;font-weight:400;color:var(--muted)}.history-count{margin:12px 0;font-size:13px;color:var(--muted)}.feedback-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.feedback-item-head strong{min-width:0}.feedback-state{flex:none;padding:4px 8px;border:1px solid #ffffff20;border-radius:999px;color:var(--muted);font-size:12px;line-height:1.4}.feedback-state.replied{background:#b6ff7010;border-color:#b6ff7035;color:var(--lime)}.feedback-state.done{background:#ffffff0b;color:var(--text)}.feedback-meta{display:grid;gap:4px;margin:10px 0 0;color:var(--muted);font-size:12px}.history-more{margin:16px 0 0;width:100%}
     @media(max-width:420px){.history-tools{grid-template-columns:minmax(0,1fr)}.history-tools .button{width:100%;justify-self:stretch}.feedback-item-head{flex-wrap:wrap}}
     @media(max-width:560px){body{padding:14px;display:block}.card{padding:19px 16px}.page-top{gap:10px;flex-wrap:wrap}.page-top .button{padding-inline:0}.actions .button{width:100%}.section-head{align-items:flex-start;flex-wrap:wrap}.section-head .button{min-height:44px}.status-row p{min-width:0;flex-basis:100%}}
-  </style>
+  .brand{display:flex;align-items:center;gap:9px}.brand-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:6px;background:var(--lime);color:#151711;font-size:18px;font-weight:700;line-height:1}.brand>b{margin-left:-9px;color:var(--lime)}.page-top{flex-wrap:nowrap}.page-top .ls-globe{margin-left:auto}@media(max-width:560px){.page-top .brand{display:none}}</style>
 </head>
 <body>
   <main class="card">
-    <div class="page-top"><a class="button quiet" href="index.html">← 回首頁</a><div class="brand">lockspace<b>.</b></div></div>
+    <div class="page-top"><a class="button quiet" href="index.html">← 回首頁</a><div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b></div></div>
     <h1>問題回饋</h1>
     <p class="muted">登入會員可以提交意見與詳細內容，管理員會在後台查看。</p>
     <p class="muted">我們每天都會檢查使用者回饋和錯誤回報，發現問題會盡快修正，更新時不會中斷服務。</p>
@@ -73,7 +73,7 @@
     </section>
   </main>
 
-  <script src="i18n-runtime.js?v=a654f3c28e"></script>
+  <script src="i18n-runtime.js?v=a746871723"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     import { initializeApp, getAuth, onAuthStateChanged, readMemberProfile, getFirestore, collection, doc, getDocs, setDoc, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";

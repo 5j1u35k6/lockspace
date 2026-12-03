@@ -43,3 +43,15 @@ test('bump rules: patch, minor and major reset the lower numbers', () => {
   assert.throws(() => nextVersion('0.40', 'patch'));
   assert.throws(() => nextVersion('0.40.0', 'hotfix'));
 });
+
+test('release notes members see stay short: at most 2 lines of 40 characters each', () => {
+  const app = read('app.js');
+  const shown = Number(/const RELEASES_SHOWN = (\d+);/.exec(app)[1]);
+  const entries = [...app.matchAll(/\{ version: ?"(\d+\.\d+\.\d+)", date: ?"[^"]+", changes: ?(\[[^\n]*?\]) \}/g)].slice(0, shown);
+  assert.equal(entries.length, shown);
+  for (const [, v, list] of entries) {
+    const changes = JSON.parse(list);
+    assert.ok(changes.length <= 2, `${v} has ${changes.length} lines`);
+    for (const change of changes) assert.ok([...change].length <= 40, `${v}: "${change}" is ${[...change].length} characters (max 40)`);
+  }
+});

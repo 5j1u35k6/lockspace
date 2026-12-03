@@ -587,3 +587,34 @@ html.install-gate .install-gate-screen { display: flex; min-height: 100dvh; alig
 .push-ask strong { font-size: 19px; }
 .push-ask p { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .push-ask .button { width: 100%; }
+
+/* One pop-up style everywhere (v4.9.6): same header, same round × close, and on phones every pop-up
+   is a bottom sheet so its buttons sit under the thumb. */
+:is(.modal-dialog, .guide-dialog, .language-dialog, .calendar-dialog) { border: 1px solid #ffffff1f; border-radius: 16px; background: var(--panel); color: var(--text); box-shadow: 0 24px 80px #000a; }
+:is(.modal-dialog, .guide-dialog, .language-dialog, .calendar-dialog)::backdrop { background: #000c; }
+:is(.modal-head, .guide-head, .language-dialog-head) { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 10px 10px 10px 18px; border-bottom: 1px solid #ffffff16; background: var(--panel); }
+:is(.modal-head, .guide-head) > strong, .language-dialog-head h2 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.35; }
+/* The close button keeps its word for screen readers but shows a round ×. */
+:is(.modal-head, .guide-head, .language-dialog-head) > .button:last-child { position: relative; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid #ffffff1c; border-radius: 50%; background: #ffffff0a; color: transparent; font-size: 0; overflow: hidden; }
+:is(.modal-head, .guide-head, .language-dialog-head) > .button:last-child::before { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; background: linear-gradient(45deg, transparent calc(50% - 1px), var(--text) calc(50% - 1px), var(--text) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(-45deg, transparent calc(50% - 1px), var(--text) calc(50% - 1px), var(--text) calc(50% + 1px), transparent calc(50% + 1px)); }
+/* A tap opens the dialog with focus on its first button; only keyboard focus should draw the ring. */
+dialog :focus:not(:focus-visible) { outline: none; }
+.modal-dialog { overflow: auto; overscroll-behavior: contain; max-height: calc(100dvh - 32px); }
+.modal-actions { position: sticky; bottom: 0; z-index: 1; padding-top: 12px; background: var(--panel); }
+@media (max-width: 640px) {
+  dialog:is(.modal-dialog, .guide-dialog, .language-dialog, .calendar-dialog) { width: 100%; max-width: 100%; max-height: min(88dvh, 100dvh - 24px); margin: auto 0 0; border-width: 1px 0 0; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); overflow: auto; }
+  dialog:is(.modal-dialog, .guide-dialog, .language-dialog, .calendar-dialog)[open] { animation: sheet-up .18s cubic-bezier(.2, .8, .2, 1); }
+  dialog:is(.modal-dialog, .guide-dialog, .language-dialog, .calendar-dialog)::before { content: ""; position: sticky; top: 0; z-index: 3; display: block; width: 38px; height: 4px; margin: 8px auto -12px; border-radius: 2px; background: #ffffff30; }
+  .modal-actions { padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); }
+  .modal-actions > .button { flex: 1 1 auto; min-height: 48px; }
+}
+@keyframes sheet-up { from { transform: translateY(28px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { dialog[open] { animation: none !important; } }
+/* Task page on phones: one header row (back on the left, language on the right) so the task starts higher. */
+@media (max-width: 780px) {
+  #taskPage > .topbar { flex-direction: row; align-items: center; min-height: 44px; padding-right: 56px; }
+  #taskPage > .topbar .brand { display: none; }
+}
+/* Every consent checkbox: a lime box beside its text, the whole row tappable. */
+.check-row, .lock-proof-upload label.check-row { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; line-height: 1.55; cursor: pointer; }
+.check-row input[type="checkbox"] { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; border: 0; accent-color: var(--lime); }

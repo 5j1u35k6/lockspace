@@ -51,6 +51,16 @@
     // Pressing Escape or a dialog closing itself fires "close"; the observer also sees it, this is just a safety net.
     document.addEventListener("close", sync, true);
     document.addEventListener("toggle", sync, true);
+    // Tapping the dimmed area above a bottom sheet closes it, through its own close button so the page can tidy up.
+    // Only sheets marked data-light-dismiss (nothing typed in them can be lost).
+    document.addEventListener("click", event => {
+      const dialog = event.target;
+      if (!(dialog instanceof HTMLDialogElement) || !dialog.open || !dialog.hasAttribute("data-light-dismiss")) return;
+      const box = dialog.getBoundingClientRect();
+      if (event.clientY >= box.top && event.clientY <= box.bottom && event.clientX >= box.left && event.clientX <= box.right) return;
+      const close = dialog.querySelector(":is(.modal-head, .guide-head, .language-dialog-head) > .button:last-child");
+      if (close) close.click(); else dialog.close();
+    });
   }
 
   window.LockspaceScrollLock = { sync, isLocked: () => locked };
