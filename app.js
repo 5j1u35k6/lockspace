@@ -1,17 +1,17 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.0.1";
-    import { createOnboarding } from "./onboarding.js?v=6.0.1";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.0.1";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.0.2";
+    import { createOnboarding } from "./onboarding.js?v=6.0.2";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.0.2";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.0.1";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.0.1";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.0.2";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.0.2";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.0.1";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.0.2";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=6.0.1";
-    import { pushSettingsText } from "./push-events.js?v=6.0.1";
-    import { ageRejectText } from "./age-check.js?v=6.0.1";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.0.1";
+    import { createPushSettings } from "./push-settings.js?v=6.0.2";
+    import { pushSettingsText } from "./push-events.js?v=6.0.2";
+    import { ageRejectText } from "./age-check.js?v=6.0.2";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.0.2";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -163,8 +163,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.0.1";
+    const APP_VERSION = "6.0.2";
     const RELEASE_NOTES = [
+      { version:"6.0.2", date:"2026-12-03", changes:["首頁倒數改成即時跑秒的計時器"] },
       { version:"6.0.1", date:"2026-12-03", changes:["App 與推播圖示換成 Lockspace logo"] },
       { version:"6.0.0", date:"2026-12-03", changes:["生日查驗未通過時，會顯示原因。"] },
       { version:"5.1.1", date:"2026-12-03", changes:["任務頁可直接切換方式，持鑰者頁加入功能列"] },
@@ -1434,11 +1435,34 @@
       const zone = clock.timeZone, done = streakStatus(clock.streak, localDate(zone)).state === "done";
       const minutes = minutesUntilMidnight(zone);
       box.classList.toggle("done", done);
-      document.getElementById("taskTileRing").setAttribute("stroke-dasharray", `${done ? 100 : Math.max(1, Math.round(minutes / 14.4))} 100`);
-      document.getElementById("taskTileTime").textContent = done ? "✓" : streakTimeLeft(minutes);
       document.getElementById("taskTileState").textContent = done ? homeTileText("done") : homeTileText("todo");
       box.title = homeTileText("left").replace("{time}", streakTimeLeft(minutes));
+      tickHomeCountdown();
     }
+    // The today ring counts down to the day rollover second by second (HH:MM:SS) while nothing is submitted (6.0.2).
+    function secondsUntilMidnight(zone, now = new Date()) {
+      // Time zones in use are whole-minute offsets, so the local second equals the UTC second.
+      return Math.max(0, minutesUntilMidnight(zone, now) * 60 - now.getUTCSeconds());
+    }
+    function homeCountdownText(seconds) {
+      const pad = value => String(value).padStart(2, "0");
+      return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
+    }
+    var countdownDay = ""; // var: renderHomeTiles can run before this line during start-up
+    function tickHomeCountdown() {
+      const box = document.getElementById("taskTileStatus");
+      if (!box || box.classList.contains("hidden")) return;
+      const done = box.classList.contains("done"), zone = state.clock?.timeZone;
+      const seconds = done ? 0 : secondsUntilMidnight(zone);
+      const time = document.getElementById("taskTileTime"), text = done ? "✓" : homeCountdownText(seconds);
+      if (time.textContent !== text) time.textContent = text;
+      document.getElementById("taskTileRing").setAttribute("stroke-dasharray", `${done ? 100 : Math.max(0.5, seconds / 864).toFixed(2)} 100`);
+      // At the rollover refresh the streak card once so "done" flips back to "to do" for the new day.
+      const today = localDate(zone);
+      if (countdownDay && countdownDay !== today) { countdownDay = today; renderStreakCard(); return; }
+      countdownDay = today;
+    }
+    setInterval(() => { if (!document.hidden && state.member) tickHomeCountdown(); }, 1000);
     document.getElementById("languageSelect")?.addEventListener("change", renderHomeTiles);
     // Size the home tiles to the screen (4.9.1). CSS 100dvh is not trusted: in Android home-screen apps it can report the
     // whole screen including the status and navigation bars, which pushed the tiles below the bottom edge. Instead measure
