@@ -1,0 +1,11 @@
+{
+  "name": "lockspace-maintenance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "digest": "node digest.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0"
+  }
+}
