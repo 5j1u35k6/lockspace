@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png?v=3">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="dd03a5c0e2">
+  <meta name="translations-version" content="9569803fee">
   <link rel="icon" href="public/favicon.svg?v=3" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -176,7 +176,7 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <a href="index.html#me"><span class="ui-icon icon-user" aria-hidden="true"></span><span data-kh="我的">我的</span></a>
   </nav>
   <script src="scroll-lock.js?v=4.6.6"></script>
-  <script src="i18n-runtime.js?v=dd03a5c0e2"></script>
+  <script src="i18n-runtime.js?v=9569803fee"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
@@ -456,7 +456,7 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
         const url=inviteUrl(location,item.code);
         return `<div class="item"><p class="muted">${esc(copy("有效至 {date}",{date:formatDay(item.expiresAt)}))}</p><div class="invite-link"><input readonly value="${esc(url)}" aria-label="invite link">${navigator.share?`<button class="button primary" type="button" data-action="share-invite" data-url="${esc(url)}"><span class="ui-icon icon-share" aria-hidden="true"></span>${esc(copy("分享"))}</button>`:""}<button class="button" type="button" data-action="copy-invite" data-url="${esc(url)}">${esc(copy("複製"))}</button><button class="button quiet" type="button" data-action="revoke-invite" data-code="${esc(item.code)}">${esc(copy("撤回"))}</button></div></div>`;
       }).join("");
-      $("wearerTasks").innerHTML=state.wearerTasks.length?state.wearerTasks.map(task=>taskItem(task,task.status==="assigned"?[["mark-done","回報完成","primary"]]:[])).join(""):`<p class="muted">${esc(copy("目前沒有任務。"))}</p>`;
+      $("wearerTasks").innerHTML=state.wearerTasks.length?state.wearerTasks.map(task=>taskItem(task,task.status==="assigned"?[["mark-done","回報完成","primary"]]:task.status==="done"?[]:[["delete-task","刪除","quiet"]])).join(""):`<p class="muted">${esc(copy("目前沒有任務。"))}</p>`;
     }
     function taskItem(task,actions){
       const label=TASK_STATUS[task.status]||task.status;
@@ -484,7 +484,7 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
               :`<figure><div class="missing">${esc(day.date)}<br>${esc(copy("沒有提交"))}</div></figure>`).join("")}</div>
              <div class="actions"><button class="button" type="button" data-action="load-more-history" data-index="${index}">${esc(copy("載入更早的紀錄"))}</button></div>`
           :`<div class="actions" style="justify-content:flex-start"><button class="button" type="button" data-action="load-history" data-index="${index}">${esc(copy("載入驗證紀錄"))}</button></div>`;
-        const tasks=link.tasks.length?link.tasks.map(task=>taskItem(task,task.status==="assigned"?[["cancel-task","取消任務","quiet"]]:task.status==="done"?[["approve-task","通過","primary"],["reject-task","不通過",""]]:[])).join(""):`<p class="muted">${esc(copy("目前沒有任務。"))}</p>`;
+        const tasks=link.tasks.length?link.tasks.map(task=>taskItem(task,task.status==="assigned"?[["edit-task","編輯","quiet"],["cancel-task","取消任務","quiet"]]:task.status==="done"?[["approve-task","通過","primary"],["reject-task","不通過",""]]:[["delete-task","刪除","quiet"]])).join(""):`<p class="muted">${esc(copy("目前沒有任務。"))}</p>`;
         return `<article class="wearer"><div class="item-head"><h3>${esc(link.wearerName)}</h3><button class="button danger" type="button" data-action="end-held-link" data-index="${index}">${esc(copy("解除"))}</button></div>
           <h3 style="margin-top:14px">${esc(copy("近 {days} 天驗證紀錄",{days:link.historyDays}))}</h3>${link.historyState?`<p class="status ${link.historyState==="error"?"error":""}">${esc(copy(link.historyState==="error"?"無法讀取驗證紀錄。":"正在讀取…"))}</p>`:""}${history}
           <h3 style="margin-top:18px">${esc(copy("指派任務"))}</h3>
@@ -561,6 +561,26 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
           await run(()=>optimisticTask(state.wearerTasks.find(t=>t.id===button.dataset.task),{status:"done",completedAt:new Date().toISOString()},renderWearer));break;
         case "cancel-task": case "approve-task": case "reject-task":
           await run(()=>optimisticTask(heldTask(button.dataset.task),{status:{"cancel-task":"cancelled","approve-task":"approved","reject-task":"rejected"}[action],reviewedAt:new Date().toISOString()},renderHeld));break;
+        // v6.3.0: the keyholder rewords an open task; either side clears a finished or cancelled one.
+        case "edit-task":{
+          const task=heldTask(button.dataset.task);if(!task)break;
+          const value=prompt(copy("修改任務內容（2–300 字）："),task.instruction||"");if(value===null)break;
+          const instruction=String(value).trim();
+          if(instruction.length<2||instruction.length>300){alert(copy("修改任務內容（2–300 字）："));break}
+          if(instruction!==task.instruction)await run(()=>optimisticTask(task,{instruction},renderHeld));
+          break;
+        }
+        case "delete-task":{
+          const task=heldTask(button.dataset.task)||state.wearerTasks.find(t=>t.id===button.dataset.task);
+          if(!task||!confirm(copy("刪除這個任務？")))break;
+          await run(async()=>{
+            await deleteDoc(doc(db,"keyholderTasks",task.id));
+            for(const item of state.held)item.tasks=item.tasks.filter(t=>t.id!==task.id);
+            state.wearerTasks=state.wearerTasks.filter(t=>t.id!==task.id);
+            renderHeld();renderWearer();
+          });
+          break;
+        }
         case "load-history": await loadHistory(link,HISTORY_DAYS);break;
         case "load-more-history": await loadHistory(link,link.historyDays+HISTORY_DAYS);break;
       }

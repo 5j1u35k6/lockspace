@@ -2,6 +2,7 @@
 // Chinese, which is the source text (the keys) and needs no lookup.
 export const KH_TEXT = {
   en: {
+    "編輯": "Edit", "刪除": "Delete", "修改任務內容（2–300 字）：": "Edit the task (2–300 characters):", "刪除這個任務？": "Delete this task?",
     "← 回首頁": "← Home", "登出": "Sign out", "持鑰者": "Keyholder",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "A wearer can invite one trusted keyholder. The keyholder can see the wearer's verification history and assign tasks.",
     "接受邀請，成為持鑰者": "Accept and become keyholder", "登入": "Sign in", "建立持鑰者帳號": "Create keyholder account",
@@ -51,6 +52,7 @@ export const KH_TEXT = {
     "建立帳號失敗，請稍後再試。": "Could not create the account. Try again later.", "登入失敗，請稍後再試。": "Sign-in failed. Try again later."
   },
   ja: {
+    "編輯": "編集", "刪除": "削除", "修改任務內容（2–300 字）：": "タスク内容を編集（2〜300文字）：", "刪除這個任務？": "このタスクを削除しますか？",
     "← 回首頁": "← ホーム", "登出": "ログアウト", "持鑰者": "キーホルダー",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "装着者は信頼できるキーホルダーを1人招待できます。キーホルダーは装着者の認証履歴を確認し、タスクを指示できます。",
     "接受邀請，成為持鑰者": "招待を受けてキーホルダーになる", "登入": "ログイン", "建立持鑰者帳號": "キーホルダーアカウントを作成",
@@ -100,6 +102,7 @@ export const KH_TEXT = {
     "建立帳號失敗，請稍後再試。": "アカウントを作成できませんでした。しばらくしてから再試行してください。", "登入失敗，請稍後再試。": "ログインに失敗しました。しばらくしてから再試行してください。"
   },
   ko: {
+    "編輯": "편집", "刪除": "삭제", "修改任務內容（2–300 字）：": "과제 내용 수정 (2–300자):", "刪除這個任務？": "이 과제를 삭제할까요?",
     "← 回首頁": "← 홈", "登出": "로그아웃", "持鑰者": "키홀더",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "착용자는 신뢰하는 키홀더 한 명을 초대할 수 있습니다. 키홀더는 착용자의 인증 기록을 보고 과제를 지시할 수 있습니다.",
     "接受邀請，成為持鑰者": "초대를 수락하고 키홀더 되기", "登入": "로그인", "建立持鑰者帳號": "키홀더 계정 만들기",
@@ -149,6 +152,7 @@ export const KH_TEXT = {
     "建立帳號失敗，請稍後再試。": "계정을 만들 수 없습니다. 잠시 후 다시 시도하세요.", "登入失敗，請稍後再試。": "로그인에 실패했습니다. 잠시 후 다시 시도하세요."
   },
   vi: {
+    "編輯": "Sửa", "刪除": "Xóa", "修改任務內容（2–300 字）：": "Sửa nội dung nhiệm vụ (2–300 ký tự):", "刪除這個任務？": "Xóa nhiệm vụ này?",
     "← 回首頁": "← Trang chủ", "登出": "Đăng xuất", "持鑰者": "Người giữ chìa khóa",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "Người đeo có thể mời một người giữ chìa khóa đáng tin cậy. Người giữ chìa khóa xem được lịch sử xác minh của người đeo và giao nhiệm vụ.",
     "接受邀請，成為持鑰者": "Chấp nhận và trở thành người giữ chìa khóa", "登入": "Đăng nhập", "建立持鑰者帳號": "Tạo tài khoản người giữ chìa khóa",
@@ -198,6 +202,7 @@ export const KH_TEXT = {
     "建立帳號失敗，請稍後再試。": "Không tạo được tài khoản. Vui lòng thử lại sau.", "登入失敗，請稍後再試。": "Đăng nhập không thành công. Vui lòng thử lại sau."
   },
   ms: {
+    "編輯": "Sunting", "刪除": "Padam", "修改任務內容（2–300 字）：": "Sunting tugasan (2–300 aksara):", "刪除這個任務？": "Padam tugasan ini?",
     "← 回首頁": "← Laman utama", "登出": "Log keluar", "持鑰者": "Pemegang kunci",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "Pemakai boleh menjemput seorang pemegang kunci yang dipercayai. Pemegang kunci boleh melihat sejarah pengesahan pemakai dan memberi tugasan.",
     "接受邀請，成為持鑰者": "Terima dan jadi pemegang kunci", "登入": "Log masuk", "建立持鑰者帳號": "Cipta akaun pemegang kunci",
@@ -247,6 +252,7 @@ export const KH_TEXT = {
     "建立帳號失敗，請稍後再試。": "Akaun tidak dapat dicipta. Cuba lagi nanti.", "登入失敗，請稍後再試。": "Log masuk gagal. Cuba lagi nanti."
   },
   fil: {
+    "編輯": "I-edit", "刪除": "Burahin", "修改任務內容（2–300 字）：": "I-edit ang task (2–300 character):", "刪除這個任務？": "Burahin ang task na ito?",
     "← 回首頁": "← Home", "登出": "Mag-sign out", "持鑰者": "Keyholder",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "Maaaring mag-imbita ang nagsusuot ng isang pinagkakatiwalaang keyholder. Makikita ng keyholder ang verification history ng nagsusuot at makapagbibigay ng mga gawain.",
     "接受邀請，成為持鑰者": "Tanggapin at maging keyholder", "登入": "Mag-sign in", "建立持鑰者帳號": "Gumawa ng keyholder account",

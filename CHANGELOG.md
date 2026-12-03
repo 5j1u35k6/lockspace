@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.3.0 — 2026-12-03
+
+- Keyholder page: the keyholder can reword an open task (編輯), and either side can delete a cancelled, approved or rejected task (刪除). Copy added in all 7 languages.
+- Rules: the keyholder may change instruction/dueDate of an assigned task only (2–300 characters); emulator test extended.
+
 ## 6.2.0 — 2026-12-03
 
 - Members: a report that is still open can be withdrawn from the report sheet (撤回檢舉). Reports sent on an earlier visit are found when the sheet opens.
