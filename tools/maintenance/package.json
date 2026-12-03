@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "digest": "node digest.mjs"
+    "digest": "node digest.mjs",
+    "deploy-rules": "node deploy-rules.mjs"
   },
   "dependencies": {
     "firebase-admin": "13.10.0"
