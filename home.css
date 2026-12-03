@@ -179,3 +179,16 @@ dialog.quick-review::backdrop { background: #000; }
 .community-stats-grid span { color: #a3b29d; font-size: 12px; }
 .community-stats-note { display: block; margin-top: 8px; color: #7f8a79; font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { .profile-calendar[aria-busy="true"] .calendar-dots i { animation: none; } }
+
+/* Task page (v5.1.1): the two kinds as a switch at the top, and the safety note with a line icon. */
+.icon-alert { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E"); }
+.task-kind-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-bottom: 14px; padding: 3px; border: 1px solid #ffffff18; border-radius: 13px; background: var(--panel, #151714); }
+.task-kind-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.task-kind-switch button > span:not(.ui-icon) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-kind-switch button.active { background: var(--lime); color: #10150c; }
+.task-kind-done { display: none; }
+.task-kind-switch button.done .task-kind-done { display: inline-block; }
+.callout.task-safety { display: flex; align-items: flex-start; gap: 12px; padding: 14px; }
+.task-safety-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: #f5c56a24; color: #f5c56a; font-size: 21px; }
+.task-safety p { display: grid; gap: 3px; margin: 0; font-size: 13.5px; line-height: 1.55; }
+.task-safety strong { font-size: 14.5px; }

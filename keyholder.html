@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="47060d46ec">
+  <meta name="translations-version" content="8727e36887">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -43,6 +43,25 @@
     /* Instant tap feedback on every control. */
   html{-webkit-tap-highlight-color:transparent}button,a,summary,label{touch-action:manipulation}button:not(:disabled):active,a:active{transform:scale(.97);filter:brightness(1.18)}
 .brand{display:flex;align-items:center;gap:9px}.brand-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:6px;background:var(--lime);color:#151711;font-size:18px;font-weight:700;line-height:1}.brand>b{margin-left:-9px;color:var(--lime)}.push-dialog{border-radius:16px}@media(max-width:640px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}}@media(max-width:560px){.page-top{flex-wrap:nowrap;gap:8px}.page-top>.button.quiet{padding-inline:8px;white-space:nowrap}.page-top .brand{min-width:0}}@media(max-width:560px){.page-top .brand,.page-top .spacer{display:none}.page-top .ls-globe{margin-left:auto}}</style>
+<style>
+/* v5.1.1: member tab bar, borderless page on phones, empty state, share button */
+.ui-icon { display: inline-block; flex: none; width: 1.15em; height: 1.15em; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; vertical-align: -.2em; }
+.icon-home { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M9 22V12h6v10'/%3E%3C/svg%3E"); }
+.icon-verify { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 11.08V12a10 10 0 1 1-5.93-9.14'/%3E%3Cpath d='m9 11 3 3L22 4'/%3E%3C/svg%3E"); }
+.icon-plus { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
+.icon-key { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7.5' cy='15.5' r='5.5'/%3E%3Cpath d='m21 2-9.6 9.6'/%3E%3Cpath d='m15.5 7.5 3 3L22 7l-3-3'/%3E%3C/svg%3E"); }
+.icon-user { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M20 21a8 8 0 0 0-16 0'/%3E%3C/svg%3E"); }
+.icon-share { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='m8.6 13.5 6.8 4M15.4 6.5l-6.8 4'/%3E%3C/svg%3E"); }
+.kh-tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:6px max(8px,calc((100% - 560px)/2)) calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ffffff14;background:#0d0f0cf0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.kh-tabs a{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;min-height:52px;padding:4px 2px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.kh-tabs a>span:not(.ui-icon):not(.kh-plus){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kh-tabs .ui-icon{width:24px;height:24px}.kh-tabs a.active{color:var(--lime)}
+.kh-plus{display:grid;place-items:center;width:50px;height:50px;margin-top:-20px;border-radius:16px;background:var(--lime);color:#10150c;box-shadow:0 6px 20px #b6ff7033}.kh-plus .ui-icon{width:26px;height:26px}
+body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.kh-empty{display:flex;align-items:center;gap:12px;padding:14px;border:1px dashed #ffffff24;border-radius:10px;color:var(--muted);font-size:14px}.kh-empty .ui-icon{width:26px;height:26px;color:var(--lime)}
+.invite-link .button .ui-icon{width:18px;height:18px;margin-right:6px}
+@media(max-width:640px){body{padding:14px 16px}.card{padding:4px 0 0;border:0;background:transparent}body.has-tabs #homeLink{display:none}}
+</style>
 </head>
 <body>
   <main class="card">
@@ -149,8 +168,15 @@
     </section>
   </main>
 
+  <nav id="khTabs" class="kh-tabs hidden" aria-label="main" data-no-translate>
+    <a href="index.html"><span class="ui-icon icon-home" aria-hidden="true"></span><span data-kh="首頁">首頁</span></a>
+    <a href="index.html#verify"><span class="ui-icon icon-verify" aria-hidden="true"></span><span data-kh="驗證">驗證</span></a>
+    <a href="index.html#task" data-kh-label="今日任務" aria-label="今日任務"><span class="kh-plus"><span class="ui-icon icon-plus" aria-hidden="true"></span></span></a>
+    <a class="active" href="keyholder.html" aria-current="page"><span class="ui-icon icon-key" aria-hidden="true"></span><span data-kh="持鑰者">持鑰者</span></a>
+    <a href="index.html#me"><span class="ui-icon icon-user" aria-hidden="true"></span><span data-kh="我的">我的</span></a>
+  </nav>
   <script src="scroll-lock.js?v=4.6.6"></script>
-  <script src="i18n-runtime.js?v=47060d46ec"></script>
+  <script src="i18n-runtime.js?v=8727e36887"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
@@ -177,7 +203,7 @@
       const value=keyholderCopy(window.LockspaceI18n?.language()||"zh-Hant",source);
       return Object.entries(vars).reduce((text,[key,v])=>text.replaceAll(`{${key}}`,String(v)),value);
     }
-    function syncCopy(){document.querySelectorAll("[data-kh]").forEach(el=>{el.textContent=copy(el.dataset.kh)});$("pushTitle").textContent=pushSettingsText(pageLanguage(),"title");$("pushButton").textContent=pushSettingsText(pageLanguage(),"menu");$("pushClose").textContent=pushSettingsText(pageLanguage(),"close");pushSettings.render();void pushSettings.languageChanged();render()}
+    function syncCopy(){document.querySelectorAll("[data-kh]").forEach(el=>{el.textContent=copy(el.dataset.kh)});document.querySelectorAll("[data-kh-label]").forEach(el=>el.setAttribute("aria-label",copy(el.dataset.khLabel)));$("pushTitle").textContent=pushSettingsText(pageLanguage(),"title");$("pushButton").textContent=pushSettingsText(pageLanguage(),"menu");$("pushClose").textContent=pushSettingsText(pageLanguage(),"close");pushSettings.render();void pushSettings.languageChanged();render()}
     document.addEventListener("lockspace-language-updated",syncCopy);
     document.addEventListener("change",event=>{if(event.target.closest("[data-global-language]"))syncCopy()});
     function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c])}
@@ -320,7 +346,9 @@
         if(current!==revision)return;
         if(memberSnap.exists()&&memberSnap.data().deleted!==true)state.member={uid:user.uid,...memberSnap.data()};
         if(keyholderSnap.exists())state.keyholder={uid:user.uid,...keyholderSnap.data()};
-        show($("logoutButton"));
+        // Members sign out from 我的 on the home page; only keyholder-only accounts need it here.
+        show($("logoutButton"),Boolean(state.keyholder&&!state.member));
+        show($("khTabs"),Boolean(state.member));document.body.classList.toggle("has-tabs",Boolean(state.member));
         // Members manage push from 我的帳號 → 推播通知 on the home page; keyholder-only accounts have no
         // home, so they get the same settings from a 推播通知 button here.
         if(state.keyholder&&!state.member){show($("pushButton"));void pushSettings.load(user.uid)}
@@ -419,10 +447,10 @@
       show($("wearerInvite"),!link);
       $("wearerLink").innerHTML=link
         ?`<div class="item"><div class="item-head"><div><h3>${esc(copy("持鑰者：{name}",{name:link.keyholderName}))}</h3><p class="muted">${esc(copy("自 {date} 起",{date:formatDay(link.createdAt)}))}</p></div><button class="button danger" type="button" data-action="end-own-link">${esc(copy("解除持鑰關係"))}</button></div></div>`
-        :`<p class="muted">${esc(copy("目前沒有持鑰者。"))}</p>`;
+        :`<div class="kh-empty"><span class="ui-icon icon-key" aria-hidden="true"></span><span>${esc(copy("目前沒有持鑰者。"))}</span></div>`;
       $("inviteList").innerHTML=state.invites.map(item=>{
         const url=inviteUrl(location,item.code);
-        return `<div class="item"><p class="muted">${esc(copy("有效至 {date}",{date:formatDay(item.expiresAt)}))}</p><div class="invite-link"><input readonly value="${esc(url)}" aria-label="invite link"><button class="button" type="button" data-action="copy-invite" data-url="${esc(url)}">${esc(copy("複製"))}</button><button class="button quiet" type="button" data-action="revoke-invite" data-code="${esc(item.code)}">${esc(copy("撤回"))}</button></div></div>`;
+        return `<div class="item"><p class="muted">${esc(copy("有效至 {date}",{date:formatDay(item.expiresAt)}))}</p><div class="invite-link"><input readonly value="${esc(url)}" aria-label="invite link">${navigator.share?`<button class="button primary" type="button" data-action="share-invite" data-url="${esc(url)}"><span class="ui-icon icon-share" aria-hidden="true"></span>${esc(copy("分享"))}</button>`:""}<button class="button" type="button" data-action="copy-invite" data-url="${esc(url)}">${esc(copy("複製"))}</button><button class="button quiet" type="button" data-action="revoke-invite" data-code="${esc(item.code)}">${esc(copy("撤回"))}</button></div></div>`;
       }).join("");
       $("wearerTasks").innerHTML=state.wearerTasks.length?state.wearerTasks.map(task=>taskItem(task,task.status==="assigned"?[["mark-done","回報完成","primary"]]:[])).join(""):`<p class="muted">${esc(copy("目前沒有任務。"))}</p>`;
     }
@@ -511,6 +539,9 @@
       // Optimistic: show the new task status on tap, restore it if the write is refused.
       const optimisticTask=async(task,fields,render)=>{if(!task)return;const before=Object.fromEntries(Object.keys(fields).map(key=>[key,task[key]]));Object.assign(task,fields);render();try{await updateTask(task.id,fields)}catch(error){Object.assign(task,before);render();throw error}};
       switch(action){
+        case "share-invite":
+          try{await navigator.share({title:"lockspace.",text:copy("成為我在 lockspace 的持鑰者"),url:button.dataset.url})}catch{}
+          break;
         case "copy-invite":
           try{await navigator.clipboard.writeText(button.dataset.url);button.textContent=copy("已複製")}catch{button.previousElementSibling.select()}
           break;

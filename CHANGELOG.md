@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 5.1.1 — 2026-12-03
+
+- Task page (B1): code / location switch as two tabs at the top with a done check; the separate 「改做…」 button is gone. The safety notice is a full-width block with an alert icon and a bold one-line title. The photo picker uses platform line icons (camera, check) instead of emoji and shows the 12 MB limit.
+- Keyholder page (B3): members get the same bottom tab bar as the home (links to index.html#verify / #task / #me, which open that tab); sign-out only shows for keyholder-only accounts; borderless layout on phones; key-icon empty state; invite links get a 分享 button (Web Share) next to 複製.
+
 ## 5.1.0 — 2026-12-03
 
 - Today card shows how members judged your own photo(s) today: 「今天已有 N 人驗證・符合率 X%」, or that it is waiting (E2).
