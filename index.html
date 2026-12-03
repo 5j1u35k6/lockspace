@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
   <meta name="application-version" content="6.0.0">
-  <meta name="translations-version" content="16dc044e71">
+  <meta name="translations-version" content="47413b4269">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=4.9.3">
   <meta name="theme-color" content="#090a09">
@@ -457,19 +457,19 @@
     <header class="topbar"><button id="taskBackButton" class="button quiet" type="button">← 回上一頁</button><div class="brand"><span class="brand-mark">⌑</span>lockspace<span class="brand-dot">.</span></div></header>
     <div class="dashboard-main">
       <section id="taskFlow" class="task-flow">
+        <div class="task-kind-switch" role="group" data-no-translate><button type="button" data-switch-kind="code"><span class="ui-icon icon-hash" aria-hidden="true"></span><span data-v5="kindCode">驗證碼任務</span><span class="ui-icon icon-check task-kind-done" aria-hidden="true"></span></button><button type="button" data-switch-kind="place"><span class="ui-icon icon-pin" aria-hidden="true"></span><span data-v5="kindPlace">指定地點任務</span><span class="ui-icon icon-check task-kind-done" aria-hidden="true"></span></button></div>
         <section class="task-panel">
-          <div class="task-label">TODAY'S VERIFICATION</div>
+          <div class="task-label" data-v5="todayLabel" data-no-translate>今日驗證</div>
           <p id="taskType" class="task-label">驗證任務碼</p>
           <h2 id="taskInstruction">載入今日任務中…</h2>
           <div id="taskCode" class="task-code hidden"></div>
           <p id="taskSubmissionStatus" class="muted hidden" role="status">今天的驗證已送出。</p>
           <button id="retryDailyTask" class="button hidden" type="button">重新載入</button>
-          <button id="switchTaskKind" class="button quiet task-switch" type="button">改選其他驗證方式</button>
         </section>
-        <div class="callout warning"><strong>🔞 僅限年滿 18 歲且自願參與</strong><br>請只在私密、安全、無第三者可見的空間執行。若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。</div>
+        <div class="callout warning task-safety"><span class="task-safety-icon" aria-hidden="true"><span class="ui-icon icon-alert"></span></span><p><strong>僅限年滿 18 歲且自願參與</strong><span>請只在私密、安全、無第三者可見的空間執行。若出現疼痛、暈眩、失去平衡或任何不適，請立即停止並放棄本次任務。</span></p></div>
         <form id="upload" class="upload-panel">
           <div class="section-heading"><h2>提交照片</h2><span class="private-tag">登入會員可見</span></div>
-          <label class="upload-picker">選擇圖片（JPEG、PNG、WebP，12 MB 以內）<input id="photoInput" type="file" data-no-preview accept="image/jpeg,image/png,image/webp"></label>
+          <label class="upload-picker"><span class="visually-hidden">選擇圖片（JPEG、PNG、WebP，12 MB 以內）</span><input id="photoInput" type="file" data-no-preview data-pick-note="size" accept="image/jpeg,image/png,image/webp"></label>
           <figure id="previewFrame" class="preview-frame hidden"><img id="photoPreview" alt="已嵌入浮水印的照片預覽"><figcaption class="muted">LOCKSPACE · 任務驗證浮水印已嵌入</figcaption></figure>
           <label class="check-row"><input id="uploadConsent" type="checkbox"><span>我已年滿 18 歲，是照片中的本人或取得所有入鏡成年人的明確同意，並同意將照片提供給已註冊會員驗證。</span></label>
           <p id="uploadError" class="error hidden" role="alert"></p>

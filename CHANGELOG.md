@@ -24,6 +24,11 @@ Admin console redesign (Major: the admin's main screen is new). Proposal: https:
 - E4 Push history: send-broadcast.mjs writes broadcastLog (text, audience, delivered count); the push tab lists the last 20 with 再用一次.
 - New rules: adminLog (admins create their own records, no edits or deletes), adminStats and broadcastLog (admin read only).
 
+## 5.1.1 — 2026-12-03
+
+- Task page (B1): code / location switch as two tabs at the top with a done check; the separate 「改做…」 button is gone. The safety notice is a full-width block with an alert icon and a bold one-line title. The photo picker uses platform line icons (camera, check) instead of emoji and shows the 12 MB limit.
+- Keyholder page (B3): members get the same bottom tab bar as the home (links to index.html#verify / #task / #me, which open that tab); sign-out only shows for keyholder-only accounts; borderless layout on phones; key-icon empty state; invite links get a 分享 button (Web Share) next to 複製.
+
 ## 5.1.0 — 2026-12-03
 
 - Today card shows how members judged your own photo(s) today: 「今天已有 N 人驗證・符合率 X%」, or that it is waiting (E2).
