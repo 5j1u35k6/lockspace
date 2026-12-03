@@ -1,17 +1,17 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.0.2";
-    import { createOnboarding } from "./onboarding.js?v=6.0.2";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.0.2";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.0.3";
+    import { createOnboarding } from "./onboarding.js?v=6.0.3";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.0.3";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.0.2";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.0.2";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.0.3";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.0.3";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.0.2";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.0.3";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=6.0.2";
-    import { pushSettingsText } from "./push-events.js?v=6.0.2";
-    import { ageRejectText } from "./age-check.js?v=6.0.2";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.0.2";
+    import { createPushSettings } from "./push-settings.js?v=6.0.3";
+    import { pushSettingsText } from "./push-events.js?v=6.0.3";
+    import { ageRejectText } from "./age-check.js?v=6.0.3";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.0.3";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -163,8 +163,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.0.2";
+    const APP_VERSION = "6.0.3";
     const RELEASE_NOTES = [
+      { version:"6.0.3", date:"2026-12-03", changes:["頁面最底下的文字不再被功能列擋住"] },
       { version:"6.0.2", date:"2026-12-03", changes:["首頁倒數改成即時跑秒的計時器"] },
       { version:"6.0.1", date:"2026-12-03", changes:["App 與推播圖示換成 Lockspace logo"] },
       { version:"6.0.0", date:"2026-12-03", changes:["生日查驗未通過時，會顯示原因。"] },
