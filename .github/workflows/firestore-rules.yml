@@ -1,0 +1,28 @@
+name: Deploy Firestore rules
+# Publishes firestore.rules whenever it changes on main, so merged rule changes go live without the
+# Firebase console. Uses the same FIREBASE_SERVICE_ACCOUNT secret as the admin hosting deploy.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'firestore.rules'
+      - '.github/workflows/firestore-rules.yml'
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy rules
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@15.37.0 deploy --only firestore:rules --project lockspace-19edc --non-interactive
