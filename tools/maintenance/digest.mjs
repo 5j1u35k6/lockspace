@@ -70,6 +70,49 @@ digest.publicStats = await safe("publicStats", async () => {
   return stats;
 });
 
+// ID photos are deleted when an admin decides; this catches any that were left behind (the admin
+// console's 清除已查驗證件照 button was removed in v6.0.0). Ids only, then the account's review status.
+digest.removedReviewedProofs = await safe("reviewedProofs", async () => {
+  const proofs = await db.collection("birthProofs").select().get();
+  if (proofs.empty) return 0;
+  const ids = proofs.docs.map(item => item.id);
+  const accounts = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const group = ids.slice(i, i + 100);
+    const [members, keyholders] = await Promise.all([
+      db.getAll(...group.map(id => db.collection("members").doc(id))),
+      db.getAll(...group.map(id => db.collection("keyholders").doc(id)))
+    ]);
+    group.forEach((id, index) => accounts.push({ id, member: members[index], keyholder: keyholders[index] }));
+  }
+  const decided = snapshot => snapshot.exists && ["approved", "rejected"].includes(snapshot.data().verification?.status);
+  const stale = accounts.filter(({ member, keyholder }) => (member.exists || keyholder.exists) && (!member.exists || decided(member)) && (!keyholder.exists || decided(keyholder)));
+  await Promise.all(stale.map(({ id }) => db.collection("birthProofs").doc(id).delete()));
+  return stale.length;
+});
+
+// Admin stats tab (v6.0.0): per Taipei day for the last 14 days (yesterday back; the tab compares two weeks), new 18+ review uploads
+// (signups and re-uploads), submissions, votes and reports. ISO strings compare in time order, and a
+// Taipei day runs from 16:00 UTC the day before. 56 count queries, admins read the one document.
+const taipeiDayStartIso = date => new Date(`${date}T00:00:00+08:00`).toISOString();
+const nextDate = date => new Date(new Date(`${date}T00:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
+const between = (ref, field, date) => ref.where(field, ">=", taipeiDayStartIso(date)).where(field, "<", taipeiDayStartIso(nextDate(date)));
+digest.adminStats = await safe("adminStats", async () => {
+  const dates = Array.from({ length: 14 }, (_, index) => taipeiDate(index - 14));
+  const days = await Promise.all(dates.map(async date => {
+    const [signups, submissions, votes, reports] = await Promise.all([
+      count(between(db.collection("members"), "verification.submittedAt", date)),
+      count(db.collection("submissions").where("submittedDate", "==", date)),
+      count(between(db.collection("reviews"), "createdAt", date)),
+      count(between(db.collection("reports"), "createdAt", date))
+    ]);
+    return { date, signups, submissions, votes, reports };
+  }));
+  const stats = { days, updatedAt: now.toISOString() };
+  await db.collection("adminStats").doc("daily").set(stats);
+  return stats;
+});
+
 const publicKey = fs.readFileSync(new URL("./digest-public.pem", import.meta.url), "utf8");
 const box = JSON.stringify(encryptDigest(JSON.stringify(digest, null, 2), publicKey));
 fs.writeFileSync(process.env.DIGEST_OUT || "digest.enc.json", box);
@@ -77,5 +120,5 @@ fs.writeFileSync(process.env.DIGEST_OUT || "digest.enc.json", box);
 // cannot download artifacts.
 // Hex, not base64: GitHub masks any substring that equals a secret, which base64 text can hit.
 console.log(`DIGEST:${Buffer.from(box).toString("hex")}`);
-const failed = [digest.feedback, digest.openFeedback, digest.clientErrors, ...Object.values(digest.queues), digest.removedOldErrors, digest.publicStats].filter(part => part?.error).length;
+const failed = [digest.feedback, digest.openFeedback, digest.clientErrors, ...Object.values(digest.queues), digest.removedOldErrors, digest.publicStats, digest.adminStats, digest.removedReviewedProofs].filter(part => part?.error).length;
 console.log(`Encrypted digest written (${failed} part(s) failed to load).`);

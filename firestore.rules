@@ -765,6 +765,34 @@ service cloud.firestore {
         );
     }
 
+    // Admin console (v6.0.0). One record per review or removal, so admins can see who decided what
+    // and when. Admins add their own records only; nobody edits or deletes them from a client.
+    match /adminLog/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["action", "targetId", "targetName", "reason", "byUid", "byName", "at"])
+        && request.resource.data.keys().hasAll(["action", "targetId", "byUid", "at"])
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 40
+        && request.resource.data.targetId is string
+        && request.resource.data.targetId.size() <= 128
+        && (!("targetName" in request.resource.data) || (request.resource.data.targetName is string && request.resource.data.targetName.size() <= 80))
+        && (!("reason" in request.resource.data) || (request.resource.data.reason is string && request.resource.data.reason.size() <= 300))
+        && (!("byName" in request.resource.data) || (request.resource.data.byName is string && request.resource.data.byName.size() <= 80))
+        && request.resource.data.at is string;
+      allow update, delete: if false;
+    }
+
+    // Admin stats tab (v6.0.0): daily counts for the last 7 days, written by the nightly maintenance
+    // job (Admin SDK). Broadcast history: one record per admin push, written by send-broadcast.mjs.
+    match /adminStats/{statId} {
+      allow read: if isAdmin();
+    }
+    match /broadcastLog/{entryId} {
+      allow read: if isAdmin();
+    }
+
     // Landing-page community numbers (v5.1.0), written by the nightly maintenance job with the
     // Admin SDK. Aggregate counts only, no member data; anyone can read them, no client writes.
     match /publicStats/{statId} {
