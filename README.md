@@ -29,7 +29,7 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
 ### 連續紀錄提醒 (streaks, time zones and push reminders)
 
 - Lockspace runs on Taipei time (UTC+8) for every member. Streaks live in `memberStreaks/{uid}` (helpers in `streak.js`); the `timeZone` field is fixed to `Asia/Taipei` by the rules. Until the new `firestore.rules` are deployed the streak card stays hidden.
-- Publish rules after merging: Firebase console → Firestore → Rules, or `firebase deploy --only firestore:rules`.
+- Rules publish automatically when `firestore.rules` changes on main (`.github/workflows/firestore-rules.yml`, same `FIREBASE_SERVICE_ACCOUNT` secret); run it by hand with "Run workflow", or use Firebase console → Firestore → Rules.
 - Push reminders are off until configured:
   1. `npx web-push generate-vapid-keys`.
   2. Put the public key in `PUSH_PUBLIC_KEY` in `index.html`.
