@@ -2,6 +2,28 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.0.0 — 2026-12-03
+
+Admin console redesign (Major: the admin's main screen is new). Proposal: https://claude.ai/artifact/HhcS1gopWrR7r6K1GbjojB — all 17 items.
+
+- A1 Inbox home: one list of birth-date checks, lock-wearing proofs, reports, task ideas and feedback with counts and the longest wait; rows waiting over 24 hours turn amber; 「今天都處理完了」 when empty.
+- A2 Tabs 待辦 / 會員 / 檢舉 / 推播 / 統計: a bottom bar on phones, a sticky bar on desktop; ideas and feedback open from the inbox (with a back button and browser history).
+- A3 Member cards with status chips and horizontally scrolling filter chips (counts on the ones that need work); tapping a card opens a detail sheet with profile, ID check, lock-proof actions, history, and stop/delete at the bottom.
+- B1 Header keeps three icon buttons: refresh, admin push (lime when on), and 更多 (member site, 立即刪除設定, all history, log out). 發送推播 moved to the 推播 tab.
+- B2 Rejecting a birth-date check needs a reason (unclear / mismatch / underage / invalid, age-check.js), saved as verification.rejectReason; the member review page and keyholder.html show it in 7 languages.
+- B3 New sheets use the same bottom-sheet style, round × and swipe-to-close as the member app.
+- C1 The age is worked out on Taipei's date; under 18 (or no birth date) shows a red full-width notice and 通過 stays off (also checked inside the transaction).
+- C2 Review sheets: photo first, then what to compare (large 紙條應寫 date for lock proofs), with the buttons fixed at the bottom; double-tap zooms the photo. The report 已查看 checkbox stays.
+- C3 Decisions update the list locally instead of re-reading every member; 「N 分鐘前更新」, pull down to refresh on phones, and a fresh read when the app returns after 10+ minutes.
+- C4 Push tab: live lock-screen preview, 測試／全部會員 switch (test by default) and 「送給 N 位會員」 from the subscription count.
+- D1 Removed 清除已查驗證件照 (the nightly maintenance job now deletes ID photos left behind after a decision); 列表全部要求補傳 moved to the member tab's ⋯ menu with the affected count; 立即刪除設定 moved to 更多.
+- D2 Skin tone and body type left the list (detail sheet only). D3 「舊版已處理」 only appears while such old reports exist.
+- E1 Sequential review: tapping 生日查驗 or 配戴證明 in the inbox walks through pending accounts oldest first, moves on after each decision, 略過 to skip, progress 2 / 3, and a summary at the end.
+- E2 Stats tab: last 7 days of new review uploads, submissions, votes and reports with sparklines and the change from the week before (adminStats/daily, 14 days of count queries by the nightly digest), plus the current average wait.
+- E3 Admin history: adminLog records every review, lock-proof request, deactivation and removal (who, when, reason); per member in the detail sheet, last 30 days under 更多.
+- E4 Push history: send-broadcast.mjs writes broadcastLog (text, audience, delivered count); the push tab lists the last 20 with 再用一次.
+- New rules: adminLog (admins create their own records, no edits or deletes), adminStats and broadcastLog (admin read only).
+
 ## 5.1.0 — 2026-12-03
 
 - Today card shows how members judged your own photo(s) today: 「今天已有 N 人驗證・符合率 X%」, or that it is waiting (E2).

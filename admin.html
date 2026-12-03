@@ -6,7 +6,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="application-version" content="5.1.0">
+  <meta name="application-version" content="6.0.0">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="admin.webmanifest?v=4.9.3">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
@@ -25,7 +25,44 @@
     #reportReviewDialog{max-height:90dvh;overflow:auto}#reportReviewDialog>.proof-head{position:sticky;top:0;z-index:1;background:var(--panel)}.report-review-body{padding:16px}.report-review-body>img{display:block;width:100%;max-height:50dvh;object-fit:contain;background:#090a09}.report-review-body>#reportTaskDetails{white-space:pre-line;overflow-wrap:anywhere}.report-reason-card{padding:14px 0;border-bottom:1px solid var(--line)}.report-reason-card p{white-space:pre-wrap;overflow-wrap:anywhere}.report-reason-card .row-actions{margin-top:12px}.report-read-confirm{display:flex;align-items:center;gap:10px;min-height:44px}.report-read-confirm input{width:20px;height:20px;min-height:0;margin:0;flex:none}.report-review-body .button{min-height:44px}
     /* Instant tap feedback on every control. */
     html{-webkit-tap-highlight-color:transparent}button,a,summary,label{touch-action:manipulation}button:not(:disabled):active,a:active{transform:scale(.97);filter:brightness(1.18)}
-  .brand{display:flex;align-items:center;gap:9px}.brand-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:6px;background:var(--lime);color:#151711;font-size:18px;font-weight:700;line-height:1}.brand>b{margin-left:-9px;color:var(--lime)}@media(max-width:700px){.top .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.top .actions>.button{min-height:44px;padding:8px 6px;font-size:13px;line-height:1.25;text-align:center}}dialog{border-radius:16px;box-shadow:0 24px 80px #000a}dialog::backdrop{background:#000c}.proof-head{min-height:60px;padding:10px 10px 10px 16px}.proof-head>.button:last-child{position:relative;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;color:transparent;font-size:0;overflow:hidden}.proof-head>.button:last-child::before{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:var(--text);font-size:24px;line-height:1}dialog :focus:not(:focus-visible){outline:none}@media(max-width:640px){dialog{width:100%;max-width:100%;max-height:min(90dvh,100dvh - 24px);margin:auto 0 0;border-width:1px 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);overflow:auto}dialog[open]{animation:sheet-up .18s cubic-bezier(.2,.8,.2,1)}}@keyframes sheet-up{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}@media(max-width:700px){#memberRows tr[data-member-row]:not(.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;margin-bottom:8px;cursor:pointer}#memberRows tr[data-member-row]:not(.open) td:nth-child(n+4){display:none}#memberRows tr[data-member-row]:not(.open) td:nth-child(2){grid-column:auto}#memberRows tr[data-member-row]:not(.open) .cell-label{display:none}#memberRows tr[data-member-row] td:nth-child(3)::after{content:"▾";display:inline-block;margin-left:8px;color:var(--muted);transition:transform .15s}#memberRows tr[data-member-row].open td:nth-child(3)::after{transform:rotate(180deg)}#memberRows tr[data-member-row]:not(.open):active{background:#ffffff08}}</style>
+  .brand{display:flex;align-items:center;gap:9px}.brand-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:6px;background:var(--lime);color:#151711;font-size:18px;font-weight:700;line-height:1}.brand>b{margin-left:-9px;color:var(--lime)}@media(max-width:700px){.top .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.top .actions>.button{min-height:44px;padding:8px 6px;font-size:13px;line-height:1.25;text-align:center}}dialog{border-radius:16px;box-shadow:0 24px 80px #000a}dialog::backdrop{background:#000c}.proof-head{min-height:60px;padding:10px 10px 10px 16px}.proof-head>.button:last-child{position:relative;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;color:transparent;font-size:0;overflow:hidden}.proof-head>.button:last-child::before{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:var(--text);font-size:24px;line-height:1}dialog :focus:not(:focus-visible){outline:none}@media(max-width:640px){dialog{width:100%;max-width:100%;max-height:min(90dvh,100dvh - 24px);margin:auto 0 0;border-width:1px 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);overflow:auto}dialog[open]{animation:sheet-up .18s cubic-bezier(.2,.8,.2,1)}}@keyframes sheet-up{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}@media(max-width:700px){#memberRows tr[data-member-row]:not(.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;margin-bottom:8px;cursor:pointer}#memberRows tr[data-member-row]:not(.open) td:nth-child(n+4){display:none}#memberRows tr[data-member-row]:not(.open) td:nth-child(2){grid-column:auto}#memberRows tr[data-member-row]:not(.open) .cell-label{display:none}#memberRows tr[data-member-row] td:nth-child(3)::after{content:"▾";display:inline-block;margin-left:8px;color:var(--muted);transition:transform .15s}#memberRows tr[data-member-row].open td:nth-child(3)::after{transform:rotate(180deg)}#memberRows tr[data-member-row]:not(.open):active{background:#ffffff08}}
+    /* v6.0.0 admin layout: inbox, tabs (bottom bar on phones), member cards, review sheets with sticky actions. */
+    .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .top{flex-direction:row!important;align-items:center!important;padding-bottom:12px}.brand-wrap{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}.brand{white-space:nowrap}.brand small{font-size:13px;font-weight:600;color:var(--muted);margin-left:2px}.top .actions{display:flex!important;flex-wrap:nowrap!important;width:auto!important;gap:8px}@media(max-width:700px){.brand{font-size:19px!important}.brand-mark{width:28px!important;height:28px!important}.brand-wrap .version-stamp{display:none}.top .icon-button{width:42px;height:42px}}
+    .icon-button{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line);border-radius:10px;background:#ffffff08;color:var(--muted)}.icon-button:hover{color:var(--text)}.icon-button.on{color:var(--lime);border-color:#b6ff7070;background:#b6ff7012}.icon-button:disabled{opacity:.55}.icon-button.spinning .i{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .pull-hint{display:flex;align-items:center;justify-content:center;gap:6px;height:0;margin:0;overflow:hidden;color:var(--muted);font-size:12px;transition:height .15s}.pull-hint span{display:none}.pull-hint.ready{color:var(--lime)}.pull-hint.ready span{display:inline}
+    .view{padding-top:6px}.view-head{display:flex;align-items:center;gap:10px;margin:18px 0 12px}.view-head h2{font-size:22px;font-weight:850;margin:0}.view-head .muted{margin-left:auto;font-size:12px}.view-head .icon-button{width:40px;height:40px}.view-head .back-button+h2{margin-right:auto}.sub-head{font-size:14px;color:var(--muted);margin:22px 0 10px}
+    .inbox-list{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.inbox-row{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;border:0;border-bottom:1px solid #ffffff10;background:transparent;color:var(--text);text-align:left}.inbox-row:last-child{border-bottom:0}.inbox-row:hover:not(:disabled){background:#ffffff06}.inbox-row:disabled{opacity:.6;cursor:default}.inbox-text{display:flex;flex-direction:column;min-width:0;flex:1}.inbox-text b{font-size:16px}.inbox-text small{color:var(--muted);font-size:12px}.inbox-row.late .inbox-text small{color:var(--amber)}.inbox-row strong{font-size:22px;font-variant-numeric:tabular-nums}.inbox-row.empty-row strong{color:var(--muted)}.inbox-row .chev{color:var(--muted);display:grid}
+    .it{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;background:#b6ff7016;color:var(--lime)}.it.warn{background:#efd59e1c;color:var(--amber)}.it.bad{background:#ff91a61c;color:var(--red)}.it.solid{background:var(--lime);color:#111}
+    .inbox-done{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;padding:22px 16px;border:1px dashed #ffffff21;border-radius:14px;text-align:center}.inbox-done .it{width:46px;height:46px}
+    .member-search{position:relative;display:flex;align-items:center;margin:0 0 10px}.member-search>.i{position:absolute;left:12px;color:var(--muted)}.member-search input{margin:0;padding-left:40px;border-radius:10px}
+    .chip-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}.chip-row::-webkit-scrollbar{display:none}.chip{flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}.chip[aria-pressed="true"]{background:#b6ff7018;border-color:#b6ff7066;color:var(--lime)}.chip b{font-weight:800}
+    .member-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.member-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);text-align:left}.member-card:hover{border-color:#ffffff40}.member-card>.i{color:var(--muted)}.avatar{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#b6ff7018;color:var(--lime);font-weight:850}.member-card-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.member-card-text b,.member-card-text small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.member-card-text small{color:var(--muted);font-size:12px}.member-card-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.member-card-chips .status{padding:2px 8px;font-size:11px}
+    .member-detail{padding:4px 16px 18px}.detail-head{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px;font-size:14px}.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}.detail-actions{display:grid;gap:8px}.button.wide{width:100%;justify-content:flex-start;gap:10px}.button.wide .status{margin-left:auto}.danger-zone{margin-top:18px;padding-top:14px;border-top:1px solid #ff91a62a}.danger-zone .button{background:#ff91a60c;border-color:#ff91a640}
+    .menu-list{display:grid;padding:8px}.menu-item{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;text-align:left;text-decoration:none}.menu-item:hover{background:#ffffff08}.menu-item .i{color:var(--muted)}.menu-item span{display:flex;flex-direction:column}.menu-item small{font-weight:500}
+    .review-sheet{max-height:92dvh;overflow:auto;flex-direction:column}.review-sheet[open]{display:flex}.review-sheet>.proof-head{position:sticky;top:0;z-index:2;background:var(--panel)}.progress-label{margin-left:auto;margin-right:8px;color:var(--lime);font-weight:800;font-variant-numeric:tabular-nums}.queue-bar{height:3px;background:#22281e}.queue-bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s}
+    .review-sheet .proof-body{padding:12px 16px 0}.review-sheet .proof-body img{max-height:52dvh;border-radius:10px;background:#090a09}.review-sheet .proof-body img:not([src]){display:none}.zoomable{cursor:zoom-in}.zoomable.zoomed{overflow:auto;max-height:70dvh}.zoomable.zoomed img{max-height:none!important;max-width:none!important;width:200%}
+    .review-sheet .proof-review{padding:12px 16px 4px}.age-line{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border:1px solid #b6ff7030;border-radius:12px;background:#b6ff7008;color:var(--lime)}.age-line:empty{display:none}.age-line span{display:flex;flex-direction:column}.age-line b{color:var(--text);font-size:16px}.age-line small{color:var(--muted);font-size:12px}.age-line.bad{border-color:#ff91a655;background:#ff91a612;color:var(--red)}
+    .note-date{display:flex;align-items:center;justify-content:space-between;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.note-date b{color:var(--lime);font-size:24px;font-variant-numeric:tabular-nums}
+    .review-actions{position:sticky;bottom:0;z-index:2;display:grid;gap:8px;margin-top:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #ffffff14;background:var(--panel)}.review-main{display:grid;grid-template-columns:1fr 1fr;gap:8px}.review-main .button,.reason-grid .button{min-height:48px;gap:6px}.review-extra{display:flex;flex-wrap:wrap;gap:8px}.review-extra:not(:has(.button:not(.hidden))){display:none}.review-extra .button{min-height:38px;padding:6px 10px;font-size:13px}.reason-panel p{margin:0 0 6px}.reason-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.button.danger{background:#ff91a60c;border-color:#ff91a640}
+    #reportReviewDialog .report-review-body>img{border-radius:10px}#pendingReportDecisions .report-reason-card{padding:6px 0;border:0}#pendingReportDecisions .row-actions{margin-top:6px}
+    .panel{padding:4px 16px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.button.primary.wide{justify-content:center;min-height:50px;margin-top:6px}
+    .lockscreen{display:flex;flex-direction:column;gap:8px;margin:14px 0;padding:14px;border-radius:16px;background:linear-gradient(160deg,#2a3142,#141822)}.lockscreen-time{text-align:center;color:#e9edf7;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.push-card{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#ffffff1f;color:#eef1f8}.push-card div{display:flex;flex-direction:column;min-width:0;font-size:13px}.push-card div span{overflow-wrap:anywhere;opacity:.85}.brand-mark.small{width:22px;height:22px;font-size:12px;border-radius:6px}
+    .segmented{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 0;padding:4px;border:1px solid var(--line);border-radius:12px}.segmented legend{padding:0 4px;color:#d9ddd7;font-size:14px;font-weight:700}.segmented label{position:relative;margin:0}.segmented input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.segmented span{display:grid;place-items:center;min-height:42px;border-radius:9px;color:var(--muted);font-weight:700}.segmented input:checked+span{background:var(--lime);color:#111}.segmented input:focus-visible+span{outline:2px solid var(--lime)}
+    .history-list{display:grid;gap:10px}.history-item{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.history-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.history-item p{margin:8px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.history-item .button{min-height:36px;padding:6px 12px;font-size:13px}
+    .stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.stat-card{display:grid;gap:2px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.stat-card strong{font-size:26px;font-variant-numeric:tabular-nums}.stat-card em{font-style:normal;font-size:12px;color:var(--lime)}.stat-card em.down{color:var(--red)}.spark{width:100%;height:24px;margin-top:4px}
+    .notice{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border:1px solid #b6ff7030;border-radius:14px;background:#b6ff7008}.notice span{display:flex;flex-direction:column}.notice:empty{display:none}
+    .log-list{display:grid;gap:12px;padding:14px 16px 20px}.log-row{display:flex;gap:10px}.log-row div{display:flex;flex-direction:column}.log-row small{font-size:12px}.log-row .dot{width:9px;height:9px;margin-top:7px;flex:none;border-radius:50%;background:var(--lime)}.log-row .dot.bad{background:var(--red)}.log-row .dot.warn{background:var(--amber)}
+    .tabbar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0 0;padding:6px;border:1px solid var(--line);border-radius:14px;background:#0f110eee;backdrop-filter:blur(8px)}.tabbar button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:700}.tabbar button[aria-current="page"]{color:var(--lime);background:#b6ff7012}.tab-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff6b6b;color:#fff;font-size:11px;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
+    #dashboard .queue-section{margin-top:0}#dashboard .stats{margin-top:0}
+    @media(max-width:700px){
+      #dashboard.shell{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+      .tabbar{position:fixed;top:auto;left:0;right:0;bottom:0;margin:0;padding:6px max(6px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right));border-width:1px 0 0;border-radius:0}
+      .tabbar button{flex-direction:column;gap:2px;min-height:52px;font-size:11px}.tab-badge{position:absolute;top:2px;left:calc(50% + 6px)}
+      .member-cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.view-head h2{font-size:20px}
+    }
+</style>
 </head>
 <body>
   <main id="login" class="login">
@@ -39,59 +76,129 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v5.1.0</p>
+    <p class="version-stamp">Lockspace Admin v6.0.0</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b> 管理</div><span class="version-stamp">v5.1.0</span></div><div class="actions"><button id="adminPushButton" class="button" type="button" data-no-translate title="有新的待審項目時推播到這台裝置">後台推播</button><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M5 16c.6-1.2 1.7-2 3-2s2.4.8 3 2M14 10h5M14 14h3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-idea" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
+    <symbol id="i-feedback" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-cake" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-verify" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol>
+  </svg>
+    <header class="top"><div class="brand-wrap"><div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b> <small>管理</small></div><span class="version-stamp">v6.0.0</span></div><div class="actions"><button id="refreshAll" class="icon-button" type="button" aria-label="重新整理" title="重新整理"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button><button id="adminPushButton" class="icon-button" type="button" aria-pressed="false" aria-label="後台推播" title="後台推播：有新的待審項目時推播到這台裝置" data-no-translate><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="moreButton" class="icon-button" type="button" aria-label="更多" aria-haspopup="dialog" title="更多"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div></header>
+    <nav id="adminTabs" class="tabbar" aria-label="後台分頁"><button type="button" data-tab="inbox" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>待辦</span><b class="tab-badge hidden" data-tab-badge="inbox"></b></button><button type="button" data-tab="members"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>會員</span></button><button type="button" data-tab="reports"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span>檢舉</span><b class="tab-badge hidden" data-tab-badge="reports"></b></button><button type="button" data-tab="push"><svg class="i" aria-hidden="true"><use href="#i-megaphone"/></svg><span>推播</span></button><button type="button" data-tab="stats"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>統計</span></button></nav>
+    <p id="pullHint" class="pull-hint" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>放開以更新</span></p>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
-    <section class="stats"><div class="stat"><span class="muted">會員</span><strong id="total">—</strong></div><div class="stat"><span class="muted">待查驗</span><strong id="pending">—</strong></div><div class="stat"><span class="muted">已通過</span><strong id="approved">—</strong></div><button class="stat stat-button" type="button" id="showLockPending" data-no-translate><span class="muted">配戴證明待審</span><strong id="lockPending">—</strong></button><button class="stat stat-button" type="button" id="showDeactivated"><span class="muted">已停用</span><strong id="deactivated">—</strong></button></section>
-    <h2 id="workSummaryTitle" class="work-heading" data-admin-copy="workTitle" data-no-translate>管理待辦</h2>
-    <section class="work-summary" aria-labelledby="workSummaryTitle"><button class="work-item" type="button" data-open-queue="tasks" disabled><span data-admin-copy="pendingReports" data-no-translate>待處理檢舉</span><strong id="pendingReportsCount" data-no-translate>—</strong><small id="pendingReportTasks" data-no-translate>尚未讀取</small></button><button class="work-item" type="button" data-open-queue="ideas" disabled><span data-admin-copy="pendingIdeas" data-no-translate>待審提案</span><strong id="pendingIdeasCount" data-no-translate>—</strong><small id="pendingIdeasNote" data-no-translate>尚未讀取</small></button><button class="work-item" type="button" data-open-queue="feedback" disabled><span data-admin-copy="pendingFeedback" data-no-translate>待回覆回饋</span><strong id="pendingFeedbackCount" data-no-translate>—</strong><small id="pendingFeedbackNote" data-no-translate>尚未讀取</small></button></section>
-    <div class="member-toolbar"><label class="member-search"><span data-admin-copy="search" data-no-translate>搜尋帳號或顯示名稱</span><input id="memberSearch" type="search" autocomplete="off"></label><label class="member-filter"><span data-admin-copy="verificationStatus" data-no-translate>查驗狀態</span><select id="memberStatusFilter" data-no-translate data-select-sheet><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="pending">待查驗</option><option value="approved" data-admin-copy="approved">已通過</option><option value="rejected" data-admin-copy="rejected">已退回</option><option value="unknown" data-admin-copy="unknown">未提供狀態</option><option value="lockPending">配戴證明待審</option><option value="lockRequested">配戴證明待補傳</option><option value="lockRejected">配戴證明已退回</option><option value="lockNone">未要求配戴證明</option><option value="deleted">已停用</option></select></label><button id="clearMemberFilters" class="button" type="button" data-admin-copy="clear" data-no-translate>清除篩選</button><button id="purgeReviewedProofs" class="button" type="button" data-no-translate title="刪除所有已通過或已退回會員仍留存的證件照片">清除已查驗證件照</button><button id="requestAllLockProofs" class="button" type="button" data-no-translate title="要求目前列表中所有尚未要求過的配戴會員補傳配戴證明">列表全部要求補傳</button><button id="removalKeyButton" class="button" type="button" data-no-translate title="設定後，按「永久刪除」約 1 分鐘內完成">立即刪除設定</button></div>
-    <p id="memberResultCount" class="muted result-count" role="status" data-no-translate></p>
-    <div id="membersLoadNotice" class="section-notice hidden"><p id="membersLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="members" data-admin-copy="retry" data-no-translate>重試</button></div>
-    <div class="table-wrap"><table><caption>會員</caption><thead><tr><th>帳號</th><th>顯示名稱</th><th data-admin-copy="verificationStatus" data-no-translate>查驗狀態</th><th>生日</th><th>膚色</th><th>身材</th><th>操作</th></tr></thead><tbody id="memberRows"></tbody></table><div id="empty" class="empty hidden" data-no-translate>尚無會員資料</div></div>
-    <section id="tasksSection" class="queue-section" aria-labelledby="tasksTitle"><h2 id="tasksTitle" tabindex="-1" data-no-translate>檢舉</h2><p class="muted" data-no-translate>只列出收到檢舉的任務。請先開啟任務照片與檢舉原因，再逐筆判定。</p><div class="queue-controls"><label class="queue-search"><span data-admin-copy="searchTasks" data-no-translate>搜尋發布者或任務內容</span><input id="tasksSearch" type="search" autocomplete="off"></label><label><span data-admin-copy="taskStatus" data-no-translate>檢舉狀態</span><select id="tasksStatusFilter" data-no-translate data-select-sheet><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="taskPending">待處理</option><option value="accepted" data-admin-copy="taskAccepted">已同意</option><option value="rejected" data-admin-copy="taskRejected">已駁回</option><option value="handled" data-admin-copy="taskHandled">舊版已處理</option></select></label><button class="button" type="button" data-clear-queue="tasks" data-admin-copy="clear" data-no-translate>清除篩選</button></div><p id="tasksResultCount" class="muted queue-result" role="status" data-no-translate>—</p><div id="tasksLoadNotice" class="section-notice hidden"><p id="tasksLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="tasks" data-admin-copy="retry" data-no-translate>重試</button></div><div class="table-wrap" style="margin-top:14px"><table><caption>檢舉</caption><thead><tr><th>發布者</th><th>日期</th><th>任務細項</th><th>檢舉</th><th>處理狀態</th><th>操作</th></tr></thead><tbody id="taskRows"></tbody></table><div id="taskEmpty" class="empty hidden" data-no-translate>尚無檢舉紀錄</div></div></section>
-    <section id="ideasSection" class="queue-section" aria-labelledby="ideasTitle"><h2 id="ideasTitle" tabindex="-1">使用者任務提案</h2><p class="muted">查看會員提供的拍攝地點或驗證方式建議。每日新抽選目前為驗證碼或鎖具外觀兩種。</p><div class="queue-controls"><label class="queue-search"><span data-admin-copy="searchIdeas" data-no-translate>搜尋會員或提案內容</span><input id="ideasSearch" type="search" autocomplete="off"></label><label><span data-admin-copy="ideaStatus" data-no-translate>提案狀態</span><select id="ideasStatusFilter" data-no-translate data-select-sheet><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="ideaPending">待審核</option><option value="approved" data-admin-copy="approved">已通過</option><option value="rejected" data-admin-copy="rejected">已退回</option></select></label><button class="button" type="button" data-clear-queue="ideas" data-admin-copy="clear" data-no-translate>清除篩選</button></div><p id="ideasResultCount" class="muted queue-result" role="status" data-no-translate>—</p><div id="ideasLoadNotice" class="section-notice hidden"><p id="ideasLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="ideas" data-admin-copy="retry" data-no-translate>重試</button></div><div class="table-wrap" style="margin-top:14px"><table><caption>使用者任務提案</caption><thead><tr><th>會員</th><th>提案內容</th><th>時間</th><th>狀態</th><th>操作</th></tr></thead><tbody id="ideaRows"></tbody></table><div id="ideaEmpty" class="empty hidden" data-no-translate>尚無任務提案</div></div></section>
-    <section id="feedbackSection" class="queue-section" aria-labelledby="feedbackTitle"><h2 id="feedbackTitle" tabindex="-1">問題回饋</h2><p class="muted">查看會員從登入後首頁送出的意見與內容。</p><p id="feedbackReplyStatus" class="action-status hidden" role="status" data-no-translate></p><div class="queue-controls"><label class="queue-search"><span data-admin-copy="searchFeedback" data-no-translate>搜尋會員、意見或回覆</span><input id="feedbackSearch" type="search" autocomplete="off"></label><label><span data-admin-copy="feedbackStatus" data-no-translate>回饋狀態</span><select id="feedbackStatusFilter" data-no-translate data-select-sheet><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="feedbackPending">待回覆</option><option value="replied" data-admin-copy="feedbackReplied">已回覆</option><option value="done" data-admin-copy="feedbackDone">已完成</option></select></label><button class="button" type="button" data-clear-queue="feedback" data-admin-copy="clear" data-no-translate>清除篩選</button></div><p id="feedbackResultCount" class="muted queue-result" role="status" data-no-translate>—</p><div id="feedbackLoadNotice" class="section-notice hidden"><p id="feedbackLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="feedback" data-admin-copy="retry" data-no-translate>重試</button></div><div class="table-wrap" style="margin-top:14px"><table><caption>問題回饋</caption><thead><tr><th>會員</th><th>意見</th><th>內容</th><th>時間</th><th>狀態</th><th>操作</th></tr></thead><tbody id="feedbackRows"></tbody></table><div id="feedbackEmpty" class="empty hidden" data-no-translate>尚無回饋</div></div></section>
+    <section id="inboxView" class="view" data-view="inbox" aria-labelledby="workSummaryTitle">
+      <div class="view-head"><h2 id="workSummaryTitle" data-no-translate>待辦</h2><span class="updated-ago muted" data-updated-ago></span></div>
+      <div class="inbox-list"><button class="inbox-row" type="button" data-start-review="age" disabled><span class="it warn"><svg class="i" aria-hidden="true"><use href="#i-id"/></svg></span><span class="inbox-text"><b>生日查驗</b><small id="pendingAgeNote" data-no-translate>尚未讀取</small></span><strong id="pendingAgeCount" data-no-translate>—</strong><span class="chev"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button><button class="inbox-row" type="button" data-start-review="lock" disabled><span class="it "><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="inbox-text"><b>配戴證明</b><small id="pendingLockNote" data-no-translate>尚未讀取</small></span><strong id="pendingLockCount" data-no-translate>—</strong><span class="chev"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button><button class="inbox-row" type="button" data-open-queue="tasks" disabled><span class="it bad"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></span><span class="inbox-text"><b>檢舉</b><small id="pendingReportTasks" data-no-translate>尚未讀取</small></span><strong id="pendingReportsCount" data-no-translate>—</strong><span class="chev"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button><button class="inbox-row" type="button" data-open-queue="ideas" disabled><span class="it "><svg class="i" aria-hidden="true"><use href="#i-idea"/></svg></span><span class="inbox-text"><b>任務提案</b><small id="pendingIdeasNote" data-no-translate>尚未讀取</small></span><strong id="pendingIdeasCount" data-no-translate>—</strong><span class="chev"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button><button class="inbox-row" type="button" data-open-queue="feedback" disabled><span class="it "><svg class="i" aria-hidden="true"><use href="#i-feedback"/></svg></span><span class="inbox-text"><b>問題回饋</b><small id="pendingFeedbackNote" data-no-translate>尚未讀取</small></span><strong id="pendingFeedbackCount" data-no-translate>—</strong><span class="chev"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button></div>
+      <div id="inboxDone" class="inbox-done hidden"><span class="it solid"><svg class="i" aria-hidden="true"><use href="#i-verify"/></svg></span><b>今天都處理完了</b><span class="muted">有新的待辦時，這裡和底部「待辦」會出現數字。</span></div>
+    </section>
+    <section id="membersView" class="view hidden" data-view="members" aria-labelledby="membersTitle">
+      <div class="view-head"><h2 id="membersTitle">會員</h2><span id="memberResultCount" class="muted" role="status" data-no-translate></span><button id="membersMoreButton" class="icon-button" type="button" aria-label="會員批次操作" aria-haspopup="dialog" title="批次操作"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+      <label class="member-search"><span class="visually-hidden" data-admin-copy="search" data-no-translate>搜尋帳號或顯示名稱</span><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="memberSearch" type="search" autocomplete="off" placeholder="搜尋帳號或顯示名稱"></label>
+      <div id="memberChips" class="chip-row" role="group" aria-label="查驗狀態"><button class="chip" type="button" data-member-filter="all" aria-pressed="true">全部<b data-chip-count="all"></b></button><button class="chip" type="button" data-member-filter="pending" aria-pressed="false">待查驗<b data-chip-count="pending"></b></button><button class="chip" type="button" data-member-filter="lockPending" aria-pressed="false">配戴待審<b data-chip-count="lockPending"></b></button><button class="chip" type="button" data-member-filter="rejected" aria-pressed="false">已退回<b data-chip-count="rejected"></b></button><button class="chip" type="button" data-member-filter="lockRequested" aria-pressed="false">配戴待補傳<b data-chip-count="lockRequested"></b></button><button class="chip" type="button" data-member-filter="lockRejected" aria-pressed="false">配戴已退回<b data-chip-count="lockRejected"></b></button><button class="chip" type="button" data-member-filter="approved" aria-pressed="false">已通過<b data-chip-count="approved"></b></button><button class="chip" type="button" data-member-filter="lockNone" aria-pressed="false">未要求配戴<b data-chip-count="lockNone"></b></button><button class="chip" type="button" data-member-filter="unknown" aria-pressed="false">未提供狀態<b data-chip-count="unknown"></b></button><button class="chip" type="button" data-member-filter="deleted" aria-pressed="false">已停用<b data-chip-count="deleted"></b></button></div>
+      <select id="memberStatusFilter" class="hidden" aria-hidden="true" tabindex="-1" data-no-translate><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="pending">待查驗</option><option value="approved" data-admin-copy="approved">已通過</option><option value="rejected" data-admin-copy="rejected">已退回</option><option value="unknown" data-admin-copy="unknown">未提供狀態</option><option value="lockPending">配戴證明待審</option><option value="lockRequested">配戴證明待補傳</option><option value="lockRejected">配戴證明已退回</option><option value="lockNone">未要求配戴證明</option><option value="deleted">已停用</option></select>
+      <div id="membersLoadNotice" class="section-notice hidden"><p id="membersLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="members" data-admin-copy="retry" data-no-translate>重試</button></div>
+      <div id="memberRows" class="member-cards"></div><div id="empty" class="empty hidden" data-no-translate>尚無會員資料</div>
+    </section>
+    <section id="tasksSection" class="queue-section view hidden" data-view="reports" aria-labelledby="tasksTitle"><h2 id="tasksTitle" tabindex="-1" data-no-translate>檢舉</h2><p class="muted" data-no-translate>只列出收到檢舉的任務。請先開啟任務照片與檢舉原因，再逐筆判定。</p><div class="queue-controls"><label class="queue-search"><span data-admin-copy="searchTasks" data-no-translate>搜尋發布者或任務內容</span><input id="tasksSearch" type="search" autocomplete="off"></label><label><span data-admin-copy="taskStatus" data-no-translate>檢舉狀態</span><select id="tasksStatusFilter" data-no-translate data-select-sheet><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="taskPending">待處理</option><option value="accepted" data-admin-copy="taskAccepted">已同意</option><option value="rejected" data-admin-copy="taskRejected">已駁回</option><option value="handled" data-admin-copy="taskHandled">舊版已處理</option></select></label><button class="button" type="button" data-clear-queue="tasks" data-admin-copy="clear" data-no-translate>清除篩選</button></div><p id="tasksResultCount" class="muted queue-result" role="status" data-no-translate>—</p><div id="tasksLoadNotice" class="section-notice hidden"><p id="tasksLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="tasks" data-admin-copy="retry" data-no-translate>重試</button></div><div class="table-wrap" style="margin-top:14px"><table><caption>檢舉</caption><thead><tr><th>發布者</th><th>日期</th><th>任務細項</th><th>檢舉</th><th>處理狀態</th><th>操作</th></tr></thead><tbody id="taskRows"></tbody></table><div id="taskEmpty" class="empty hidden" data-no-translate>尚無檢舉紀錄</div></div></section>
+    <section id="ideasSection" class="queue-section view hidden" data-view="ideas" aria-labelledby="ideasTitle"><div class="view-head"><button class="icon-button back-button" type="button" data-back aria-label="返回待辦"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><h2 id="ideasTitle" tabindex="-1">使用者任務提案</h2></div><p class="muted">查看會員提供的拍攝地點或驗證方式建議。每日新抽選目前為驗證碼或鎖具外觀兩種。</p><div class="queue-controls"><label class="queue-search"><span data-admin-copy="searchIdeas" data-no-translate>搜尋會員或提案內容</span><input id="ideasSearch" type="search" autocomplete="off"></label><label><span data-admin-copy="ideaStatus" data-no-translate>提案狀態</span><select id="ideasStatusFilter" data-no-translate data-select-sheet><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="ideaPending">待審核</option><option value="approved" data-admin-copy="approved">已通過</option><option value="rejected" data-admin-copy="rejected">已退回</option></select></label><button class="button" type="button" data-clear-queue="ideas" data-admin-copy="clear" data-no-translate>清除篩選</button></div><p id="ideasResultCount" class="muted queue-result" role="status" data-no-translate>—</p><div id="ideasLoadNotice" class="section-notice hidden"><p id="ideasLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="ideas" data-admin-copy="retry" data-no-translate>重試</button></div><div class="table-wrap" style="margin-top:14px"><table><caption>使用者任務提案</caption><thead><tr><th>會員</th><th>提案內容</th><th>時間</th><th>狀態</th><th>操作</th></tr></thead><tbody id="ideaRows"></tbody></table><div id="ideaEmpty" class="empty hidden" data-no-translate>尚無任務提案</div></div></section>
+    <section id="feedbackSection" class="queue-section view hidden" data-view="feedback" aria-labelledby="feedbackTitle"><div class="view-head"><button class="icon-button back-button" type="button" data-back aria-label="返回待辦"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><h2 id="feedbackTitle" tabindex="-1">問題回饋</h2></div><p class="muted">查看會員從登入後首頁送出的意見與內容。</p><p id="feedbackReplyStatus" class="action-status hidden" role="status" data-no-translate></p><div class="queue-controls"><label class="queue-search"><span data-admin-copy="searchFeedback" data-no-translate>搜尋會員、意見或回覆</span><input id="feedbackSearch" type="search" autocomplete="off"></label><label><span data-admin-copy="feedbackStatus" data-no-translate>回饋狀態</span><select id="feedbackStatusFilter" data-no-translate data-select-sheet><option value="all" data-admin-copy="allStatuses">所有狀態</option><option value="pending" data-admin-copy="feedbackPending">待回覆</option><option value="replied" data-admin-copy="feedbackReplied">已回覆</option><option value="done" data-admin-copy="feedbackDone">已完成</option></select></label><button class="button" type="button" data-clear-queue="feedback" data-admin-copy="clear" data-no-translate>清除篩選</button></div><p id="feedbackResultCount" class="muted queue-result" role="status" data-no-translate>—</p><div id="feedbackLoadNotice" class="section-notice hidden"><p id="feedbackLoadStatus" role="status" data-no-translate></p><button class="button hidden" type="button" data-retry-section="feedback" data-admin-copy="retry" data-no-translate>重試</button></div><div class="table-wrap" style="margin-top:14px"><table><caption>問題回饋</caption><thead><tr><th>會員</th><th>意見</th><th>內容</th><th>時間</th><th>狀態</th><th>操作</th></tr></thead><tbody id="feedbackRows"></tbody></table><div id="feedbackEmpty" class="empty hidden" data-no-translate>尚無回饋</div></div></section>
+    <section id="pushView" class="view hidden" data-view="push" aria-labelledby="broadcastTitle" data-no-translate>
+      <div class="view-head"><h2 id="broadcastTitle">發送推播</h2></div>
+      <form id="broadcastForm" class="panel"><label>標題<input name="title" maxlength="60" value="Lockspace" autocomplete="off"></label><label>內容<textarea name="body" maxlength="240" required style="min-height:110px"></textarea></label>
+        <div class="lockscreen" aria-label="手機鎖定畫面預覽"><span class="lockscreen-time" id="previewTime">21:30</span><div class="push-card"><span class="brand-mark small" aria-hidden="true">⌑</span><div><b id="previewTitle">Lockspace</b><span id="previewBody">輸入內容後，這裡會顯示推播在鎖定畫面的樣子。</span></div></div></div>
+        <details id="broadcastTranslations" class="broadcast-translations"><summary>其他語言（依會員裝置語言顯示）</summary><p class="reply-hint">空白的語言會在送出時自動翻譯；想先檢查或修改，按「自動翻譯」。繁體中文裝置一律顯示上面的原文。</p><button id="translateBroadcast" class="button" type="button">自動翻譯</button><div id="broadcastLanguageFields"></div></details>
+        <fieldset class="segmented"><legend>發給</legend><label><input type="radio" name="audience" value="self" checked><span>測試（只給我）</span></label><label><input type="radio" name="audience" value="all"><span>全部會員</span></label></fieldset>
+        <p class="reply-hint">推播會顯示在手機鎖定畫面上，避免寫入敏感字眼。約 1 分鐘內送達；只有開啟推播提醒的會員收得到。使用「更多 → 立即刪除設定」裡的同一把金鑰。</p><p id="broadcastError" class="error hidden" role="alert"></p>
+        <button id="sendBroadcast" class="button primary wide" type="submit"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span id="sendBroadcastLabel">送出測試（只給我）</span></button></form>
+      <h3 class="sub-head">最近發送</h3><div id="broadcastHistory" class="history-list"><p class="muted">尚未讀取</p></div>
+    </section>
+    <section id="statsView" class="view hidden" data-view="stats" aria-labelledby="statsTitle" data-no-translate>
+      <div class="view-head"><h2 id="statsTitle">統計</h2><span id="statsUpdated" class="muted"></span></div>
+      <h3 class="sub-head">近 7 天</h3><div id="statsDays" class="stat-cards"><p class="muted">尚未讀取</p></div>
+      <div id="statsWait" class="notice"></div>
+      <h3 class="sub-head">目前</h3>
+      <section class="stats"><div class="stat"><span class="muted">會員</span><strong id="total">—</strong></div><div class="stat"><span class="muted">待查驗</span><strong id="pending">—</strong></div><div class="stat"><span class="muted">已通過</span><strong id="approved">—</strong></div><button class="stat stat-button" type="button" id="showLockPending" data-no-translate><span class="muted">配戴證明待審</span><strong id="lockPending">—</strong></button><button class="stat stat-button" type="button" id="showDeactivated"><span class="muted">已停用</span><strong id="deactivated">—</strong></button></section>
+    </section>
   </main>
 
-  <dialog id="proofDialog" aria-labelledby="proofTitle"><div class="proof-head"><strong id="proofTitle">生日查驗照片</strong><button id="closeProof" class="button" type="button">關閉</button></div>
+  <dialog id="moreDialog" class="menu-sheet" aria-labelledby="moreTitle" data-no-translate><div class="proof-head"><strong id="moreTitle">更多</strong><button id="closeMore" class="button" type="button">關閉</button></div><div class="menu-list"><a class="menu-item" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg>前往會員頁</a><button id="removalKeyButton" class="menu-item" type="button" title="設定後，按「永久刪除」約 1 分鐘內完成；發送推播也用這把金鑰"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>立即刪除設定</button><button id="openAllLog" class="menu-item" type="button"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>全部操作紀錄（近 30 天）</button><button id="logout" class="menu-item" type="button"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>登出</button></div></dialog>
+  <dialog id="membersMoreDialog" class="menu-sheet" aria-labelledby="membersMoreTitle" data-no-translate><div class="proof-head"><strong id="membersMoreTitle">會員批次操作</strong><button id="closeMembersMore" class="button" type="button">關閉</button></div><div class="menu-list"><button id="requestAllLockProofs" class="menu-item" type="button"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>列表全部要求補傳配戴證明<small id="requestAllLockProofsNote" class="muted"></small></span></button></div></dialog>
+  <dialog id="memberDialog" class="member-sheet" aria-labelledby="memberDialogTitle" data-no-translate><div class="proof-head"><strong id="memberDialogTitle">會員</strong><button id="closeMemberDialog" class="button" type="button">關閉</button></div><div id="memberDialogBody" class="member-detail"></div></dialog>
+  <dialog id="logDialog" aria-labelledby="logTitle" data-no-translate><div class="proof-head"><strong id="logTitle">操作紀錄</strong><button id="closeLog" class="button" type="button">關閉</button></div><div id="logList" class="log-list"></div></dialog>
+
+  <dialog id="proofDialog" class="review-sheet" aria-labelledby="proofTitle"><div class="proof-head"><strong id="proofTitle">生日查驗</strong><span id="proofProgress" class="progress-label hidden" data-no-translate></span><button id="closeProof" class="button" type="button">關閉</button></div>
+    <div id="proofQueueBar" class="queue-bar hidden"><i></i></div>
+    <div class="proof-body zoomable"><img id="proofImage" alt="證件生日照片" title="點兩下放大"></div>
     <section id="proofMemberReview" class="proof-review hidden" aria-labelledby="proofMemberIdentity">
-      <strong id="proofMemberIdentity" data-no-translate></strong><p id="proofMemberBirthday" class="muted" data-no-translate></p>
-      <p><span data-admin-copy="verificationStatus" data-no-translate>查驗狀態</span>：<span id="proofMemberState" class="status" data-no-translate></span></p>
-      <p class="muted" data-admin-copy="verificationHint" data-no-translate>請核對下方照片與會員填寫資料，再手動選擇查驗結果。</p>
-      <div class="proof-review-actions"><button id="approveMemberVerification" class="button primary" type="button" data-admin-copy="verificationApprove" data-no-translate disabled>通過查驗</button><button id="rejectMemberVerification" class="button danger" type="button" data-admin-copy="verificationReject" data-no-translate disabled>退回補件</button><button id="resetMemberVerification" class="button" type="button" data-admin-copy="verificationReset" data-no-translate disabled>改回待查驗</button><button id="reloadMemberProof" class="button" type="button" data-admin-copy="verificationReload" data-no-translate>重新讀取</button></div>
+      <strong id="proofMemberIdentity" data-no-translate></strong>
+      <div id="proofMemberBirthday" class="age-line" data-no-translate></div>
+      <p class="muted"><span data-admin-copy="verificationStatus" data-no-translate>查驗狀態</span>：<span id="proofMemberState" class="status" data-no-translate></span> · <span data-admin-copy="verificationHint" data-no-translate>請核對照片與會員填寫資料，再選擇查驗結果。</span></p>
       <p id="proofReviewMessage" class="action-status hidden" role="status" aria-live="polite" data-no-translate></p>
-    </section><div class="proof-body"><img id="proofImage" alt="證件生日照片"></div></dialog>
-  <dialog id="lockProofDialog" aria-labelledby="lockProofTitle" data-no-translate><div class="proof-head"><strong id="lockProofTitle">配戴證明審核</strong><button id="closeLockProof" class="button" type="button">關閉</button></div>
-    <section class="proof-review"><strong id="lockProofIdentity"></strong><p id="lockProofDates" class="muted"></p><p class="muted">請確認：照片中看得到正在配戴的貞操鎖，以及手寫紙條上的日期與「應寫日期」相同。</p>
-      <div class="proof-review-actions"><button id="approveLockProof" class="button primary" type="button" disabled>通過</button></div>
-      <p class="muted" style="margin:10px 0 6px">退回重傳（選原因，會員會看到）：</p>
-      <div class="proof-review-actions"><button class="button danger" type="button" data-lock-reject="noNote" disabled>沒有日期紙條</button><button class="button danger" type="button" data-lock-reject="wrongDate" disabled>日期不是當天</button><button class="button danger" type="button" data-lock-reject="notWearing" disabled>看不出配戴</button><button class="button danger" type="button" data-lock-reject="unclear" disabled>照片不清楚</button></div>
+    </section>
+    <div class="review-actions" data-no-translate>
+      <div id="ageRejectReasons" class="reason-panel hidden"><p class="muted">退回原因（會員會看到）：</p><div class="reason-grid"><button class="button danger" type="button" data-age-reject="unclear" disabled>證件看不清楚</button><button class="button danger" type="button" data-age-reject="mismatch" disabled>生日和填寫的不同</button><button class="button danger" type="button" data-age-reject="underage" disabled>未滿 18 歲</button><button class="button danger" type="button" data-age-reject="invalid" disabled>不是有效證件</button></div></div>
+      <div class="review-main"><button id="rejectMemberVerification" class="button danger" type="button" aria-expanded="false" disabled><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>退回…</span></button><button id="approveMemberVerification" class="button primary" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>通過</span></button></div>
+      <div class="review-extra"><button id="skipProof" class="button hidden" type="button">略過，稍後再審</button><button id="resetMemberVerification" class="button" type="button" data-admin-copy="verificationReset" data-no-translate disabled>改回待查驗</button><button id="reloadMemberProof" class="button" type="button" data-admin-copy="verificationReload" data-no-translate>重新讀取</button></div>
+    </div></dialog>
+  <dialog id="lockProofDialog" class="review-sheet" aria-labelledby="lockProofTitle" data-no-translate><div class="proof-head"><strong id="lockProofTitle">配戴證明</strong><span id="lockProgress" class="progress-label hidden"></span><button id="closeLockProof" class="button" type="button">關閉</button></div>
+    <div id="lockQueueBar" class="queue-bar hidden"><i></i></div>
+    <div class="proof-body zoomable"><img id="lockProofImage" alt="配戴證明照片" title="點兩下放大"></div>
+    <section class="proof-review"><strong id="lockProofIdentity"></strong><div class="note-date"><span class="muted">紙條應寫</span><b id="lockProofNoteDate">—</b></div><p id="lockProofDates" class="muted"></p><p class="muted">請確認：照片中看得到正在配戴的貞操鎖，以及手寫紙條上的日期與「紙條應寫」相同。</p>
       <p id="lockProofMessage" class="action-status" role="status" aria-live="polite"></p>
-    </section><div class="proof-body"><img id="lockProofImage" alt="配戴證明照片"></div></dialog>
-  <dialog id="broadcastDialog" aria-labelledby="broadcastTitle" data-no-translate><form id="broadcastForm"><div class="proof-head"><strong id="broadcastTitle">發送推播</strong><button id="closeBroadcast" class="button" type="button">關閉</button></div><div class="reply-body"><label>標題<input name="title" maxlength="60" value="Lockspace" autocomplete="off"></label><label>內容<textarea name="body" maxlength="240" required style="min-height:110px"></textarea></label><details id="broadcastTranslations" class="broadcast-translations"><summary>其他語言（依會員裝置語言顯示）</summary><p class="reply-hint">空白的語言會在送出時自動翻譯；想先檢查或修改，按「自動翻譯」。繁體中文裝置一律顯示上面的原文。</p><button id="translateBroadcast" class="button" type="button">自動翻譯</button><div id="broadcastLanguageFields"></div></details><label>發給<select name="audience"><option value="self">只發給我自己（測試）</option><option value="all">所有開啟推播提醒的會員</option></select></label><p class="reply-hint">推播會顯示在手機鎖定畫面上，避免寫入敏感字眼。約 1 分鐘內送達；只有開啟推播提醒的會員收得到。使用「立即刪除設定」裡的同一把金鑰。</p><p id="broadcastError" class="error hidden" role="alert"></p></div><div class="reply-actions"><button id="sendBroadcast" class="button primary" type="submit">送出</button></div></form></dialog>
+    </section>
+    <div class="review-actions">
+      <div id="lockRejectReasons" class="reason-panel hidden"><p class="muted">退回重傳（選原因，會員會看到）：</p><div class="reason-grid"><button class="button danger" type="button" data-lock-reject="noNote" disabled>沒有日期紙條</button><button class="button danger" type="button" data-lock-reject="wrongDate" disabled>日期不是當天</button><button class="button danger" type="button" data-lock-reject="notWearing" disabled>看不出配戴</button><button class="button danger" type="button" data-lock-reject="unclear" disabled>照片不清楚</button></div></div>
+      <div class="review-main"><button id="rejectLockToggle" class="button danger" type="button" aria-expanded="false" disabled><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>退回…</span></button><button id="approveLockProof" class="button primary" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>通過</span></button></div>
+      <div class="review-extra"><button id="skipLock" class="button hidden" type="button">略過，稍後再審</button></div>
+    </div></dialog>
   <dialog id="replyDialog"><form id="replyForm"><div class="proof-head"><strong>回覆會員</strong><button id="closeReply" class="button" type="button">關閉</button></div><div class="reply-body"><label>回覆內容<textarea name="reply" maxlength="1200" required></textarea></label><p id="replyHint" class="reply-hint" role="status" data-no-translate></p><p id="replyError" class="error hidden" role="alert" data-no-translate></p></div><div class="reply-actions"><button class="button primary" type="submit">送出回覆</button></div></form></dialog>
 
-  <dialog id="reportReviewDialog" aria-labelledby="reportReviewTitle" data-no-translate>
+  <dialog id="reportReviewDialog" class="review-sheet" aria-labelledby="reportReviewTitle" data-no-translate>
     <div class="proof-head"><strong id="reportReviewTitle">檢舉審核</strong><button id="closeReportReview" class="button" type="button">關閉</button></div>
-    <div class="report-review-body"><p id="reportTaskDetails"></p><img id="reportTaskImage" alt="被檢舉任務的驗證照片"><p id="reportReviewMessage" class="action-status" role="status" aria-live="polite"></p><button id="reloadReportReview" class="button" type="button">重新讀取任務與原因</button><div id="reportReasons"></div><label id="reportConfirmLabel" class="report-read-confirm hidden"><input id="confirmReportRead" type="checkbox" disabled>我已查看任務照片與檢舉原因</label><div id="pendingReportDecisions"></div><p class="muted">同意檢舉後會保留任務並記錄判定。</p></div>
+    <div class="report-review-body"><img id="reportTaskImage" alt="被檢舉任務的驗證照片"><p id="reportTaskDetails"></p><p id="reportReviewMessage" class="action-status" role="status" aria-live="polite"></p><div id="reportReasons"></div><button id="reloadReportReview" class="button" type="button">重新讀取任務與原因</button><p class="muted">同意檢舉後會保留任務並記錄判定。</p></div>
+    <div class="review-actions"><label id="reportConfirmLabel" class="report-read-confirm hidden"><input id="confirmReportRead" type="checkbox" disabled>我已查看任務照片與檢舉原因</label><div id="pendingReportDecisions"></div></div>
   </dialog>
   <script src="admin-startup.js?v=3"></script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
     document.addEventListener("touchstart", () => {}, { passive: true });
     import { createAdminLogin, withDeadline } from "./admin-login.js";
+    import { ageOn, taipeiToday, ADULT_AGE, AGE_REJECT_REASONS, AGE_REJECT_LABELS } from "./age-check.js?v=6.0.0";
     import { initializeApp } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="5.1.0";
+    const APP_VERSION="6.0.0";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -106,7 +213,7 @@
     const QUEUE_COPY = {"zh-Hant":{"workTitle":"管理待辦","pendingReports":"待處理檢舉","relatedTasks":"涉及 {count} 件任務","pendingIdeas":"待審提案","pendingFeedback":"待回覆回饋","notLoaded":"尚未讀取","notUpdated":"未能更新","viewPending":"查看待辦 →","searchTasks":"搜尋發布者或任務內容","searchIdeas":"搜尋會員或提案內容","searchFeedback":"搜尋會員、意見或回覆","taskStatus":"檢舉狀態","ideaStatus":"提案狀態","feedbackStatus":"回饋狀態","taskPending":"待處理","taskAccepted":"已同意","taskRejected":"已駁回","taskHandled":"舊版已處理","taskNone":"無檢舉","ideaPending":"待審核","feedbackPending":"待回覆","feedbackReplied":"已回覆","feedbackDone":"已完成","records":"顯示 {shown} / {total} 筆","cachedRecords":"資料未更新：顯示 {shown} / {total} 筆","noMatches":"沒有符合條件的紀錄。請調整搜尋或清除篩選。","noTasks":"尚無檢舉紀錄","noIdeas":"尚無任務提案","noFeedback":"尚無回饋","reportCounts":"{open} 筆待處理 / 共 {total} 筆","replyBlank":"輸入回覆內容後才可送出。","replyUnchanged":"內容尚未變更，不會重複送出或新增通知。","replyChanged":"回覆已修改，送出後會通知會員。","replySaving":"回覆送出中，請稍候…","replySaved":"回覆已送出。","replyRefreshFailed":"回覆已送出，但列表未能更新。請重新整理確認。","replyError":"回覆未能送出。請確認連線後重試，內容已保留。","replyDiscard":"回覆尚未儲存。確定關閉並捨棄修改？"}};
     Object.entries(QUEUE_COPY).forEach(([language, copy]) => Object.assign(ADMIN_COPY[language], copy));
     const VERIFICATION_COPY = {
-      "zh-Hant":{verificationView:"查驗證件",verificationTitle:"會員生日查驗",verificationBirthday:"會員填寫生日：{date}",verificationHint:"請核對下方照片與會員填寫資料，再手動選擇查驗結果。",verificationApprove:"通過查驗",verificationReject:"退回補件",verificationReset:"改回待查驗",verificationReload:"重新讀取",verificationLoading:"正在讀取會員與查驗照片…",verificationReady:"請確認資料後選擇查驗結果。",verificationMissing:"未找到可用的查驗照片，暫時無法通過查驗。可退回補件。",verificationSaving:"正在儲存查驗結果，請稍候…",verificationSaved:"查驗狀態已更新。",verificationRefreshFailed:"查驗狀態已儲存，但列表未能更新。請重新整理確認。",verificationStale:"會員資料、照片或狀態已變更。請按「重新讀取」核對後再操作。",verificationError:"查驗狀態未能更新。請確認連線後重試。",verificationLoadError:"資料未能讀取。請按「重新讀取」再試。",verificationUnavailable:"會員已不存在或已停用，無法更新查驗狀態。",verificationPhotoDeleted:"查驗狀態已更新，證件照片已刪除。",verificationPhotoDeleteFailed:"查驗狀態已更新，但證件照片尚未刪除。請稍後使用「清除已查驗證件照」。"},
+      "zh-Hant":{verificationView:"查驗證件",verificationTitle:"會員生日查驗",verificationBirthday:"會員填寫生日：{date}",verificationHint:"請核對照片與會員填寫資料，再選擇查驗結果。",verificationApprove:"通過查驗",verificationReject:"退回補件",verificationReset:"改回待查驗",verificationReload:"重新讀取",verificationLoading:"正在讀取會員與查驗照片…",verificationReady:"請確認資料後選擇查驗結果。",verificationMissing:"未找到可用的查驗照片，暫時無法通過查驗。可退回補件。",verificationSaving:"正在儲存查驗結果，請稍候…",verificationSaved:"查驗狀態已更新。",verificationRefreshFailed:"查驗狀態已儲存，但列表未能更新。請重新整理確認。",verificationStale:"會員資料、照片或狀態已變更。請按「重新讀取」核對後再操作。",verificationError:"查驗狀態未能更新。請確認連線後重試。",verificationLoadError:"資料未能讀取。請按「重新讀取」再試。",verificationUnavailable:"會員已不存在或已停用，無法更新查驗狀態。",verificationPhotoDeleted:"查驗狀態已更新，證件照片已刪除。",verificationPhotoDeleteFailed:"查驗狀態已更新，但證件照片尚未刪除。請稍後使用「清除已查驗證件照」。"},
     };
     Object.entries(VERIFICATION_COPY).forEach(([language, copy]) => Object.assign(ADMIN_COPY[language], copy));
     const proofViewer = {kind:null, memberId:null, adminUid:null, revision:0, status:"unknown", member:null, proofFingerprint:"", submittedAt:"", birthDate:"", imageReady:false, ready:false, saving:false};
@@ -170,26 +277,63 @@
     function queueReadable(name) {
       return queueLoaded[name] && !["loading", "failed"].includes(sectionStates.get(name));
     }
+    // Inbox (v6.0.0): one list of everything waiting, oldest wait first in each row.
+    function waitText(oldest) {
+      const time = new Date(oldest || "").getTime();
+      if (!Number.isFinite(time)) return "";
+      const hours = Math.max(0, (Date.now() - time) / 3600000);
+      return hours < 1 ? "最久等不到 1 小時" : hours < 48 ? `最久等 ${Math.floor(hours)} 小時` : `最久等 ${Math.floor(hours / 24)} 天`;
+    }
+    function oldestOf(values) { return values.map(value => String(value || "")).filter(Boolean).sort()[0] || ""; }
+    function pendingAgeChecks() {
+      return allMembers.filter(member => member.deleted !== true && verificationState(member) === "pending")
+        .sort((a, b) => String(a.verification?.submittedAt || "").localeCompare(String(b.verification?.submittedAt || "")));
+    }
+    function pendingLockProofs() {
+      return allMembers.filter(member => member.deleted !== true && member.kind !== "keyholder" && lockProofState(member) === "pending")
+        .sort((a, b) => String(a.lockProof?.submittedAt || "").localeCompare(String(b.lockProof?.submittedAt || "")));
+    }
+    function inboxRows() {
+      const openReports = allReports.filter(report => report.status === "open");
+      return {
+        age:{ ready:membersLoaded && sectionStates.get("members") !== "failed", items:pendingAgeChecks(), oldest:item => item.verification?.submittedAt, ids:["pendingAgeCount", "pendingAgeNote"], selector:'[data-start-review="age"]', section:"members" },
+        lock:{ ready:membersLoaded && sectionStates.get("members") !== "failed", items:pendingLockProofs(), oldest:item => item.lockProof?.submittedAt, ids:["pendingLockCount", "pendingLockNote"], selector:'[data-start-review="lock"]', section:"members" },
+        tasks:{ ready:queueReadable("tasks"), items:openReports, oldest:item => item.createdAt, ids:["pendingReportsCount", "pendingReportTasks"], selector:'[data-open-queue="tasks"]', section:"tasks" },
+        ideas:{ ready:queueReadable("ideas"), items:allIdeas.filter(item => ideaState(item) === "pending"), oldest:item => item.createdAt, ids:["pendingIdeasCount", "pendingIdeasNote"], selector:'[data-open-queue="ideas"]', section:"ideas" },
+        feedback:{ ready:queueReadable("feedback"), items:allFeedback.filter(item => feedbackState(item) === "pending"), oldest:item => item.createdAtIso, ids:["pendingFeedbackCount", "pendingFeedbackNote"], selector:'[data-open-queue="feedback"]', section:"feedback" }
+      };
+    }
     function updateWorkSummary() {
-      const ids = { tasks:["pendingReportsCount", "pendingReportTasks"], ideas:["pendingIdeasCount", "pendingIdeasNote"], feedback:["pendingFeedbackCount", "pendingFeedbackNote"] };
-      Object.entries(ids).forEach(([name, [countId, noteId]]) => {
-        const ready = queueReadable(name);
-        document.querySelector(`[data-open-queue="${name}"]`).disabled = !ready;
+      const rowsInfo = inboxRows();
+      let total = 0, allReady = true;
+      Object.values(rowsInfo).forEach(info => {
+        const button = document.querySelector(info.selector), [countId, noteId] = info.ids;
         const count = document.getElementById(countId), note = document.getElementById(noteId);
-        if (!ready) {
+        button.disabled = !info.ready;
+        button.classList.remove("late", "empty-row");
+        if (!info.ready) {
+          allReady = false;
           count.textContent = "—";
-          note.textContent = adminCopy(sectionStates.get(name) === "failed" ? "notUpdated" : sectionStates.get(name) === "loading" ? "loading" : "notLoaded");
+          note.textContent = adminCopy(sectionStates.get(info.section) === "failed" ? "notUpdated" : sectionStates.get(info.section) === "loading" ? "loading" : "notLoaded");
           return;
         }
-        if (name === "tasks") {
-          const open = allReports.filter(report => report.status === "open");
-          count.textContent = String(open.length);
-          note.textContent = adminFormat("relatedTasks", { count:new Set(open.map(report => report.submissionId)).size });
-        } else {
-          count.textContent = String(name === "ideas" ? allIdeas.filter(item => ideaState(item) === "pending").length : allFeedback.filter(item => feedbackState(item) === "pending").length);
-          note.textContent = adminCopy("viewPending");
-        }
+        total += info.items.length;
+        count.textContent = String(info.items.length);
+        const oldest = oldestOf(info.items.map(info.oldest));
+        const late = oldest && Date.now() - new Date(oldest).getTime() > 24 * 3600000;
+        note.textContent = info.items.length ? waitText(oldest) || "等待處理" : "沒有待處理";
+        button.classList.toggle("late", Boolean(info.items.length && late));
+        button.classList.toggle("empty-row", !info.items.length);
       });
+      document.getElementById("inboxDone").classList.toggle("hidden", !allReady || total > 0);
+      setTabBadge("inbox", allReady ? total : 0);
+      setTabBadge("reports", rowsInfo.tasks.ready ? rowsInfo.tasks.items.length : 0);
+    }
+    function setTabBadge(name, count) {
+      const badge = document.querySelector(`[data-tab-badge="${name}"]`);
+      if (!badge) return;
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.classList.toggle("hidden", !count);
     }
     function updateQueueResult(name) {
       const count = queueCounts[name], element = document.getElementById(`${name}ResultCount`);
@@ -208,8 +352,7 @@
       document.getElementById(`${name}Search`).value = "";
       document.getElementById(`${name}StatusFilter`).value = "pending";
       ({ tasks:renderTasks, ideas:renderTaskIdeas, feedback:renderFeedback })[name]();
-      document.getElementById(`${name}Section`).scrollIntoView({ behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block:"start" });
-      document.getElementById(`${name}Title`).focus({ preventScroll:true });
+      showView(name === "tasks" ? "reports" : name, name !== "tasks");
     }
     function enhanceTable(body) {
       const table = body.closest("table"), headings = [...table.querySelectorAll("thead th")];
@@ -301,27 +444,32 @@
       void refreshAdminPush();
       allLoadPromise = Promise.all(Object.keys(sectionLoaders).map(loadSection));
       updateOperationButtons();
-      try { return await allLoadPromise; }
-      finally { allLoadPromise = null; updateOperationButtons(); }
+      document.getElementById("refreshAll").classList.add("spinning");
+      try {
+        const results = await allLoadPromise;
+        lastLoadedAt = Date.now(); updateLoadedAgo();
+        if (pushView.loaded) void loadPushView();
+        if (statsView.loaded) void loadStats();
+        return results;
+      }
+      finally { allLoadPromise = null; document.getElementById("refreshAll").classList.remove("spinning"); updateOperationButtons(); }
     }
     document.getElementById("refreshAll").addEventListener("click", loadAll);
     document.getElementById("adminPushButton").addEventListener("click", () => void toggleAdminPush());
     document.querySelectorAll("[data-retry-section]").forEach(button => button.addEventListener("click", () => loadSection(button.dataset.retrySection)));
     document.getElementById("memberSearch").addEventListener("input", renderMembers);
     document.getElementById("memberStatusFilter").addEventListener("change", renderMembers);
-    document.getElementById("showLockPending").addEventListener("click", () => { document.getElementById("memberStatusFilter").value = "lockPending"; renderMembers(); document.getElementById("memberStatusFilter").focus(); });
+    document.getElementById("showLockPending").addEventListener("click", () => showMembersFiltered("lockPending"));
     document.getElementById("requestAllLockProofs").addEventListener("click", event => void requestAllLockProofs(event.currentTarget));
-    document.getElementById("closeLockProof").addEventListener("click", closeLockProofViewer);
-    document.getElementById("lockProofDialog").addEventListener("close", () => { if (!lockViewer.saving) Object.assign(lockViewer, { memberId:null, submittedAt:"" }); });
+    document.getElementById("closeLockProof").addEventListener("click", () => { if (!lockViewer.saving) stopReviewQueue(); closeLockProofViewer(); });
+    document.getElementById("rejectLockToggle").addEventListener("click", event => toggleReasons("lockRejectReasons", event.currentTarget));
+    document.getElementById("skipLock").addEventListener("click", () => advanceReviewQueue(false));
+    document.getElementById("lockProofDialog").addEventListener("close", () => { stopReviewQueue(); if (!lockViewer.saving) Object.assign(lockViewer, { memberId:null, submittedAt:"" }); });
     document.getElementById("approveLockProof").addEventListener("click", () => void decideLockProof("approved"));
     document.querySelectorAll("[data-lock-reject]").forEach(button => button.addEventListener("click", () => void decideLockProof("rejected", button.dataset.lockReject)));
-    document.getElementById("showDeactivated").addEventListener("click", () => { document.getElementById("memberStatusFilter").value = "deleted"; renderMembers(); document.getElementById("memberStatusFilter").focus(); });
+    document.getElementById("showDeactivated").addEventListener("click", () => showMembersFiltered("deleted"));
     document.getElementById("removalKeyButton").addEventListener("click", setRemovalKey);
     // Admin push broadcast: starts .github/workflows/push-broadcast.yml with the same Actions key as 立即刪除設定.
-    function openBroadcast() {
-      document.getElementById("broadcastError").classList.add("hidden");
-      document.getElementById("broadcastDialog").showModal();
-    }
     // Other languages: each device shows the text in the language it chose on the site.
     const BROADCAST_LANGUAGES = [["en","English","en"],["ja","日本語","ja"],["ko","한국어","ko"],["vi","Tiếng Việt","vi"],["ms","Bahasa Malaysia","ms"],["fil","Filipino","tl"]];
     document.getElementById("broadcastLanguageFields").innerHTML = BROADCAST_LANGUAGES.map(([code, name]) =>
@@ -384,15 +532,16 @@
       const title = form.title.value.trim() || "Lockspace", body = form.body.value.trim(), audience = form.audience.value;
       if (!body) { showError("請輸入內容。"); return; }
       const token = removalKey();
-      if (!token) { showError("這個瀏覽器還沒設定金鑰：先按會員列表上方的「立即刪除設定」貼上 GitHub 金鑰。"); return; }
-      button.disabled = true; button.textContent = "翻譯中…";
+      if (!token) { showError("這個瀏覽器還沒設定金鑰：先按右上「更多 → 立即刪除設定」貼上 GitHub 金鑰。"); return; }
+      const label = document.getElementById("sendBroadcastLabel");
+      button.disabled = true; label.textContent = "翻譯中…";
       const translated = await fillBroadcastTranslations(form);
-      button.disabled = false; button.textContent = "送出";
+      button.disabled = false; updateBroadcastPreview();
       const translations = broadcastTranslations(form);
       const missing = BROADCAST_LANGUAGES.filter(([code]) => !translations[code]).map(([, name]) => name);
-      if (audience === "all" && !confirm(`確定要把這則推播發給所有開啟提醒的會員？\n\n${title}\n${body}${translations.en ? `\n\nEnglish: ${translations.en.body}` : ""}${missing.length ? `\n\n沒有翻譯、會顯示中文原文：${missing.join("、")}` : ""}`)) return;
+      if (audience === "all" && !confirm(`確定要把這則推播發給 ${pushView.recipients ?? "所有"} 位開啟提醒的會員？\n\n${title}\n${body}${translations.en ? `\n\nEnglish: ${translations.en.body}` : ""}${missing.length ? `\n\n沒有翻譯、會顯示中文原文：${missing.join("、")}` : ""}`)) return;
       if (!translated && audience !== "all") console.warn("Some translations failed; those devices get the original text.");
-      button.disabled = true; button.textContent = "送出中…";
+      button.disabled = true; label.textContent = "送出中…";
       let status;
       try {
         const response = await fetch("https://api.github.com/repos/LockSpace-app/lockspace-app.github.io/actions/workflows/push-broadcast.yml/dispatches", {
@@ -401,27 +550,229 @@
         });
         status = response.status;
       } catch { status = "network"; }
-      finally { button.disabled = false; button.textContent = "送出"; }
+      finally { button.disabled = false; updateBroadcastPreview(); }
       if (status === 204) {
-        document.getElementById("broadcastDialog").close();
-        if (audience === "all") { form.body.value = ""; for (const [code] of BROADCAST_LANGUAGES) { form[`title_${code}`].value = ""; form[`body_${code}`].value = ""; } }
+        if (audience === "all") { form.body.value = ""; for (const [code] of BROADCAST_LANGUAGES) { form[`title_${code}`].value = ""; form[`body_${code}`].value = ""; } form.audience.value = "self"; updateBroadcastPreview(); }
+        // The job writes broadcastLog about a minute later.
+        setTimeout(() => void loadBroadcastHistory(), 75000);
         adminMessageText(audience === "all" ? "推播已送出，約 1 分鐘內送達所有開啟提醒的會員。" : "測試推播已送出，約 1 分鐘內會出現在你開啟提醒的手機上。");
         return;
       }
       const why = { network:"連不到 GitHub", 401:"金鑰無效或已過期", 403:"金鑰沒有 Actions 的 Read and write 權限", 404:"金鑰看不到這個專案，或推播功能還沒上線" }[status] || `GitHub 回應 ${status}`;
       showError(`沒有送出：${why}。`);
     }
-    document.getElementById("broadcastButton").addEventListener("click", openBroadcast);
-    document.getElementById("closeBroadcast").addEventListener("click", () => document.getElementById("broadcastDialog").close());
     document.getElementById("broadcastForm").addEventListener("submit", sendBroadcast);
-    document.getElementById("purgeReviewedProofs").addEventListener("click", event => void purgeReviewedProofs(event.currentTarget));
-    document.getElementById("clearMemberFilters").addEventListener("click", () => { document.getElementById("memberSearch").value = ""; document.getElementById("memberStatusFilter").value = "all"; renderMembers(); document.getElementById("memberSearch").focus(); });
     Object.entries({ tasks:renderTasks, ideas:renderTaskIdeas, feedback:renderFeedback }).forEach(([name, render]) => {
       document.getElementById(`${name}Search`).addEventListener("input", render);
       document.getElementById(`${name}StatusFilter`).addEventListener("change", render);
       document.querySelector(`[data-clear-queue="${name}"]`).addEventListener("click", () => { document.getElementById(`${name}Search`).value = ""; document.getElementById(`${name}StatusFilter`).value = "all"; render(); document.getElementById(`${name}Search`).focus(); });
       document.querySelector(`[data-open-queue="${name}"]`).addEventListener("click", () => openWorkQueue(name));
     });
+
+    // ---- v6.0.0 admin layout: tabs, sequential review, history, push and stats tabs ----
+    const VIEWS = ["inbox", "members", "reports", "ideas", "feedback", "push", "stats"];
+    function showView(name, pushHistory = false) {
+      if (!VIEWS.includes(name)) name = "inbox";
+      document.querySelectorAll("[data-view]").forEach(view => view.classList.toggle("hidden", view.dataset.view !== name));
+      const tab = name === "ideas" || name === "feedback" ? "inbox" : name;
+      document.querySelectorAll("[data-tab]").forEach(button => { if (button.dataset.tab === tab) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current"); });
+      const hash = name === "inbox" ? "" : `#${name}`;
+      if (location.hash !== hash) { if (pushHistory) history.pushState(null, "", hash || location.pathname + location.search); else history.replaceState(null, "", hash || location.pathname + location.search); }
+      window.scrollTo({ top:0 });
+      if (name === "push" && !pushView.loaded) void loadPushView();
+      if (name === "stats" && !statsView.loaded) void loadStats();
+      if (name === "stats") renderWaits();
+    }
+    document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => showView(button.dataset.tab)));
+    document.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", () => showView("inbox")));
+    window.addEventListener("popstate", () => showView(location.hash.slice(1) || "inbox"));
+    document.querySelectorAll("[data-start-review]").forEach(button => button.addEventListener("click", () => startReviewQueue(button.dataset.startReview)));
+    // Menus
+    document.getElementById("moreButton").addEventListener("click", () => document.getElementById("moreDialog").showModal());
+    document.getElementById("closeMore").addEventListener("click", () => document.getElementById("moreDialog").close());
+    document.getElementById("membersMoreButton").addEventListener("click", () => {
+      const count = filteredMembers().filter(member => member.kind !== "keyholder" && member.deleted !== true && !member.admin && lockProofState(member) === "none").length;
+      document.getElementById("requestAllLockProofsNote").textContent = count ? `會影響目前列表中 ${count} 位尚未要求過的會員` : "目前列表中沒有尚未要求過的會員";
+      document.getElementById("membersMoreDialog").showModal();
+    });
+    document.getElementById("closeMembersMore").addEventListener("click", () => document.getElementById("membersMoreDialog").close());
+    document.getElementById("requestAllLockProofs").addEventListener("click", () => document.getElementById("membersMoreDialog").close(), { capture:true });
+    document.getElementById("removalKeyButton").addEventListener("click", () => document.getElementById("moreDialog").close(), { capture:true });
+    document.getElementById("openAllLog").addEventListener("click", () => { document.getElementById("moreDialog").close(); void showAdminLog("", ""); });
+    document.getElementById("closeLog").addEventListener("click", () => document.getElementById("logDialog").close());
+    // Reason panels (退回…)
+    function toggleReasons(panelId, button) {
+      const panel = document.getElementById(panelId), open = panel.classList.toggle("hidden") === false;
+      button.setAttribute("aria-expanded", String(open));
+      if (open) panel.scrollIntoView({ block:"nearest" });
+    }
+    function hideReasons(panelId, buttonId) {
+      document.getElementById(panelId).classList.add("hidden");
+      document.getElementById(buttonId).setAttribute("aria-expanded", "false");
+    }
+    // Double-tap a photo to see it larger.
+    document.querySelectorAll(".zoomable").forEach(box => box.addEventListener("dblclick", () => box.classList.toggle("zoomed")));
+    // Sequential review (E1): oldest first; a decision moves on to the next account by itself.
+    const reviewQueue = { kind:null, items:[], index:0, done:0 };
+    function startReviewQueue(kind) {
+      const items = (kind === "age" ? pendingAgeChecks() : pendingLockProofs()).map(member => ({ id:member.id, kind:member.kind || "member" }));
+      if (!items.length) { adminMessageText(kind === "age" ? "目前沒有待查驗的生日。" : "目前沒有待審的配戴證明。"); return; }
+      Object.assign(reviewQueue, { kind, items, index:0, done:0 });
+      openReviewItem();
+    }
+    function openReviewItem() {
+      const { kind, items, index } = reviewQueue;
+      if (!kind) return;
+      if (index >= items.length) { finishReviewQueue(); return; }
+      const label = `${index + 1} / ${items.length}`, percent = `${Math.round((index / items.length) * 100)}%`;
+      const [progress, bar] = kind === "age" ? ["proofProgress", "proofQueueBar"] : ["lockProgress", "lockQueueBar"];
+      document.getElementById(progress).textContent = label;
+      document.getElementById(progress).classList.remove("hidden");
+      document.getElementById(bar).classList.remove("hidden");
+      document.getElementById(bar).firstElementChild.style.width = percent;
+      const item = items[index];
+      if (kind === "age") void viewProof(allMembers.find(member => member.id === item.id && (member.kind || "member") === item.kind));
+      else void viewLockProof(item.id);
+    }
+    function advanceReviewQueue(decided) {
+      if (!reviewQueue.kind) return;
+      if (decided) reviewQueue.done++;
+      reviewQueue.index++;
+      setTimeout(openReviewItem, decided ? 700 : 0);
+    }
+    function finishReviewQueue() {
+      const { kind, done, items } = reviewQueue;
+      stopReviewQueue();
+      const dialog = document.getElementById(kind === "age" ? "proofDialog" : "lockProofDialog");
+      if (dialog.open) { if (kind === "age") resetProofViewer(); else closeLockProofViewer(); }
+      adminMessageText(`${kind === "age" ? "生日查驗" : "配戴證明"}：這次審了 ${done} 位${items.length > done ? `，略過 ${items.length - done} 位` : ""}。`);
+      showView("inbox");
+    }
+    function stopReviewQueue() {
+      Object.assign(reviewQueue, { kind:null, items:[], index:0, done:0 });
+      ["proofProgress", "proofQueueBar", "lockProgress", "lockQueueBar"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["skipProof", "skipLock"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    }
+    // Admin history (E3): adminLog/{auto id}, written after each decision; best effort, never blocks the action.
+    const ADMIN_LOG_LABELS = { ageApproved:"生日查驗通過", ageRejected:"生日查驗退回", ageReset:"生日查驗改回待查驗", lockApproved:"配戴證明通過", lockRejected:"配戴證明退回", lockRequested:"要求補傳配戴證明", lockCancelled:"取消配戴證明補傳要求", memberDeactivated:"停用會員", keyholderDeleted:"刪除持鑰者帳號", accountRemovalRequested:"申請永久刪除帳號" };
+    function logAdmin(action, member, reason = "") {
+      const admin = auth.currentUser;
+      if (!admin || !member?.id || !ADMIN_LOG_LABELS[action]) return;
+      const entry = { action, targetId:String(member.id), targetName:String(member.profile?.displayName || member.username || "").slice(0, 80), reason:String(reason || "").slice(0, 300), byUid:admin.uid, byName:String(admin.email || "").split("@")[0].slice(0, 80), at:new Date().toISOString() };
+      setDoc(doc(collection(db, "adminLog")), entry).catch(error => console.warn("Admin log not saved", error));
+    }
+    async function showAdminLog(targetId, name) {
+      const dialog = document.getElementById("logDialog"), list = document.getElementById("logList");
+      document.getElementById("logTitle").textContent = targetId ? `操作紀錄 · ${name || "會員"}` : "全部操作紀錄（近 30 天）";
+      list.innerHTML = '<p class="muted">讀取中…</p>';
+      if (!dialog.open) dialog.showModal();
+      try {
+        const since = new Date(Date.now() - 30 * 86400000).toISOString();
+        const snapshot = await getDocs(targetId ? query(collection(db, "adminLog"), where("targetId", "==", targetId)) : query(collection(db, "adminLog"), where("at", ">=", since)));
+        const entries = snapshot.docs.map(item => item.data()).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 200);
+        list.innerHTML = entries.map(entry => `<div class="log-row"><span class="dot ${/Approved$/.test(entry.action) ? "" : /Rejected$|Deactivated|Deleted|Removal/.test(entry.action) ? "bad" : "warn"}"></span><div><b>${esc(ADMIN_LOG_LABELS[entry.action] || entry.action)}${entry.reason ? `：${esc(entry.reason)}` : ""}</b><small class="muted">${esc(formatDate(entry.at))} · ${esc(entry.byName || "管理員")}${targetId ? "" : ` · ${esc(entry.targetName || entry.targetId)}`}</small></div></div>`).join("")
+          || `<p class="muted">${targetId ? "這個帳號還沒有操作紀錄（v6.0.0 起開始記錄）。" : "近 30 天沒有操作紀錄。"}</p>`;
+      } catch { list.innerHTML = '<p class="error">紀錄讀取失敗，請確認連線後再開一次。</p>'; }
+    }
+    // Last refresh, pull to refresh, and a fresh read when the app comes back after a while (C3).
+    let lastLoadedAt = 0;
+    function updateLoadedAgo() {
+      const minutes = lastLoadedAt ? Math.floor((Date.now() - lastLoadedAt) / 60000) : null;
+      document.querySelectorAll("[data-updated-ago]").forEach(node => { node.textContent = minutes === null ? "" : minutes < 1 ? "剛剛更新" : `${minutes} 分鐘前更新`; });
+    }
+    setInterval(updateLoadedAgo, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && lastLoadedAt && Date.now() - lastLoadedAt > 10 * 60000 && !dashboard.classList.contains("hidden")) void loadAll();
+    });
+    (() => {
+      const hint = document.getElementById("pullHint");
+      let startY = null, pulled = 0;
+      document.addEventListener("touchstart", event => { startY = window.scrollY <= 0 && !document.querySelector("dialog[open]") && event.touches.length === 1 && !dashboard.classList.contains("hidden") ? event.touches[0].clientY : null; pulled = 0; }, { passive:true });
+      document.addEventListener("touchmove", event => {
+        if (startY === null) return;
+        pulled = Math.max(0, event.touches[0].clientY - startY);
+        hint.style.height = `${Math.min(pulled * 0.5, 48)}px`;
+        hint.classList.toggle("ready", pulled > 90);
+      }, { passive:true });
+      document.addEventListener("touchend", () => {
+        if (startY !== null && pulled > 90) void loadAll();
+        startY = null; pulled = 0; hint.style.height = ""; hint.classList.remove("ready");
+      }, { passive:true });
+    })();
+    // Push tab (C4, E4): lock-screen preview, recipient count and the last 20 broadcasts.
+    const pushView = { loaded:false, recipients:null };
+    function updateBroadcastPreview() {
+      const form = document.getElementById("broadcastForm"), all = form.audience.value === "all";
+      document.getElementById("previewTitle").textContent = form.title.value.trim() || "Lockspace";
+      document.getElementById("previewBody").textContent = form.body.value.trim() || "輸入內容後，這裡會顯示推播在鎖定畫面的樣子。";
+      document.getElementById("previewTime").textContent = new Date().toLocaleTimeString("zh-TW", { timeZone:"Asia/Taipei", hour:"2-digit", minute:"2-digit", hour12:false });
+      document.getElementById("sendBroadcastLabel").textContent = all ? (pushView.recipients === null ? "送給所有開啟提醒的會員" : `送給 ${pushView.recipients} 位會員`) : "送出測試（只給我）";
+    }
+    document.getElementById("broadcastForm").addEventListener("input", updateBroadcastPreview);
+    document.getElementById("broadcastForm").addEventListener("change", updateBroadcastPreview);
+    async function loadPushView() {
+      pushView.loaded = true;
+      try { pushView.recipients = (await getDocs(collection(db, "pushSubscriptions"))).size; } catch { pushView.recipients = null; }
+      updateBroadcastPreview();
+      await loadBroadcastHistory();
+    }
+    let broadcastHistory = [];
+    async function loadBroadcastHistory() {
+      const box = document.getElementById("broadcastHistory");
+      try {
+        broadcastHistory = (await getDocs(collection(db, "broadcastLog"))).docs.map(item => ({ id:item.id, ...item.data() }))
+          .sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt))).slice(0, 20);
+        box.innerHTML = broadcastHistory.map((item, index) => `<article class="history-item"><div class="history-top"><b>${esc(formatDate(item.sentAt))}</b><span class="status ${item.audience === "all" ? "approved" : "unknown"}">${item.audience === "all" ? `送達 ${Number(item.sent) || 0} / ${Number(item.total) || 0}` : `測試・送達 ${Number(item.sent) || 0}`}</span></div><p>${item.title && item.title !== "Lockspace" ? `<b>${esc(item.title)}</b> ` : ""}${esc(item.body || "")}</p><button class="button" type="button" data-reuse-broadcast="${index}">再用一次</button></article>`).join("")
+          || '<p class="muted">還沒有發送紀錄（v6.0.0 起開始記錄）。</p>';
+        box.querySelectorAll("[data-reuse-broadcast]").forEach(button => button.addEventListener("click", () => {
+          const item = broadcastHistory[Number(button.dataset.reuseBroadcast)], form = document.getElementById("broadcastForm");
+          if (!item) return;
+          form.title.value = item.title || "Lockspace"; form.body.value = item.body || "";
+          form.body.dispatchEvent(new Event("input", { bubbles:true }));
+          form.scrollIntoView({ behavior:"smooth", block:"start" });
+        }));
+      } catch { box.innerHTML = '<p class="error">發送紀錄讀取失敗。</p>'; }
+    }
+    // Stats tab (E2): adminStats/daily from the nightly maintenance job, plus how long the queues wait now.
+    const statsView = { loaded:false };
+    const STAT_KINDS = [["signups", "新送審（含重傳）"], ["submissions", "每日提交"], ["votes", "驗證票數"], ["reports", "檢舉"]];
+    function sparkline(values, bad) {
+      const max = Math.max(1, ...values), step = values.length > 1 ? 100 / (values.length - 1) : 100;
+      const points = values.map((value, index) => `${(index * step).toFixed(1)},${(22 - (value / max) * 18).toFixed(1)}`).join(" ");
+      return `<svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" fill="none" stroke="${bad ? "var(--red)" : "var(--lime)"}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+    }
+    async function loadStats() {
+      statsView.loaded = true;
+      const box = document.getElementById("statsDays");
+      try {
+        const snapshot = await getDoc(doc(db, "adminStats", "daily"));
+        if (!snapshot.exists()) { box.innerHTML = '<p class="muted">還沒有統計資料。每天凌晨 3 點的維護工作會算好近 7 天的數字。</p>'; return; }
+        const { days = [], updatedAt } = snapshot.data();
+        const recent = days.slice(-7), before = days.slice(-14, -7);
+        document.getElementById("statsUpdated").textContent = updatedAt ? `${formatDate(updatedAt)} 更新` : "";
+        box.innerHTML = STAT_KINDS.map(([key, label]) => {
+          const values = recent.map(day => Number(day[key]) || 0), total = values.reduce((a, b) => a + b, 0);
+          const previous = before.length === 7 ? before.reduce((sum, day) => sum + (Number(day[key]) || 0), 0) : null;
+          const diff = previous === null ? "" : total - previous;
+          const worse = key === "reports" ? diff > 0 : diff < 0;
+          return `<div class="stat-card"><span class="muted">${label}</span><strong>${total}</strong>${diff === "" ? '<em class="muted">近 7 天合計</em>' : `<em class="${worse ? "down" : ""}">${diff >= 0 ? "+" : ""}${diff} 比前 7 天</em>`}${sparkline(values, key === "reports")}</div>`;
+        }).join("");
+      } catch { box.innerHTML = '<p class="error">統計讀取失敗，請重新整理。</p>'; }
+    }
+    function renderWaits() {
+      const box = document.getElementById("statsWait"), rowsInfo = inboxRows();
+      const parts = [["age", "生日查驗"], ["lock", "配戴證明"], ["tasks", "檢舉"]].map(([key, label]) => {
+        const info = rowsInfo[key];
+        if (!info.ready || !info.items.length) return null;
+        const waits = info.items.map(item => Date.now() - new Date(info.oldest(item) || "").getTime()).filter(Number.isFinite);
+        return waits.length ? { label, average:waits.reduce((a, b) => a + b, 0) / waits.length / 3600000, max:Math.max(...waits) } : null;
+      }).filter(Boolean);
+      if (!parts.length) { box.innerHTML = `<span class="it">${icon("clock")}</span><span><b>目前沒有等待中的審核</b><small class="muted">生日查驗、配戴證明、檢舉都處理完了</small></span>`; return; }
+      const all = parts.flatMap(part => [part.average]), average = all.reduce((a, b) => a + b, 0) / all.length;
+      const worst = parts.reduce((a, b) => b.max > a.max ? b : a);
+      box.innerHTML = `<span class="it">${icon("clock")}</span><span><b>待審平均已等 ${average < 1 ? "不到 1" : average.toFixed(1)} 小時</b><small class="muted">等最久的是${worst.label}</small></span>`;
+    }
+    if (location.hash) showView(location.hash.slice(1));
     syncAdminCopy();
     let dashboardOwner = null;
     const adminLogin = createAdminLogin({
@@ -458,11 +809,14 @@
     document.getElementById("reportReviewDialog").addEventListener("close", () => { if (reportViewer.taskId) resetReportViewer(false); });
     document.getElementById("confirmReportRead").addEventListener("change", updateReportDecisionButtons);
     document.getElementById("reloadReportReview").addEventListener("click", () => { if (!reportViewer.saving && reportViewer.taskId) openReportReview(reportViewer.taskId); });
-    document.getElementById("closeProof").addEventListener("click", closeProofViewer);
-    document.getElementById("proofDialog").addEventListener("cancel", event => { event.preventDefault(); closeProofViewer(); });
+    document.getElementById("closeProof").addEventListener("click", () => { if (!proofViewer.saving) stopReviewQueue(); closeProofViewer(); });
+    document.getElementById("proofDialog").addEventListener("cancel", event => { event.preventDefault(); if (!proofViewer.saving) stopReviewQueue(); closeProofViewer(); });
     document.getElementById("proofDialog").addEventListener("close", () => { if (!document.getElementById("proofDialog").open) resetProofViewer(false); });
     document.getElementById("approveMemberVerification").addEventListener("click", () => setMemberVerification("approved"));
-    document.getElementById("rejectMemberVerification").addEventListener("click", () => setMemberVerification("rejected"));
+    // 退回… opens the reasons; each reason button rejects with that reason (age-check.js, shown to the member).
+    document.getElementById("rejectMemberVerification").addEventListener("click", event => toggleReasons("ageRejectReasons", event.currentTarget));
+    document.querySelectorAll("[data-age-reject]").forEach(button => button.addEventListener("click", () => setMemberVerification("rejected", button.dataset.ageReject)));
+    document.getElementById("skipProof").addEventListener("click", () => advanceReviewQueue(false));
     document.getElementById("resetMemberVerification").addEventListener("click", () => setMemberVerification("pending"));
     document.getElementById("reloadMemberProof").addEventListener("click", () => { if (proofViewer.kind === "member") viewProof({id:proofViewer.memberId, kind:proofViewer.accountKind}); });
     document.getElementById("closeReply").addEventListener("click", closeReplyDraft);
@@ -526,6 +880,7 @@
       document.getElementById("pending").textContent = allMembers.filter(member => verificationState(member) === "pending").length;
       document.getElementById("approved").textContent = allMembers.filter(member => verificationState(member) === "approved").length;
       document.getElementById("lockPending").textContent = allMembers.filter(member => lockProofState(member) === "pending").length;
+      updateWorkSummary();
     }
     function deactivationText(member) {
       const info = member.deactivation || {};
@@ -537,12 +892,13 @@
           : "管理員從後台按「刪除」停用（舊紀錄，當時未記錄操作者）";
       return { when, how, reason:info.reason || "" };
     }
+    // Deactivated accounts (member detail sheet): how and why, plus the typed-name permanent delete.
     function deactivatedRow(member, badges) {
       const { when, how, reason } = deactivationText(member);
-      const removedNote = member.removed ? `<br><strong>已永久刪除</strong>：${esc(new Date(member.removedAt || Date.now()).toLocaleString("zh-TW", { timeZone:"Asia/Taipei", year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false }))}，帳號名稱已釋出` : "";
-      const pending = member.deletionRequested ? `<br><span class="status pending">永久刪除排程中</span> 約 5 分鐘內完成` : "";
-      const actions = member.removed ? "" : `<div class="row-actions"><button class="button" type="button" data-deactivation-note="${esc(member.id)}">編輯原因</button>${member.admin || member.deletionRequested ? "" : `<button class="button danger" type="button" data-remove-account="${esc(member.id)}">永久刪除</button>`}</div>${member.admin ? '<small class="muted">管理員帳號不能從這裡永久刪除</small>' : ""}`;
-      return `<tr><td data-no-translate>${esc(member.username || "—")}${badges}</td><td data-no-translate>${esc(member.profile?.displayName || "—")}</td><td><span class="status rejected" data-no-translate>${member.removed ? "已永久刪除" : "已停用"}</span></td><td colspan="3" class="muted" data-no-translate>停用於 ${esc(when)}<br>方式：${esc(how)}<br>原因：${esc(reason || "未填寫")}${pending}${removedNote}</td><td>${actions}</td></tr>`;
+      const removedNote = member.removed ? `<p><strong>已永久刪除</strong>：${esc(new Date(member.removedAt || Date.now()).toLocaleString("zh-TW", { timeZone:"Asia/Taipei", year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false }))}，帳號名稱已釋出</p>` : "";
+      const pending = member.deletionRequested ? `<p><span class="status pending">永久刪除排程中</span> 約 5 分鐘內完成</p>` : "";
+      const actions = member.removed ? "" : `<div class="detail-actions"><button class="button" type="button" data-deactivation-note="${esc(member.id)}">編輯原因</button>${member.admin || member.deletionRequested ? "" : `<button class="button danger" type="button" data-remove-account="${esc(member.id)}">${icon("trash")}永久刪除</button>`}</div>${member.admin ? '<small class="muted">管理員帳號不能從這裡永久刪除</small>' : ""}`;
+      return `<div class="detail-head">${badges}<span class="status rejected">${member.removed ? "已永久刪除" : "已停用"}</span></div><dl class="kv"><dt>停用於</dt><dd>${esc(when)}</dd><dt>方式</dt><dd>${esc(how)}</dd><dt>原因</dt><dd>${esc(reason || "未填寫")}</dd></dl>${pending}${removedNote}${actions}`;
     }
     async function editDeactivationReason(id) {
       const member = allMembers.find(item => item.id === id && item.deleted === true && !item.removed);
@@ -574,10 +930,12 @@
       if (started === true) {
         adminMessageText(`已送出，「${member.username}」約 1 分鐘內會永久刪除。`);
         setTimeout(() => void loadSection("members"), 90000);
+        return true;
       } else {
         const why = { "no-key":"這個瀏覽器還沒設定「立即刪除設定」的金鑰", network:"連不到 GitHub", 401:"金鑰無效或已過期", 403:"金鑰沒有 Actions 的 Read and write 權限", 404:"金鑰看不到這個專案（Resource owner 要選 LockSpace-app，並選 lockspace-app.github.io）" }[started] || `GitHub 回應 ${started}`;
         adminMessageText(`已排入刪除，但沒有立即執行：${why}。修正後再按「立即刪除設定」，或等背景工作處理。`);
         alert(`沒有立即執行：${why}。`);
+        return true;
       }
     }
     // Optional: a GitHub fine-grained token (this repository, Actions: read and write only),
@@ -615,42 +973,106 @@
         .then(response => adminMessageText(response.ok ? "已設定並確認金鑰可用：之後按「永久刪除」會立即執行。" : `金鑰已存，但 GitHub 回應 ${response.status}：${response.status === 404 ? "Resource owner 要選 LockSpace-app，並選 lockspace-app.github.io" : "請確認金鑰沒過期且 Actions 權限是 Read and write"}。`))
         .catch(() => adminMessageText("金鑰已存，但現在連不到 GitHub 確認。"));
     }
-    // On phones each member is one short row; tapping it opens the details and buttons (v4.11.0).
-    const openMemberRows = new Set();
+    // v6.0.0: one card per account; tapping it opens the detail sheet, where every action lives.
+    function icon(name) { return `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`; }
+    function memberKey(member) { return `${member.kind === "keyholder" ? "keyholder" : "member"}:${member.id}`; }
+    function findMember(key) { return allMembers.find(member => memberKey(member) === key); }
+    function memberAge(member) { return ageOn(member.profile?.birthDate || "", taipeiToday()); }
+    function memberBadges(member) {
+      return `${member.kind === "keyholder" ? '<span class="status">持鑰者</span>' : ""}${member.admin ? '<span class="status pending">管理員</span>' : ""}`;
+    }
+    function memberMatches(member, search, status) {
+      return (!search || [member.username, member.profile?.displayName].some(value => String(value || "").toLocaleLowerCase().includes(search)))
+        && (status === "all" ? member.deleted !== true : status.startsWith("lock") ? member.deleted !== true && member.kind !== "keyholder" && lockProofState(member) === LOCK_FILTERS[status] : verificationState(member) === status);
+    }
+    function filteredMembers() {
+      const search = document.getElementById("memberSearch").value.trim().toLocaleLowerCase();
+      const status = document.getElementById("memberStatusFilter").value;
+      return allMembers.filter(member => memberMatches(member, search, status));
+    }
+    function setMemberFilter(value) {
+      document.getElementById("memberStatusFilter").value = value;
+      document.querySelectorAll("[data-member-filter]").forEach(chip => chip.setAttribute("aria-pressed", String(chip.dataset.memberFilter === value)));
+      renderMembers();
+    }
+    function showMembersFiltered(value) {
+      document.getElementById("memberSearch").value = "";
+      setMemberFilter(value);
+      showView("members");
+    }
+    document.getElementById("memberChips").addEventListener("click", event => {
+      const chip = event.target.closest("[data-member-filter]");
+      if (chip) setMemberFilter(chip.dataset.memberFilter);
+    });
     document.getElementById("memberRows").addEventListener("click", event => {
-      if (event.target.closest("button, a, input, select, textarea")) return;
-      const row = event.target.closest("tr[data-member-row]");
-      if (!row) return;
-      const open = row.classList.toggle("open");
-      if (open) openMemberRows.add(row.dataset.memberRow); else openMemberRows.delete(row.dataset.memberRow);
+      const card = event.target.closest("[data-member-open]");
+      if (card) openMemberDetail(card.dataset.memberOpen);
     });
     function renderMembers() {
       if (!membersLoaded) return;
-      const search = document.getElementById("memberSearch").value.trim().toLocaleLowerCase();
       const status = document.getElementById("memberStatusFilter").value;
-      const members = allMembers.filter(member => (!search || [member.username, member.profile?.displayName].some(value => String(value || "").toLocaleLowerCase().includes(search))) && (status === "all" ? member.deleted !== true : status.startsWith("lock") ? member.deleted !== true && member.kind !== "keyholder" && lockProofState(member) === LOCK_FILTERS[status] : verificationState(member) === status));
+      const members = filteredMembers();
       const listed = status === "deleted" ? allMembers.filter(member => member.deleted === true).length : allMembers.filter(member => member.deleted !== true).length;
       document.getElementById("memberResultCount").textContent = adminCopy("results").replace("{shown}", members.length).replace("{total}", listed);
       const empty = document.getElementById("empty");
       empty.classList.toggle("hidden", members.length > 0);
       empty.textContent = adminCopy(listed ? "noResults" : "noMembers");
+      document.querySelectorAll("[data-chip-count]").forEach(node => {
+        const value = node.dataset.chipCount;
+        const count = value === "all" ? 0 : allMembers.filter(member => memberMatches(member, "", value)).length;
+        node.textContent = count && !["approved", "lockNone"].includes(value) ? ` ${count}` : "";
+      });
       rows.innerHTML = members.map(member => {
-        const profile = member.profile || {}, state = verificationState(member);
-        const badges = `${member.kind === "keyholder" ? ' <span class="status">持鑰者</span>' : ""}${member.admin ? ' <span class="status pending">管理員</span>' : ""}`;
-        if (state === "deleted") return deactivatedRow(member, badges);
-        return `<tr data-member-row="${esc(member.id)}"${openMemberRows.has(member.id) ? ' class="open"' : ""}><td data-no-translate>${esc(member.username || "—")}${badges}</td><td data-no-translate>${esc(profile.displayName || "—")}</td><td><span class="status ${state}" data-admin-copy="${state}" data-no-translate>${esc(adminCopy(state))}</span>${lockProofBadge(member)}</td><td data-no-translate>${esc(profile.birthDate || "—")}</td><td>${esc(profile.skinTone || "—")}</td><td>${esc(profile.bodyType || "—")}</td><td><div class="row-actions"><button class="button" type="button" data-view="${esc(member.id)}" data-kind="${member.kind === "keyholder" ? "keyholder" : "member"}" data-operation-key="proof:${esc(member.id)}" data-admin-copy="verificationView" data-no-translate>${esc(adminCopy("verificationView"))}</button>${member.kind === "keyholder" ? `<button class="button danger" type="button" data-delete-keyholder="${esc(member.id)}">刪除</button>` : `${lockProofActions(member)}<button class="button danger" type="button" data-delete-member="${esc(member.id)}">刪除</button>`}</div></td></tr>`;
+        const profile = member.profile || {}, state = verificationState(member), name = profile.displayName || member.username || "—";
+        const chips = state === "deleted" ? `<span class="status rejected">${member.removed ? "已永久刪除" : "已停用"}</span>` : `<span class="status ${state}" data-admin-copy="${state}" data-no-translate>${esc(state === "pending" ? "生日待查驗" : adminCopy(state))}</span>${lockProofBadge(member)}`;
+        return `<button class="member-card" type="button" data-member-open="${esc(memberKey(member))}"><span class="avatar" aria-hidden="true">${esc([...String(name)][0] || "?")}</span><span class="member-card-text"><b data-no-translate>${esc(name)}</b><small data-no-translate>@${esc(member.username || member.id)}</small><span class="member-card-chips">${memberBadges(member)}${chips}</span></span>${icon("right")}</button>`;
       }).join("");
-      rows.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => viewProof(allMembers.find(member => member.id === button.dataset.view && (member.kind || "member") === button.dataset.kind))));
-      rows.querySelectorAll("[data-delete-keyholder]").forEach(button => button.addEventListener("click", () => deleteKeyholder(button.dataset.deleteKeyholder, button)));
-      rows.querySelectorAll("[data-lock-request]").forEach(button => button.addEventListener("click", () => void requestLockProof(button.dataset.lockRequest, button)));
-      rows.querySelectorAll("[data-lock-cancel]").forEach(button => button.addEventListener("click", () => void cancelLockProofRequest(button.dataset.lockCancel, button)));
-      rows.querySelectorAll("[data-lock-review]").forEach(button => button.addEventListener("click", () => void viewLockProof(button.dataset.lockReview)));
-      rows.querySelectorAll("[data-delete-member]").forEach(button => button.addEventListener("click", () => deleteMember(button.dataset.deleteMember, button)));
-      rows.querySelectorAll("[data-deactivation-note]").forEach(button => button.addEventListener("click", () => void editDeactivationReason(button.dataset.deactivationNote)));
-      rows.querySelectorAll("[data-remove-account]").forEach(button => button.addEventListener("click", () => void requestAccountRemoval(button.dataset.removeAccount)));
-      enhanceTable(rows);
+      if (memberDialogKey && document.getElementById("memberDialog").open) renderMemberDetail();
       updateOperationButtons();
     }
+    // Member detail sheet: profile, ID check, lock-wearing proof, history and the danger zone at the bottom.
+    let memberDialogKey = "";
+    function openMemberDetail(key) {
+      if (!findMember(key)) return;
+      memberDialogKey = key;
+      renderMemberDetail();
+      const dialog = document.getElementById("memberDialog");
+      if (!dialog.open) dialog.showModal();
+    }
+    function renderMemberDetail() {
+      const member = findMember(memberDialogKey), body = document.getElementById("memberDialogBody");
+      if (!member) { body.innerHTML = '<p class="muted">這個帳號已不在列表中。</p>'; return; }
+      const profile = member.profile || {}, state = verificationState(member), id = esc(member.id);
+      document.getElementById("memberDialogTitle").textContent = profile.displayName || member.username || "會員";
+      if (state === "deleted") {
+        body.innerHTML = `<p class="muted">@${esc(member.username || member.id)}</p>${deactivatedRow(member, memberBadges(member))}<button class="button wide" type="button" data-member-log="${id}">${icon("history")}操作紀錄</button>`;
+      } else {
+        const age = memberAge(member);
+        const birth = profile.birthDate ? `${esc(profile.birthDate)}${age === null ? "" : `（${age} 歲）`}` : "—";
+        const extra = [["膚色", profile.skinTone], ["身材", profile.bodyType], ["鎖具", [profile.deviceType, profile.lockModel].filter(Boolean).join(" · ")], ["上鎖日", profile.lockDate], ["包皮", profile.foreskinStatus], ["軟長／周長", [profile.bodyLengthCm, profile.bodyGirthCm].filter(value => value !== undefined && value !== "").join(" / ")]].filter(([, value]) => value);
+        const proofButton = `<button class="button wide" type="button" data-view="${id}" data-kind="${member.kind === "keyholder" ? "keyholder" : "member"}" data-operation-key="proof:${id}">${icon("id")}<span data-admin-copy="verificationView" data-no-translate>${esc(adminCopy("verificationView"))}</span><span class="status ${state}">${esc(adminCopy(state))}</span></button>`;
+        const lockButton = member.kind === "keyholder" ? "" : lockProofActions(member).replace('class="button', 'class="button wide');
+        const danger = member.kind === "keyholder" ? `<button class="button danger wide" type="button" data-delete-keyholder="${id}">${icon("trash")}刪除持鑰者帳號</button>` : `<button class="button danger wide" type="button" data-delete-member="${id}">${icon("trash")}停用會員（之後可永久刪除）</button>`;
+        body.innerHTML = `<p class="muted">@${esc(member.username || member.id)}</p><div class="detail-head">${memberBadges(member)}<span class="status ${state}">${esc(adminCopy(state))}</span>${lockProofBadge(member)}</div><dl class="kv"><dt>生日</dt><dd>${birth}</dd>${extra.map(([label, value]) => `<dt>${label}</dt><dd>${esc(value)}</dd>`).join("")}</dl><div class="detail-actions">${proofButton}${lockButton}<button class="button wide" type="button" data-member-log="${id}">${icon("history")}操作紀錄</button></div><div class="danger-zone">${danger}</div>`;
+      }
+      bindMemberActions(body);
+      updateOperationButtons();
+    }
+    function bindMemberActions(container) {
+      const member = findMember(memberDialogKey);
+      const log = (action, reason = "") => member && logAdmin(action, member, reason);
+      container.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => viewProof(allMembers.find(item => item.id === button.dataset.view && (item.kind || "member") === button.dataset.kind))));
+      container.querySelectorAll("[data-delete-keyholder]").forEach(button => button.addEventListener("click", () => void deleteKeyholder(button.dataset.deleteKeyholder, button).then(done => { if (done) { log("keyholderDeleted"); document.getElementById("memberDialog").close(); } })));
+      container.querySelectorAll("[data-lock-request]").forEach(button => button.addEventListener("click", () => void requestLockProof(button.dataset.lockRequest, button).then(done => done && log("lockRequested"))));
+      container.querySelectorAll("[data-lock-cancel]").forEach(button => button.addEventListener("click", () => void cancelLockProofRequest(button.dataset.lockCancel, button).then(done => done && log("lockCancelled"))));
+      container.querySelectorAll("[data-lock-review]").forEach(button => button.addEventListener("click", () => void viewLockProof(button.dataset.lockReview)));
+      container.querySelectorAll("[data-delete-member]").forEach(button => button.addEventListener("click", () => void deleteMember(button.dataset.deleteMember, button).then(reason => { if (typeof reason === "string") log("memberDeactivated", reason); })));
+      container.querySelectorAll("[data-deactivation-note]").forEach(button => button.addEventListener("click", () => void editDeactivationReason(button.dataset.deactivationNote)));
+      container.querySelectorAll("[data-remove-account]").forEach(button => button.addEventListener("click", () => void requestAccountRemoval(button.dataset.removeAccount).then(done => done && log("accountRemovalRequested"))));
+      container.querySelectorAll("[data-member-log]").forEach(button => button.addEventListener("click", () => void showAdminLog(button.dataset.memberLog, member?.profile?.displayName || member?.username)));
+    }
+    document.getElementById("closeMemberDialog").addEventListener("click", () => document.getElementById("memberDialog").close());
+    document.getElementById("memberDialog").addEventListener("close", () => { memberDialogKey = ""; });
     async function deleteMember(id, button) {
       const key = `delete-member:${id}`;
       if (operationLocks.has(key) || !confirm("確定刪除這位會員的個人資料與相關內容，並停用其會員資格？此操作無法復原。")) return;
@@ -700,6 +1122,7 @@
         adminMessage("actionStatus", "operationDone");
         // Refresh related panels together after the member operation is acknowledged.
         await Promise.allSettled(["tasks", "ideas", "feedback"].map(name => loadSection(name)));
+        return String(reason).trim().slice(0, 300);
       } catch (error) {
         adminMessage("actionStatus", "");
         const message = error.message === "cleanup-incomplete"
@@ -734,6 +1157,7 @@
         await deleteDoc(doc(db, "keyholders", id));
         allMembers = allMembers.filter(member => !(member.id === id && member.kind === "keyholder"));
         updateMemberSummary(); renderMembers();
+        return true;
       } catch { alert("刪除未完成，請檢查連線後重試。"); }
       finally { operationLocks.delete(key); button.disabled = false; updateOperationButtons(); }
     }
@@ -748,6 +1172,7 @@
       document.getElementById("proofMemberBirthday").textContent = "";
       document.getElementById("proofMemberState").textContent = "";
       document.getElementById("proofMemberReview").classList.add("hidden");
+      hideReasons("ageRejectReasons", "rejectMemberVerification");
       adminMessage("proofReviewMessage", "");
       if (close && document.getElementById("proofDialog").open) document.getElementById("proofDialog").close();
       updateProofReviewState();
@@ -763,9 +1188,17 @@
       const state = document.getElementById("proofMemberState");
       state.className = `status ${proofViewer.status}`;
       state.textContent = active ? adminCopy(proofViewer.status) : "";
-      if (active) document.getElementById("proofMemberBirthday").textContent = adminFormat("verificationBirthday", {date:proofViewer.birthDate || "—"});
-      document.getElementById("approveMemberVerification").disabled = !enabled || proofViewer.status === "approved" || !proofViewer.imageReady || proofViewer.member?.verification?.proofReady !== true;
+      // v6.0.0: the age on Taipei's date; nobody under 18 (or without a usable birth date) can be approved.
+      const age = ageOn(proofViewer.birthDate, taipeiToday()), adult = age !== null && age >= ADULT_AGE;
+      const birthday = document.getElementById("proofMemberBirthday");
+      birthday.className = `age-line${active && proofViewer.member && !adult ? " bad" : ""}`;
+      birthday.innerHTML = !active || !proofViewer.member ? "" : adult
+        ? `${icon("cake")}<span><b>${esc(proofViewer.birthDate)}・${age} 歲</b><small>請確認證件上的出生日期相同</small></span>`
+        : `${icon("alert")}<span><b>${esc(proofViewer.birthDate || "沒有生日資料")}${age === null ? "" : `・${age} 歲，未滿 ${ADULT_AGE}`}</b><small>不能通過，請選「退回… → ${age === null ? "生日和填寫的不同" : "未滿 18 歲"}」</small></span>`;
+      document.getElementById("approveMemberVerification").disabled = !enabled || !adult || proofViewer.status === "approved" || !proofViewer.imageReady || proofViewer.member?.verification?.proofReady !== true;
       document.getElementById("rejectMemberVerification").disabled = !enabled || proofViewer.status === "rejected";
+      document.querySelectorAll("[data-age-reject]").forEach(button => { button.disabled = !enabled || proofViewer.status === "rejected"; });
+      document.getElementById("skipProof").classList.toggle("hidden", reviewQueue.kind !== "age" || !active);
       document.getElementById("resetMemberVerification").disabled = !enabled || proofViewer.status === "pending";
       document.getElementById("reloadMemberProof").disabled = !active || proofViewer.saving;
       document.getElementById("closeProof").disabled = proofViewer.saving;
@@ -779,18 +1212,7 @@
       const data = snapshot.data();
       return JSON.stringify([data.dataUrl || "", data.updatedAt || null]);
     }
-    // ID photos are only kept until a review decision; afterwards only the result stays.
-    async function purgeReviewedProofs(button) {
-      const reviewed = allMembers.filter(member => ["approved", "rejected"].includes(verificationState(member)) && !member.deleted);
-      if (!reviewed.length || operationLocks.has("purge-proofs") || !confirm(`刪除 ${reviewed.length} 位已查驗會員仍留存的證件照片？查驗結果會保留，此操作無法復原。`)) return;
-      operationLocks.add("purge-proofs");
-      button.disabled = true;
-      const results = await Promise.allSettled(reviewed.map(member => deleteDoc(doc(db, "birthProofs", member.id))));
-      const failed = results.filter(result => result.status === "rejected").length;
-      operationLocks.delete("purge-proofs");
-      button.disabled = false;
-      alert(failed ? `${failed} 位會員的照片未能刪除，請稍後再試。` : "已清除所有已查驗會員的證件照片。");
-    }
+    // ID photos are deleted on each decision; the nightly maintenance job removes any left behind (v6.0.0).
     async function viewProof(member) {
       if (!member?.id || !auth.currentUser || proofViewer.saving) return;
       resetProofViewer(false);
@@ -829,7 +1251,9 @@
         if (proofContextMatches(revision, memberId, adminUid)) { operationLocks.delete(`proof:${memberId}`); updateProofReviewState(); updateOperationButtons(); }
       }
     }
-    async function setMemberVerification(status) {
+    async function setMemberVerification(status, reason = "") {
+      if (status === "rejected" && !AGE_REJECT_REASONS.includes(reason)) return;
+      if (status === "approved" && !(ageOn(proofViewer.birthDate, taipeiToday()) >= ADULT_AGE)) return;
       if (!["pending", "approved", "rejected"].includes(status) || proofViewer.kind !== "member" || !proofViewer.ready || proofViewer.saving || status === proofViewer.status || auth.currentUser?.uid !== proofViewer.adminUid) return;
       if (status === "approved" && (!proofViewer.imageReady || proofViewer.member?.verification?.proofReady !== true)) return;
       const {memberId, accountKind, adminUid, revision, submittedAt, birthDate, proofFingerprint:seenProof, status:seenStatus} = proofViewer;
@@ -852,14 +1276,18 @@
           const data = withPrivateBirthDate(accountRow(memberId, current.data(), accountKind), privateDoc?.exists() ? privateDoc.data().birthDate : "");
           if (verificationState(data) !== seenStatus || (data.verification?.submittedAt || "") !== submittedAt || (data.profile?.birthDate || "") !== birthDate || proofFingerprint(proof) !== seenProof) throw new Error("verificationStale");
           if (status === "approved" && (data.verification?.proofReady !== true || !proof.exists() || !usableProofImage(proof.data().dataUrl))) throw new Error("verificationStale");
+          if (status === "approved" && !(ageOn(data.profile?.birthDate || "", taipeiToday()) >= ADULT_AGE)) throw new Error("verificationStale");
           // Keep proofReady/submittedAt intact so a later member upload can reset to pending.
           // reviewedAt lets the activity-push job tell the account the result (tools/reminders/send-events.mjs).
-          const decided = status === "pending" ? {"verification.status":status} : {"verification.status":status, "verification.reviewedAt":serverTimestamp()};
+          // rejectReason (age-check.js) tells the member what to fix; cleared on any other decision.
+          const decided = status === "pending" ? {"verification.status":status, "verification.rejectReason":""} : {"verification.status":status, "verification.reviewedAt":serverTimestamp(), "verification.rejectReason":status === "rejected" ? reason : ""};
           transaction.update(ref, accountKind === "keyholder" ? decided : {...decided, updatedAt:serverTimestamp()});
         });
         acknowledged = true;
         if (!proofContextMatches(revision, memberId, adminUid)) return;
-        allMembers = allMembers.map(member => member.id === memberId && (member.kind || "member") === accountKind ? {...member, verification:{...member.verification, status}} : member);
+        allMembers = allMembers.map(member => member.id === memberId && (member.kind || "member") === accountKind ? {...member, verification:{...member.verification, status, rejectReason:status === "rejected" ? reason : ""}} : member);
+        logAdmin({ approved:"ageApproved", rejected:"ageRejected", pending:"ageReset" }[status], proofViewer.member, status === "rejected" ? AGE_REJECT_LABELS[reason] : "");
+        hideReasons("ageRejectReasons", "rejectMemberVerification");
         proofViewer.status = status;
         proofViewer.member = {...proofViewer.member, verification:{...proofViewer.member.verification, status}};
         updateMemberSummary(); renderMembers(); updateProofReviewState();
@@ -867,15 +1295,16 @@
         // A decision (approve or reject) ends the photo's purpose: delete it right away.
         // Photo cleanup and the list refresh run in the background so the buttons free up right away.
         if (status !== "pending" && proofContextMatches(revision, memberId, adminUid)) { document.getElementById("proofImage").removeAttribute("src"); proofViewer.imageReady = false; }
+        // v6.0.0: the list is already updated locally, so no full member reload after each decision.
         void (async () => {
           let photoMessage = "verificationSaved";
           if (status !== "pending") {
             try { await deleteDoc(doc(db, "birthProofs", memberId)); photoMessage = "verificationPhotoDeleted"; }
             catch { photoMessage = "verificationPhotoDeleteFailed"; }
           }
-          const refreshed = await loadSection("members");
-          if (proofContextMatches(revision, memberId, adminUid)) adminMessage("proofReviewMessage", !refreshed ? "verificationRefreshFailed" : photoMessage);
+          if (proofContextMatches(revision, memberId, adminUid)) adminMessage("proofReviewMessage", photoMessage);
         })();
+        if (status !== "pending" && reviewQueue.kind === "age") advanceReviewQueue(true);
       } catch (error) {
         if (proofContextMatches(revision, memberId, adminUid)) {
           const key = acknowledged ? "verificationRefreshFailed" : ["verificationStale", "verificationUnavailable"].includes(error?.message) ? error.message : "verificationError";
@@ -892,6 +1321,7 @@
     // Admins ask existing members for one here; until it is approved the member only sees a
     // review page (firestore.rules memberApproved). The activity-push job tells the member.
     const LOCK_FILTERS = { lockPending:"pending", lockRequested:"requested", lockRejected:"rejected", lockNone:"none" };
+    const LOCK_REASON_LABELS = { noNote:"沒有日期紙條", wrongDate:"日期不是當天", notWearing:"看不出配戴", unclear:"照片不清楚" };
     const LOCK_LABELS = { none:"未要求配戴證明", requested:"配戴證明待補傳", pending:"配戴證明待審", approved:"配戴證明已通過", rejected:"配戴證明已退回" };
     const lockViewer = { memberId:null, submittedAt:"", saving:false, revision:0 };
     function lockProofState(member) {
@@ -925,17 +1355,17 @@
         // requestedAt lets the activity-push job tell the member (tools/reminders/send-events.mjs).
         await updateDoc(doc(db, "members", memberId), { lockProof:{ status:"requested", requestedAt:serverTimestamp() }, updatedAt:serverTimestamp() });
         setLockLocal(memberId, { status:"requested", requestedAt:new Date().toISOString() });
+        return true;
       } catch { alert("未能送出補傳要求，請檢查連線後重試。"); button.disabled = false; }
     }
     async function requestAllLockProofs(button) {
       const search = document.getElementById("memberSearch").value.trim(), status = document.getElementById("memberStatusFilter").value;
-      const targets = allMembers.filter(member => member.kind !== "keyholder" && member.deleted !== true && !member.admin && lockProofState(member) === "none")
-        .filter(member => [...rows.querySelectorAll("[data-lock-request]")].some(item => item.dataset.lockRequest === member.id));
+      const targets = filteredMembers().filter(member => member.kind !== "keyholder" && member.deleted !== true && !member.admin && lockProofState(member) === "none");
       if (!targets.length) { alert("目前列表中沒有尚未要求過配戴證明的會員。"); return; }
       if (!confirm(`要求目前列表中 ${targets.length} 位會員補傳配戴證明？${search || status !== "all" ? "（只包含目前搜尋／篩選結果）" : ""}\n管理員帳號不會被要求。在補傳並通過審核前，他們登入後只會看到等待審核頁面。`)) return;
       button.disabled = true;
       const results = await Promise.allSettled(targets.map(member => updateDoc(doc(db, "members", member.id), { lockProof:{ status:"requested", requestedAt:serverTimestamp() }, updatedAt:serverTimestamp() })));
-      results.forEach((result, index) => { if (result.status === "fulfilled") allMembers = allMembers.map(member => member.id === targets[index].id && member.kind !== "keyholder" ? { ...member, lockProof:{ status:"requested" } } : member); });
+      results.forEach((result, index) => { if (result.status === "fulfilled") { allMembers = allMembers.map(member => member.id === targets[index].id && member.kind !== "keyholder" ? { ...member, lockProof:{ status:"requested" } } : member); logAdmin("lockRequested", targets[index], "列表批次要求"); } });
       updateMemberSummary(); renderMembers();
       button.disabled = false;
       const failed = results.filter(result => result.status === "rejected").length;
@@ -949,6 +1379,7 @@
         // No reviewedAt: cancelling does not send the member an "approved" push.
         await updateDoc(doc(db, "members", memberId), { lockProof:{ status:"approved", waived:true }, updatedAt:serverTimestamp() });
         setLockLocal(memberId, { status:"approved", waived:true });
+        return true;
       } catch { alert("未能取消要求，請檢查連線後重試。"); button.disabled = false; }
     }
     function closeLockProofViewer() {
@@ -961,6 +1392,7 @@
       setLockRejectButtons(enabled);
     }
     function setLockRejectButtons(enabled) {
+      document.getElementById("rejectLockToggle").disabled = !enabled;
       document.querySelectorAll("[data-lock-reject]").forEach(button => { button.disabled = !enabled; });
     }
     async function viewLockProof(memberId) {
@@ -971,6 +1403,9 @@
       const image = document.getElementById("lockProofImage"), message = document.getElementById("lockProofMessage");
       image.removeAttribute("src");
       lockDecisionButtons(false);
+      hideReasons("lockRejectReasons", "rejectLockToggle");
+      document.getElementById("skipLock").classList.toggle("hidden", reviewQueue.kind !== "lock");
+      document.getElementById("lockProofNoteDate").textContent = "—";
       document.getElementById("lockProofIdentity").textContent = `${member.profile?.displayName || member.username || memberId} (@${member.username || memberId})`;
       document.getElementById("lockProofDates").textContent = "";
       message.textContent = "正在讀取配戴證明…";
@@ -984,6 +1419,7 @@
         const dataUrl = proof.exists() ? proof.data().dataUrl : "";
         lockViewer.submittedAt = lockProof.submittedAt || "";
         const sent = lockProof.submittedAt ? new Date(lockProof.submittedAt).toLocaleString("zh-TW", { timeZone:"Asia/Taipei", year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false }) : "—";
+        document.getElementById("lockProofNoteDate").textContent = lockProof.noteDate ? lockProof.noteDate.slice(5).replace("-", "/") : "—";
         document.getElementById("lockProofDates").textContent = `紙條應寫日期：${lockProof.noteDate || "—"}（台北時間） · 上傳時間：${sent}`;
         if (!usableProofImage(dataUrl)) { message.textContent = "找不到照片，只能退回重傳。"; setLockRejectButtons(true); return; }
         image.src = dataUrl;
@@ -1013,7 +1449,10 @@
           // reviewedAt lets the activity-push job tell the member the result.
           transaction.update(ref, { "lockProof.status":status, "lockProof.reviewedAt":serverTimestamp(), "lockProof.rejectReason":status === "rejected" ? reason : "", updatedAt:serverTimestamp() });
         });
-        setLockLocal(memberId, { ...(allMembers.find(item => item.id === memberId && item.kind !== "keyholder")?.lockProof || {}), status });
+        const decidedMember = allMembers.find(item => item.id === memberId && item.kind !== "keyholder");
+        setLockLocal(memberId, { ...(decidedMember?.lockProof || {}), status });
+        logAdmin(status === "approved" ? "lockApproved" : "lockRejected", decidedMember || { id:memberId }, status === "rejected" ? LOCK_REASON_LABELS[reason] || reason : "");
+        hideReasons("lockRejectReasons", "rejectLockToggle");
         // The photo is only kept until a decision.
         let deleted = true;
         try { await deleteDoc(doc(db, "lockProofs", memberId)); } catch { deleted = false; }
@@ -1021,6 +1460,7 @@
           document.getElementById("lockProofImage").removeAttribute("src");
           message.textContent = `${status === "approved" ? "已通過" : "已退回，會員會看到重新上傳的提示"}。${deleted ? "照片已刪除。" : "照片尚未刪除，請稍後重新審核或重新整理。"}`;
         }
+        if (reviewQueue.kind === "lock") advanceReviewQueue(true);
       } catch (error) {
         if (revision === lockViewer.revision) {
           message.textContent = error?.message === "lock-stale" ? "會員已重新上傳或狀態已改變。請關閉並重新開啟。" : "結果未能儲存，請確認連線後重試。";
@@ -1046,8 +1486,10 @@
     function renderAdminPushButton() {
       const button = document.getElementById("adminPushButton");
       button.disabled = adminPush.busy;
-      button.textContent = adminPush.busy ? "處理中…" : adminPush.on ? "後台推播：開啟中" : "後台推播：關閉";
-      button.classList.toggle("primary", adminPush.on);
+      const label = adminPush.busy ? "後台推播：處理中…" : adminPush.on ? "後台推播：開啟中（按一下關閉）" : "後台推播：關閉（按一下開啟）";
+      button.title = label; button.setAttribute("aria-label", label);
+      button.setAttribute("aria-pressed", String(adminPush.on));
+      button.classList.toggle("on", adminPush.on);
     }
     async function refreshAdminPush() {
       const uid = auth.currentUser?.uid;
@@ -1107,6 +1549,7 @@
     }
     function renderTasks() {
       if (!queueLoaded.tasks) return;
+      syncLegacyReportOption();
       const tasks = filterQueueItems("tasks", allTasks, document.getElementById("tasksSearch").value, document.getElementById("tasksStatusFilter").value);
       setQueueResults("tasks", tasks.length, allTasks.length);
       taskRows.innerHTML = tasks.map(task => {
@@ -1119,6 +1562,14 @@
       taskRows.querySelectorAll("[data-report-view]").forEach(button => button.addEventListener("click", () => openReportReview(button.dataset.reportView)));
       enhanceTable(taskRows);
       updateOperationButtons();
+    }
+    // D3 (v6.0.0): 舊版已處理 only shows while such old reports still exist.
+    const legacyReportOption = document.querySelector('#tasksStatusFilter option[value="handled"]');
+    function syncLegacyReportOption() {
+      const select = document.getElementById("tasksStatusFilter");
+      const legacy = allReports.some(report => !["open", "accepted", "rejected"].includes(report.status));
+      if (legacy && !legacyReportOption.isConnected) select.append(legacyReportOption);
+      if (!legacy && legacyReportOption.isConnected) { if (select.value === "handled") select.value = "all"; legacyReportOption.remove(); }
     }
     const REPORT_REASON_LABELS = { code_mismatch:"驗證碼不符", action_mismatch:"動作不符", ai_generated:"疑似使用人工智慧工具", unauthorized_content:"未經同意或其他違規內容", other:"其他原因" };
     function reportReasonText(report) {

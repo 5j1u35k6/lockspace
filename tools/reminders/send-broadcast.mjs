@@ -41,5 +41,10 @@ for (const item of docs) {
     else { failed++; console.error(`Broadcast failed for one subscription: ${error?.statusCode || ""} ${error?.message || error}`); }
   }
 }
+// Broadcast history for the admin console's 推播 tab (v6.0.0); admins only (firestore.rules broadcastLog).
+try {
+  await db.collection("broadcastLog").add({ title: request.title, body: request.body, audience: request.audience, byUid: request.uid,
+    languages: Object.keys(request.translations), total: docs.length, sent, removed, failed, sentAt: sentAt.toISOString() });
+} catch (error) { console.error(`Broadcast history not saved: ${error?.message || error}`); }
 // The text itself is not logged: this repository's Actions logs are public.
 console.log(JSON.stringify({ audience: request.audience, languages: Object.keys(request.translations), total: docs.length, sent, removed, failed }));

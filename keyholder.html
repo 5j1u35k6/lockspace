@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="47060d46ec">
+  <meta name="translations-version" content="16dc044e71">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -150,13 +150,14 @@
   </main>
 
   <script src="scroll-lock.js?v=4.6.6"></script>
-  <script src="i18n-runtime.js?v=47060d46ec"></script>
+  <script src="i18n-runtime.js?v=16dc044e71"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
     document.addEventListener("touchstart", () => {}, { passive: true });
     import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
     import { keyholderCopy } from "./keyholder-copy.js?v=0.36.1";
+    import { ageRejectText } from "./age-check.js?v=6.0.0";
     import { createPushSettings } from "./push-settings.js?v=4.7.0";
     import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=4.7.0";
     import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=0.28.1";
@@ -375,6 +376,9 @@
         show($("keyholderSection"),false);
         show($("reviewForm"),review!=="pending");
         notice($("reviewStatus"),{pending:"查驗審核中。管理員通過後，你就能接受邀請並查看配戴者的紀錄。",rejected:"查驗未通過。請重新上傳清楚、只露出生日的證件照片。",missing:"持鑰者需要先通過年滿 18 歲的生日查驗，才能查看配戴者的紀錄。請上傳證件生日照片。"}[review],{},review==="rejected");
+        // v6.0.0: show why the 18+ review was rejected, when the admin picked a reason.
+        const ageReason=review==="rejected"?ageRejectText(pageLanguage(),state.keyholder?.verification?.rejectReason):"";
+        if(ageReason)$("reviewStatus").textContent=`${ageReason} ${$("reviewStatus").textContent}`;
       }else if(state.member||state.keyholder){show($("keyholderSection"));renderHeld()}
       if(state.keyholder&&!state.member){show($("accountSection"));$("accountLabel").textContent=copy("持鑰者 · {name}",{name:state.keyholder.displayName})}
     }
