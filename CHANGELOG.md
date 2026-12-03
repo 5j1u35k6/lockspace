@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.4.1 — 2026-12-03
+
+- Fix: X kept showing the old Chinese share-card images for the daily posts because it caches images by URL. The 30 English cards moved from `s/img/NN.jpg` to `s/en/NN.jpg` and the share pages and home page now point there.
+
 ## 6.4.0 — 2026-12-03
 
 - Admin member detail: 驗證紀錄（可刪除） lists the member's latest 30 submissions with previews; each can be deleted (photo and votes too) and is logged as 刪除驗證任務.

@@ -1,17 +1,17 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.4.0";
-    import { createOnboarding } from "./onboarding.js?v=6.4.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.4.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.4.1";
+    import { createOnboarding } from "./onboarding.js?v=6.4.1";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.4.1";
     import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=0.30.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.4.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.4.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.4.1";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.4.1";
     import { encodePhoto, listImage } from "./photo-encode.js?v=0.32.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.4.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.4.1";
     import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=0.38.0";
-    import { createPushSettings } from "./push-settings.js?v=6.4.0";
-    import { pushSettingsText } from "./push-events.js?v=6.4.0";
-    import { ageRejectText } from "./age-check.js?v=6.4.0";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.4.0";
+    import { createPushSettings } from "./push-settings.js?v=6.4.1";
+    import { pushSettingsText } from "./push-events.js?v=6.4.1";
+    import { ageRejectText } from "./age-check.js?v=6.4.1";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.4.1";
     import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=0.36.1";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -163,8 +163,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.4.0";
+    const APP_VERSION = "6.4.1";
     const RELEASE_NOTES = [
+      { version:"6.4.1", date:"2026-12-03", changes:["修正分享到 X 時預覽圖仍顯示舊的中文版，現在會顯示英文版。"] },
       { version:"6.4.0", date:"2026-12-03", changes:["後台可刪除會員的驗證紀錄並批次清理"] },
       { version:"6.3.0", date:"2026-12-03", changes:["持鑰者可編輯任務，雙方可刪除已結束的任務"] },
       { version:"6.2.0", date:"2026-12-03", changes:["可撤回自己的檢舉、刪除收到的回饋回覆"] },
