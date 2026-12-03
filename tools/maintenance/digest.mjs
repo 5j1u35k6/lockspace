@@ -60,6 +60,7 @@ const box = JSON.stringify(encryptDigest(JSON.stringify(digest, null, 2), public
 fs.writeFileSync(process.env.DIGEST_OUT || "digest.enc.json", box);
 // Encrypted, so safe in the public log; the maintenance task reads it from here because its network
 // cannot download artifacts.
-console.log(`DIGEST:${Buffer.from(box).toString("base64")}`);
+// Hex, not base64: GitHub masks any substring that equals a secret, which base64 text can hit.
+console.log(`DIGEST:${Buffer.from(box).toString("hex")}`);
 const failed = [digest.feedback, digest.openFeedback, digest.clientErrors, ...Object.values(digest.queues), digest.removedOldErrors].filter(part => part?.error).length;
 console.log(`Encrypted digest written (${failed} part(s) failed to load).`);
