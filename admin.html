@@ -6,7 +6,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="application-version" content="4.9.5">
+  <meta name="application-version" content="4.9.6">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="admin.webmanifest?v=4.9.3">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png">
@@ -25,7 +25,7 @@
     #reportReviewDialog{max-height:90dvh;overflow:auto}#reportReviewDialog>.proof-head{position:sticky;top:0;z-index:1;background:var(--panel)}.report-review-body{padding:16px}.report-review-body>img{display:block;width:100%;max-height:50dvh;object-fit:contain;background:#090a09}.report-review-body>#reportTaskDetails{white-space:pre-line;overflow-wrap:anywhere}.report-reason-card{padding:14px 0;border-bottom:1px solid var(--line)}.report-reason-card p{white-space:pre-wrap;overflow-wrap:anywhere}.report-reason-card .row-actions{margin-top:12px}.report-read-confirm{display:flex;align-items:center;gap:10px;min-height:44px}.report-read-confirm input{width:20px;height:20px;min-height:0;margin:0;flex:none}.report-review-body .button{min-height:44px}
     /* Instant tap feedback on every control. */
     html{-webkit-tap-highlight-color:transparent}button,a,summary,label{touch-action:manipulation}button:not(:disabled):active,a:active{transform:scale(.97);filter:brightness(1.18)}
-  </style>
+  .brand{display:flex;align-items:center;gap:9px}.brand-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:6px;background:var(--lime);color:#151711;font-size:18px;font-weight:700;line-height:1}.brand>b{margin-left:-9px;color:var(--lime)}@media(max-width:700px){.top .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.top .actions>.button{min-height:44px;padding:8px 6px;font-size:13px;line-height:1.25;text-align:center}}dialog{border-radius:16px;box-shadow:0 24px 80px #000a}dialog::backdrop{background:#000c}.proof-head{min-height:60px;padding:10px 10px 10px 16px}.proof-head>.button:last-child{position:relative;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;color:transparent;font-size:0;overflow:hidden}.proof-head>.button:last-child::before{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:var(--text);font-size:24px;line-height:1}dialog :focus:not(:focus-visible){outline:none}@media(max-width:640px){dialog{width:100%;max-width:100%;max-height:min(90dvh,100dvh - 24px);margin:auto 0 0;border-width:1px 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);overflow:auto}dialog[open]{animation:sheet-up .18s cubic-bezier(.2,.8,.2,1)}}@keyframes sheet-up{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}</style>
 </head>
 <body>
   <main id="login" class="login">
@@ -39,11 +39,11 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v4.9.5</p>
+    <p class="version-stamp">Lockspace Admin v4.9.6</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
-    <header class="top"><div><div class="brand">lockspace<b>.</b> 管理</div><span class="version-stamp">v4.9.5</span></div><div class="actions"><button id="adminPushButton" class="button" type="button" data-no-translate title="有新的待審項目時推播到這台裝置">後台推播</button><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
+    <header class="top"><div><div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b> 管理</div><span class="version-stamp">v4.9.6</span></div><div class="actions"><button id="adminPushButton" class="button" type="button" data-no-translate title="有新的待審項目時推播到這台裝置">後台推播</button><button id="broadcastButton" class="button" type="button" data-no-translate>發送推播</button><button id="refreshAll" class="button" type="button" data-admin-copy="refresh" data-no-translate>重新整理</button><a class="button" href="index.html">會員頁</a><button id="logout" class="button" type="button">登出</button></div></header>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionError" class="error hidden" role="alert" data-no-translate></p>
     <p id="actionStatus" class="action-status hidden" role="status" data-no-translate></p>
@@ -91,7 +91,7 @@
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="4.9.5";
+    const APP_VERSION="4.9.6";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);

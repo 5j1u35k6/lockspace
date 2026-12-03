@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const PAGES = ['index.html', 'feedback.html', 'keyholder.html', 'privacy.html', 'terms.html'];
+export const PAGES = ['index.html', 'feedback.html', 'keyholder.html', 'privacy.html', 'terms.html', 'badge.html'];
 export function translationsHash() {
   const files = ['inline-translations.js', 'i18n-runtime.js',
     ...fs.readdirSync(path.join(root, 'locales')).filter(name => name.endsWith('.json')).sort().map(name => `locales/${name}`)];
