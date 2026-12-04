@@ -921,7 +921,7 @@
       } catch { alert("原因沒有存成功，請檢查連線後再試。"); }
     }
     // Firebase Auth accounts can only be removed with the service account, so the admin
-    // files a request and the 15-minute GitHub job (password-resets.yml) finishes it.
+    // files a request and the 5-minute GitHub job (password-resets.yml) finishes it.
     async function requestAccountRemoval(id) {
       const member = allMembers.find(item => item.id === id && item.deleted === true && !item.removed);
       if (!member || member.admin || member.id === auth.currentUser?.uid) return;

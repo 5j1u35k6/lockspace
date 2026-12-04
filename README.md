@@ -34,7 +34,7 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
   1. `npx web-push generate-vapid-keys`.
   2. Put the public key in `PUSH_PUBLIC_KEY` in `index.html`.
   3. In GitHub → Settings → Secrets and variables → Actions add secrets `FIREBASE_SERVICE_ACCOUNT` (service-account JSON) and `VAPID_PRIVATE_KEY`, and variables `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` (e.g. `mailto:you@example.com`) and `REMINDERS_ENABLED=true`.
-  4. The reminder is sent by a step of `.github/workflows/password-resets.yml`, which cron-job.org starts every 5 minutes (GitHub schedules never fired here). Before 21:00 Taipei the step exits without reading Firestore; from 21:00 it notifies members (once per day) when today's task is not submitted, so it arrives at 21:00: the 20:55 run waits in that step and sends at 21:00:00 (the 21:00 run is the fallback). `.github/workflows/streak-reminders.yml` runs the same sender by hand ("Run workflow"); it shares a concurrency group with password resets so the two never double-send.
+  4. The reminder is sent by a step of `.github/workflows/password-resets.yml`, which cron-job.org starts every 5 minutes (GitHub schedules never fired here). Before 21:00 Taipei the step exits without reading Firestore; from 21:00 it notifies members (once per day) when today's task is not submitted, so it arrives at 21:00: the 20:55 run waits in that step and sends at 21:00:00 (the 21:00 run is the fallback).
 - On iPhone/iPad, Web Push only works after "Add to Home Screen" (iOS 16.4+).
 
 ### 後台 App (admin app on its own origin)
@@ -44,7 +44,7 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
 ### 忘記密碼 (password recovery)
 
 - Members create a recovery code under 我的帳號 → 救援碼 (only its SHA-256 hash is stored in `recoveryKeys/{uid}`). On the sign-in page, 忘記密碼？ files a write-only `passwordResets/{username}` request.
-- `.github/workflows/usernames-backfill.yml` (run once by hand) registers every existing account name in `usernames/{name}`, which the signup screen reads to say a name is taken.
+- Every account name is registered in `usernames/{name}` (the one-time backfill ran on 2026-12-01 and was then removed), which the signup screen reads to say a name is taken.
 - `.github/workflows/password-resets.yml` processes requests when started (cron-job.org every few minutes, the admin console, or "Run workflow") with the same `FIREBASE_SERVICE_ACCOUNT` secret as the streak reminders (no other setup). Without that secret, requests wait until it is added. Run it by hand with "Run workflow". It also removes deactivated members an admin chose to delete for good, and members who deleted their own account (我的帳號 → 刪除帳號: the app removes their content, marks `members/{uid}` with `deactivation.method: "self-delete"` and files `accountDeletions/{uid}`; the job sweeps any leftovers, removes the login and frees the name); the admin console can start it at once if the admin saved a fine-grained GitHub token (this repo, Actions read/write only) under 立即刪除設定 (stored only in that browser).
 - `.github/workflows/push-broadcast.yml` sends an admin-written push (admin console → 發送推播) to the admin only (test) or to every member with reminders on. It uses the same secrets/vars as the streak reminders and the same Actions key as 立即刪除設定.
 
