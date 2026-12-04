@@ -6,24 +6,24 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png?v=3">
-  <meta name="application-version" content="6.4.5">
-  <meta name="translations-version" content="4a44d27d7b">
+  <meta name="application-version" content="6.5.0">
+  <meta name="translations-version" content="9779af5183">
   <link rel="icon" href="public/favicon.svg?v=3" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=6.0.1">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="modulepreload" href="app.js?v=6.4.5">
+  <link rel="modulepreload" href="app.js?v=6.5.0">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
-  <link rel="modulepreload" href="confirmed-actions.js?v=6.4.5">
-  <link rel="modulepreload" href="onboarding.js?v=6.4.5">
-  <link rel="modulepreload" href="return-cache.js?v=6.4.5">
-  <link rel="modulepreload" href="streak.js?v=6.4.5">
-  <link rel="modulepreload" href="badge-streak.js?v=6.4.5">
-  <link rel="modulepreload" href="badge-copy.js?v=6.4.5">
-  <link rel="modulepreload" href="photo-encode.js?v=6.4.5">
-  <link rel="modulepreload" href="referral.js?v=6.4.5">
-  <link rel="modulepreload" href="recovery.js?v=6.4.5">
+  <link rel="modulepreload" href="confirmed-actions.js?v=6.5.0">
+  <link rel="modulepreload" href="onboarding.js?v=6.5.0">
+  <link rel="modulepreload" href="return-cache.js?v=6.5.0">
+  <link rel="modulepreload" href="streak.js?v=6.5.0">
+  <link rel="modulepreload" href="badge-streak.js?v=6.5.0">
+  <link rel="modulepreload" href="badge-copy.js?v=6.5.0">
+  <link rel="modulepreload" href="photo-encode.js?v=6.5.0">
+  <link rel="modulepreload" href="referral.js?v=6.5.0">
+  <link rel="modulepreload" href="recovery.js?v=6.5.0">
   <script>
     // Phones and tablets must open Lockspace from the home screen (install-gate.js shows how).
     (() => {
@@ -33,8 +33,8 @@
       if (mobile && !standalone && !/bot|crawler|spider|Lighthouse/i.test(ua)) document.documentElement.classList.add("install-gate");
     })();
   </script>
-  <script src="error-report.js?v=6.4.5"></script>
-  <script src="install-gate.js?v=6.4.5" defer></script>
+  <script src="error-report.js?v=6.5.0"></script>
+  <script src="install-gate.js?v=6.5.0" defer></script>
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v3"))
@@ -97,9 +97,9 @@
   <meta property="og:url" content="https://lockspace-app.github.io/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@LockspaceTW">
-  <link rel="stylesheet" href="app.css?v=6.4.5">
-  <link rel="stylesheet" href="welcome.css?v=6.4.5">
-  <link rel="stylesheet" href="home.css?v=6.4.5">
+  <link rel="stylesheet" href="app.css?v=6.5.0">
+  <link rel="stylesheet" href="welcome.css?v=6.5.0">
+  <link rel="stylesheet" href="home.css?v=6.5.0">
 </head>
 <body>
   <div id="installGate" class="install-gate-screen" role="main" data-no-translate></div>
@@ -152,7 +152,7 @@
 
       <p class="welcome-journey" aria-label="加入的三個步驟"><strong>開始很簡單</strong><span><b>01</b>建立帳號</span><i aria-hidden="true">→</i><span><b>02</b>完成會員資料</span><i aria-hidden="true">→</i><span><b>03</b>解鎖今日任務</span></p>
 
-      <details class="welcome-faq"><summary>加入前，需要先知道什麼？</summary><p>平台僅供年滿 18 歲者使用。請依註冊頁完成會員資料、成年確認與生日查驗流程；帳號登入本身不等於年齡驗證。參與任務應出於本人意願，可隨時停止。加入前請閱讀<a href="terms.html">平台使用須知與條款</a>。</p></details>
+      <details class="welcome-faq"><summary>加入前，需要先知道什麼？</summary><p>平台僅供年滿 18 歲者使用。請依註冊頁完成會員資料、成年確認與生日查驗流程；帳號登入本身不等於年齡驗證。參與任務應出於本人意願，可隨時停止。加入前請閱讀<a href="terms.html">服務條款與社群規範</a>。</p></details>
       <details class="welcome-faq" open><summary>證件照片會怎麼處理？</summary><p>註冊時只需上傳遮住其他資料、只露出生日的證件照片。照片只有管理員能查看，其他會員看不到；管理員完成查驗（通過或退回）後，照片會立即刪除，平台只保留「已通過／已退回」的結果。</p></details>
       <details class="welcome-faq"><summary>照片與會員資料的可見範圍是什麼？</summary><p>此入口不展示會員照片或個人資料。會員內容需登入並完成註冊後查看；填寫資料時，請留意各欄位的公開與私人標示。照片可能被其他會員儲存、截圖或轉傳，浮水印無法阻止這些行為。請先閱讀<a href="privacy.html">隱私權政策</a>，衡量分享風險後再決定上傳。</p></details>
     </section>
@@ -167,8 +167,8 @@
       <div class="callout warning"><strong>僅限年滿 18 歲使用</strong></div>
 
       <div class="tabs" role="tablist" aria-label="會員入口">
-        <button class="tab" id="loginTab" type="button" disabled data-startup-control>帳號登入</button>
-        <button class="tab active" id="signupTab" type="button" disabled data-startup-control>註冊會員</button>
+        <button class="tab" id="loginTab" role="tab" type="button" disabled data-startup-control>帳號登入</button>
+        <button class="tab active" id="signupTab" role="tab" type="button" disabled data-startup-control>註冊會員</button>
       </div>
 
       <form id="loginForm" class="hidden">
@@ -195,12 +195,13 @@
         <label>確認密碼
           <input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8">
         </label>
+        <label class="check-row"><input type="checkbox" name="termsConsent" required><span>我已年滿 18 歲，並已閱讀且同意<a href="terms.html" target="_blank">服務條款與社群規範</a>及<a href="privacy.html" target="_blank">隱私權政策</a></span></label>
         <p id="signupError" class="error hidden" role="alert"></p>
         <button class="button primary full" type="submit" disabled data-startup-control>建立帳號並繼續</button>
       </form>
       <div class="keyholder-entry"><span>只當持鑰者、不配戴貞操鎖？</span><a id="keyholderSignupLink" class="button secondary full" href="keyholder.html?signup=1">建立持鑰者帳號</a><span class="field-help">持鑰者不用填身體與貞操鎖資料，只要通過 18 歲生日查驗。</span></div>
-      <div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div>
-      <p class="version-stamp">Lockspace v6.4.5</p>
+      <div class="policy-links" data-legal-links></div>
+      <p class="version-stamp">Lockspace v6.5.0</p>
     </section>
   </main>
 
@@ -350,7 +351,8 @@
       <section class="form-step" data-step-title="確認並送出">
       <div class="callout warning">標示公開的資料會顯示給已登入會員。</div>
       <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span>我已年滿 18 歲，並確認會員帳號由我本人使用。</span></label>
-      <label class="check-row"><input type="checkbox" name="publicDataConsent" required><span>我已閱讀並同意<a href="privacy.html" target="_blank">隱私權政策</a>及<a href="terms.html" target="_blank">平台使用須知、條款與懲處規範</a>；我同意標示為「公開」的已填資料顯示給平台會員。</span></label>
+      <label class="check-row"><input type="checkbox" name="sensitiveDataConsent" required><span>我明確同意 Lockspace 蒐集、處理及利用我主動提供的身體資料、貞操鎖配戴資料與驗證照片；我了解這些屬於與性生活相關的特種個人資料，只會用於隱私權政策所列目的，我可以隨時刪除帳號撤回同意。</span></label>
+      <label class="check-row"><input type="checkbox" name="publicDataConsent" required><span>我已閱讀並同意<a href="privacy.html" target="_blank">隱私權政策</a>及<a href="terms.html" target="_blank">服務條款與社群規範</a>；我同意標示為「公開」的已填資料顯示給平台會員。</span></label>
       </section>
       <p id="profileProgress" class="muted hidden" role="status" aria-live="polite" data-no-translate></p>
       <p id="profileError" class="error hidden" role="alert" tabindex="-1"></p>
@@ -359,7 +361,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v6.4.5</p>
+      <p class="version-stamp">Lockspace v6.5.0</p>
     </form>
   </main>
 
@@ -443,7 +445,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v6.4.5</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><span class="footer-legal" data-legal-links></span><span>Lockspace v6.5.0</span></footer>
     <nav id="homeTabs" class="home-tabs" aria-label="主要功能" data-no-translate>
       <button class="home-tab active" type="button" data-home-tab="home"><span class="ui-icon icon-home" aria-hidden="true"></span><span data-v5="home" data-no-translate>首頁</span></button>
       <button class="home-tab" type="button" data-home-tab="verify"><span class="ui-icon icon-verify" aria-hidden="true"></span><span data-v5="verify" data-no-translate>驗證</span><b id="verifyTabCount" class="tab-count hidden" data-no-translate></b></button>
@@ -477,11 +479,11 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知與懲處規範</a><span>Lockspace v6.4.5</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><span class="footer-legal" data-legal-links></span><span>Lockspace v6.5.0</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
-    <div class="modal-body"><h2 id="ageGateTitle">限制級內容警告</h2><p><strong>本平台僅限年滿 18 歲者使用。</strong>內容可能包含成人性主題、裸露、私密影像及 BDSM／貞操鎖相關資訊，不適合兒童或少年瀏覽。</p><p>使用者必須自願參與、尊重同意與隱私，且不得上傳未成年人、未經同意影像或可識別他人的個人資料。違規內容可能被移除，帳號可能受到限制、暫停或永久停權。</p><div class="policy-links"><a href="privacy.html">隱私權政策</a><a href="terms.html">平台使用須知、條款與懲處規範</a></div><p class="fineprint">選擇繼續即表示你確認已年滿 18 歲，並同意遵守上述政策與規範。</p></div>
+    <div class="modal-body"><h2 id="ageGateTitle">限制級內容警告</h2><p><strong>本平台僅限年滿 18 歲者使用。</strong>內容可能包含成人性主題、裸露、私密影像及 BDSM／貞操鎖相關資訊，不適合兒童或少年瀏覽。</p><p>使用者必須自願參與、尊重同意與隱私，且不得上傳未成年人、未經同意影像或可識別他人的個人資料。違規內容可能被移除，帳號可能受到限制、暫停或永久停權。</p><div class="policy-links" data-legal-links></div><p class="fineprint">選擇繼續即表示你確認已年滿 18 歲，並同意遵守上述政策與規範。</p></div>
     <div class="modal-actions"><a class="button" href="https://www.google.com/">離開</a><button id="confirmAdultButton" class="button primary" type="button">我已年滿 18 歲並同意</button></div>
   </dialog>
 
@@ -645,12 +647,13 @@
       <button id="passwordResetCheck" class="button secondary full hidden" type="button" data-recovery="check"></button>
     </form>
   </dialog>
-  <script src="scroll-lock.js?v=6.4.5"></script>
-  <script src="entry.js?v=6.4.5"></script>
-  <script type="module" src="app.js?v=6.4.5"></script>
-<script src="sheet-swipe.js?v=6.4.5" defer></script>
-<script src="net-status.js?v=6.4.5" defer></script>
-<script src="photo-picker.js?v=6.4.5" defer></script>
-<script src="select-sheet.js?v=6.4.5" defer></script>
+  <script src="scroll-lock.js?v=6.5.0"></script>
+  <script src="entry.js?v=6.5.0"></script>
+  <script type="module" src="app.js?v=6.5.0"></script>
+<script src="sheet-swipe.js?v=6.5.0" defer></script>
+<script src="net-status.js?v=6.5.0" defer></script>
+<script src="photo-picker.js?v=6.5.0" defer></script>
+<script src="select-sheet.js?v=6.5.0" defer></script>
+<script src="legal.js?v=6.5.0" defer></script>
 </body>
 </html>

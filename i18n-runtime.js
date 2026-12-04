@@ -130,7 +130,7 @@
     control.innerHTML = '<span>語言</span><select aria-label="介面語言">' +
       APP_OPTIONS.map(([value, label]) => `<option value="${value}">${label}</option>`).join("") +
       "</select>";
-    document.body.prepend(control);
+    (document.querySelector("main") || document.body).prepend(control);
     const select = control.querySelector("select");
     select.value = detectLanguage();
     languagePicker(select, document.querySelector(".top"));
@@ -150,7 +150,10 @@
         try {
           const data = await ensureLocale(language);
           if (revision !== renderRevision) return;
-          dictionary = data?.policies?.[page] || {};
+          // Policies are written in Traditional Chinese and English; other languages use English.
+          const english = language === "en" ? data : await ensureLocale("en").catch(() => null);
+          if (revision !== renderRevision) return;
+          dictionary = { ...(english?.policies?.[page] || {}), ...(data?.policies?.[page] || {}) };
         } catch {
           if (revision !== renderRevision) return;
         }

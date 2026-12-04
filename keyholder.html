@@ -7,7 +7,7 @@
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png?v=3">
   <meta name="application-version" content="0.36.1">
-  <meta name="translations-version" content="4a44d27d7b">
+  <meta name="translations-version" content="9779af5183">
   <link rel="icon" href="public/favicon.svg?v=3" type="image/svg+xml">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=2">
   <title>lockspace. 持鑰者</title>
@@ -20,7 +20,7 @@
     h1{margin:18px 0 8px}h2{margin:0 0 10px;font-size:18px}h3{margin:0;font-size:16px}.muted{color:var(--muted);font-size:14px}.hidden{display:none!important}
     label{display:block;margin:15px 0;color:#d9d6e1;font-size:14px;font-weight:650}
     input,textarea{display:block;width:100%;margin-top:6px;padding:10px 11px;border:1px solid var(--line);border-radius:5px;background:#101017;color:var(--text)}input{min-height:44px}textarea{min-height:90px;resize:vertical}
-    .check-row{display:flex;gap:10px;align-items:flex-start;font-weight:500}.check-row input{width:auto;min-height:0;margin-top:4px}
+    .check-row{display:flex;gap:10px;align-items:flex-start;font-weight:500}.check-row a{margin:0 .2em}.check-row input{width:auto;min-height:0;margin-top:4px}
     .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
     .button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;background:#ffffff08;color:var(--text);text-decoration:none;font-weight:700;cursor:pointer}
     .button.primary{background:var(--lime);border-color:var(--lime);color:#151711}.button.quiet{border-color:transparent;color:var(--muted)}.button.danger{border-color:#ff617560;color:#ffb0bf}.button:disabled{opacity:.6;cursor:wait}
@@ -82,8 +82,8 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <!-- Signed out: sign in or create a keyholder-only account. -->
     <section id="signedOutSection" class="hidden">
       <div class="tabs" role="tablist">
-        <button id="loginTab" class="button tab active" type="button" data-kh="登入">登入</button>
-        <button id="signupTab" class="button tab" type="button" data-kh="建立持鑰者帳號">建立持鑰者帳號</button>
+        <button id="loginTab" class="button tab active" role="tab" type="button" data-kh="登入">登入</button>
+        <button id="signupTab" class="button tab" role="tab" type="button" data-kh="建立持鑰者帳號">建立持鑰者帳號</button>
       </div>
       <form id="loginForm">
         <label><span data-kh="帳號">帳號</span><input name="account" autocomplete="username" pattern="[A-Za-z0-9._\-]{3,24}" minlength="3" maxlength="24" required></label>
@@ -98,6 +98,7 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
         <label><span data-kh="顯示名稱">顯示名稱</span><input name="displayName" maxlength="40" required></label>
         <div data-proof-fields></div>
         <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span data-kh="我已年滿 18 歲，並同意隱私權政策與平台使用須知。">我已年滿 18 歲，並同意隱私權政策與平台使用須知。</span></label>
+        <p class="muted legal-inline" data-legal-links></p>
         <p id="signupError" class="status error hidden" role="alert" data-no-translate></p>
         <div class="actions"><button class="button primary" type="submit" data-kh="建立帳號">建立帳號</button></div>
       </form>
@@ -111,6 +112,7 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
         <label><span data-kh="顯示名稱">顯示名稱</span><input name="displayName" maxlength="40" required></label>
         <div data-proof-fields></div>
         <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span data-kh="我已年滿 18 歲，並同意隱私權政策與平台使用須知。">我已年滿 18 歲，並同意隱私權政策與平台使用須知。</span></label>
+        <p class="muted legal-inline" data-legal-links></p>
         <p id="setupError" class="status error hidden" role="alert" data-no-translate></p>
         <div class="actions"><a class="button" href="index.html" data-kh="回首頁註冊會員">回首頁註冊會員</a><button class="button primary" type="submit" data-kh="建立持鑰者資料">建立持鑰者資料</button></div>
       </form>
@@ -123,6 +125,7 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <form id="reviewForm" class="hidden">
         <div data-proof-fields></div>
         <label class="check-row"><input type="checkbox" name="adultConfirmed" required><span data-kh="我已年滿 18 歲，並同意隱私權政策與平台使用須知。">我已年滿 18 歲，並同意隱私權政策與平台使用須知。</span></label>
+        <p class="muted legal-inline" data-legal-links></p>
         <p id="reviewError" class="status error hidden" role="alert" data-no-translate></p>
         <div class="actions"><button class="button primary" type="submit" data-kh="送出查驗">送出查驗</button></div>
       </form>
@@ -175,18 +178,18 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <a class="active" href="keyholder.html" aria-current="page"><span class="ui-icon icon-key" aria-hidden="true"></span><span data-kh="持鑰者">持鑰者</span></a>
     <a href="index.html#me"><span class="ui-icon icon-user" aria-hidden="true"></span><span data-kh="我的">我的</span></a>
   </nav>
-  <script src="scroll-lock.js?v=6.4.5"></script>
-  <script src="i18n-runtime.js?v=4a44d27d7b"></script>
+  <script src="scroll-lock.js?v=6.5.0"></script>
+  <script src="i18n-runtime.js?v=9779af5183"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
     document.addEventListener("touchstart", () => {}, { passive: true });
     import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=2";
-    import { keyholderCopy } from "./keyholder-copy.js?v=6.4.5";
-    import { ageRejectText } from "./age-check.js?v=6.4.5";
-    import { createPushSettings } from "./push-settings.js?v=6.4.5";
-    import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=6.4.5";
-    import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=6.4.5";
+    import { keyholderCopy } from "./keyholder-copy.js?v=6.5.0";
+    import { ageRejectText } from "./age-check.js?v=6.5.0";
+    import { createPushSettings } from "./push-settings.js?v=6.5.0";
+    import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=6.5.0";
+    import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=6.5.0";
 
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
@@ -260,8 +263,10 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
     $("loginTab").addEventListener("click",()=>switchTab("login"));
     $("signupTab").addEventListener("click",()=>switchTab("signup"));
-    function switchTab(tab){$("loginTab").classList.toggle("active",tab==="login");$("signupTab").classList.toggle("active",tab==="signup");show($("loginForm"),tab==="login");show($("signupForm"),tab==="signup")}
+    function switchTab(tab){$("loginTab").classList.toggle("active",tab==="login");$("signupTab").classList.toggle("active",tab==="signup");$("loginTab").setAttribute("aria-selected",String(tab==="login"));$("signupTab").setAttribute("aria-selected",String(tab==="signup"));show($("loginForm"),tab==="login");show($("signupForm"),tab==="signup")}
     if(inviteCode||new URLSearchParams(location.search).has("signup"))switchTab("signup");
+    // The "Notification settings" button on a push (sw.js) asks an open page to show the push settings.
+    navigator.serviceWorker?.addEventListener("message",event=>{if(event.data?.type==="lockspace-open-push-settings"&&!$("pushButton").classList.contains("hidden"))$("pushButton").click()});
     $("pushButton").addEventListener("click",()=>{if(!$("pushDialog").open)$("pushDialog").showModal();if(state.uid)void pushSettings.load(state.uid)});
     $("pushClose").addEventListener("click",()=>$("pushDialog").close());
     $("logoutButton").addEventListener("click",async()=>{
@@ -352,7 +357,7 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
         show($("khTabs"),Boolean(state.member));document.body.classList.toggle("has-tabs",Boolean(state.member));
         // Members manage push from 我的帳號 → 推播通知 on the home page; keyholder-only accounts have no
         // home, so they get the same settings from a 推播通知 button here.
-        if(state.keyholder&&!state.member){show($("pushButton"));void pushSettings.load(user.uid)}
+        if(state.keyholder&&!state.member){show($("pushButton"));void pushSettings.load(user.uid);if(location.hash==="#notifications"){history.replaceState(null,"",location.pathname+location.search);$("pushButton").click()}}
         // Keyholder-only accounts have no member home; index.html would bounce straight back here.
         show($("homeLink"),Boolean(state.member||!state.keyholder));
         if(!state.member&&!state.keyholder){show($("pageStatus"),false);show($("setupSection"));render();return}
@@ -610,9 +615,11 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
     syncCopy();
   </script>
-<script src="sheet-swipe.js?v=6.4.5" defer></script>
-<script src="net-status.js?v=6.4.5" defer></script>
-<script src="photo-picker.js?v=6.4.5" defer></script>
-<script src="date-sheet.js?v=6.4.5" defer></script>
+<footer class="legal-footer" data-legal-links></footer>
+<script src="sheet-swipe.js?v=6.5.0" defer></script>
+<script src="legal.js?v=6.5.0" defer></script>
+<script src="net-status.js?v=6.5.0" defer></script>
+<script src="photo-picker.js?v=6.5.0" defer></script>
+<script src="date-sheet.js?v=6.5.0" defer></script>
 </body>
 </html>
