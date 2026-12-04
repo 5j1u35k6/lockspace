@@ -1,18 +1,18 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.4.5";
-    import { createOnboarding } from "./onboarding.js?v=6.4.5";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.4.5";
-    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.4.5";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.4.5";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.4.5";
-    import { encodePhoto, listImage } from "./photo-encode.js?v=6.4.5";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.4.5";
-    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.4.5";
-    import { createPushSettings } from "./push-settings.js?v=6.4.5";
-    import { pushSettingsText } from "./push-events.js?v=6.4.5";
-    import { ageRejectText } from "./age-check.js?v=6.4.5";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.4.5";
-    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.4.5";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.5.0";
+    import { createOnboarding } from "./onboarding.js?v=6.5.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.5.0";
+    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.5.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.5.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.5.0";
+    import { encodePhoto, listImage } from "./photo-encode.js?v=6.5.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.5.0";
+    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.5.0";
+    import { createPushSettings } from "./push-settings.js?v=6.5.0";
+    import { pushSettingsText } from "./push-events.js?v=6.5.0";
+    import { ageRejectText } from "./age-check.js?v=6.5.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.5.0";
+    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.5.0";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -163,8 +163,11 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.4.5";
+    const APP_VERSION = "6.5.0";
+    // Date of the policies a member agrees to at sign-up (scripts/build-policies.mjs EFFECTIVE).
+    const POLICY_VERSION = "2026-12-04";
     const RELEASE_NOTES = [
+      { version:"6.5.0", date:"2026-12-04", changes:["更新隱私權與服務條款，新增 Cookie 與退款政策"] },
       { version:"6.4.5", date:"2026-12-04", changes:["點子卡改用線條圖示，後台按鈕直達後台 App"] },
       { version:"6.4.4", date:"2026-12-04", changes:["每日提醒準時在晚上 9:00 送出"] },
       { version:"6.4.3", date:"2026-12-04", changes:["重新開啟推播後不再重複收到當天提醒"] },
@@ -635,6 +638,8 @@
         delete profile.proofRedacted;
         delete profile.lockProof;
         delete profile.lockProofConfirmed;
+        // Which policy version the member agreed to (explicit special-category consent, v6.5.0).
+        profile.consentPolicy = POLICY_VERSION;
         const lockProof = lockFile ? lockProofSubmission() : null;
         // The birth date is private: it goes to memberPrivate, never into the profile other members read.
         const birthDate = profile.birthDate;
@@ -716,7 +721,7 @@
     }
 
     // keyholder.html's tab bar links to index.html#verify / #task / #me; open that tab once the home is up.
-    var startTab = /^#(verify|task|me)$/.exec(location.hash)?.[1] || "";
+    var startTab = /^#(verify|task|me|notifications)$/.exec(location.hash)?.[1] || "";
     function openStartTab() {
       if (!startTab) return;
       const name = startTab;
@@ -724,9 +729,15 @@
       history.replaceState(null, "", location.pathname + location.search);
       setTimeout(() => {
         if (dashboardPage.classList.contains("hidden") || dashboardPage.classList.contains("verification-locked")) return;
-        document.querySelector(`#homeTabs [data-home-tab="${name}"]`)?.click();
+        if (name === "notifications") document.getElementById("pushSettingsButton").click();
+        else document.querySelector(`#homeTabs [data-home-tab="${name}"]`)?.click();
       }, 350);
     }
+    // The "Notification settings" button on a push (sw.js) asks an already open app to show the push settings.
+    navigator.serviceWorker?.addEventListener("message", event => {
+      if (event.data?.type !== "lockspace-open-push-settings" || dashboardPage.classList.contains("hidden")) return;
+      document.getElementById("pushSettingsButton").click();
+    });
 
     function showOnly(page) {
       document.documentElement.classList.remove("restoring-session");
@@ -2133,6 +2144,8 @@
       profileForm.elements.adultConfirmed.checked = true;
       profileForm.elements.publicDataConsent.checked = true;
       profileForm.elements.proofRedacted.checked = true;
+      // The special-category consent is only pre-ticked for members who already gave it (v6.5.0 or later).
+      profileForm.elements.sensitiveDataConsent.checked = profile.consentPolicy === POLICY_VERSION;
       profileForm.elements.birthProof.required = false;
       syncCustomFields();
       setProfileMode(true);
