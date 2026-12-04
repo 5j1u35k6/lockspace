@@ -1,18 +1,19 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.5.0";
-    import { createOnboarding } from "./onboarding.js?v=6.5.0";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.5.0";
-    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.5.0";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.5.0";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.5.0";
-    import { encodePhoto, listImage } from "./photo-encode.js?v=6.5.0";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.5.0";
-    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.5.0";
-    import { createPushSettings } from "./push-settings.js?v=6.5.0";
-    import { pushSettingsText } from "./push-events.js?v=6.5.0";
-    import { ageRejectText } from "./age-check.js?v=6.5.0";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.5.0";
-    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.5.0";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.6.0";
+    import { createOnboarding } from "./onboarding.js?v=6.6.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.6.0";
+    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.6.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.6.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.6.0";
+    import { encodePhoto, listImage } from "./photo-encode.js?v=6.6.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.6.0";
+    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.6.0";
+    import { createPushSettings } from "./push-settings.js?v=6.6.0";
+    import { pushSettingsText } from "./push-events.js?v=6.6.0";
+    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.6.0";
+    import { ageRejectText } from "./age-check.js?v=6.6.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.6.0";
+    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.6.0";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -163,10 +164,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.5.0";
-    // Date of the policies a member agrees to at sign-up (scripts/build-policies.mjs EFFECTIVE).
-    const POLICY_VERSION = "2026-12-04";
+    const APP_VERSION = "6.6.0";
     const RELEASE_NOTES = [
+      { version:"6.6.0", date:"2026-12-04", changes:["舊會員補勾個資同意；審核改為 3 個工作天內"] },
       { version:"6.5.0", date:"2026-12-04", changes:["更新隱私權與服務條款，新增 Cookie 與退款政策"] },
       { version:"6.4.5", date:"2026-12-04", changes:["點子卡改用線條圖示，後台按鈕直達後台 App"] },
       { version:"6.4.4", date:"2026-12-04", changes:["每日提醒準時在晚上 9:00 送出"] },
@@ -801,13 +801,13 @@
     // Until an admin approves the 18+ birth proof, members cannot see or post photos
     // (the Firestore rules enforce the same thing).
     const VERIFICATION_GATE_TEXT = {
-      "zh-Hant":{pendingTitle:"年齡驗證審核中",pendingBody:"管理員正在確認你上傳的證件生日。通過後就能抽選每日任務、查看大家的驗證動態並參與投票，通常 24 小時內完成。",rejectedTitle:"年齡驗證未通過",rejectedBody:"你上傳的證件照片無法確認你已年滿 18 歲。請到「編輯公開檔案」重新上傳清楚、只露出生日的證件照片。",check:"重新檢查審核狀態",checking:"正在檢查…",edit:"重新上傳證件照片"},
-      en:{pendingTitle:"Age verification in review",pendingBody:"An admin is checking the date of birth on your ID. Once approved you can draw daily tasks, see members' verifications and vote. This usually takes less than 24 hours.",rejectedTitle:"Age verification not approved",rejectedBody:"Your ID photo did not show that you are 18 or older. Open \"Edit public profile\" and upload a clear ID photo showing only your date of birth.",check:"Check review status again",checking:"Checking…",edit:"Upload a new ID photo"},
-      ja:{pendingTitle:"年齢確認の審査中",pendingBody:"管理者が身分証の生年月日を確認しています。承認されると、毎日のタスク、メンバーの認証フィード、投票が使えるようになります。通常 24 時間以内に完了します。",rejectedTitle:"年齢確認が承認されませんでした",rejectedBody:"アップロードされた身分証では 18 歳以上であることを確認できませんでした。「公開プロフィールを編集」から、生年月日だけが見える鮮明な写真を再アップロードしてください。",check:"審査状況を再確認",checking:"確認中…",edit:"身分証写真を再アップロード"},
-      ko:{pendingTitle:"연령 인증 검토 중",pendingBody:"관리자가 신분증의 생년월일을 확인하고 있습니다. 승인되면 오늘의 과제, 회원 인증 피드, 투표를 이용할 수 있습니다. 보통 24시간 이내에 완료됩니다.",rejectedTitle:"연령 인증이 승인되지 않았습니다",rejectedBody:"업로드한 신분증으로 만 18세 이상임을 확인할 수 없습니다. '공개 프로필 편집'에서 생년월일만 보이는 선명한 사진을 다시 올려 주세요.",check:"검토 상태 다시 확인",checking:"확인 중…",edit:"신분증 사진 다시 올리기"},
-      vi:{pendingTitle:"Đang xét duyệt xác minh tuổi",pendingBody:"Quản trị viên đang kiểm tra ngày sinh trên giấy tờ của bạn. Sau khi được duyệt, bạn có thể bốc nhiệm vụ hằng ngày, xem bảng xác minh và bỏ phiếu. Thường mất dưới 24 giờ.",rejectedTitle:"Xác minh tuổi chưa được duyệt",rejectedBody:"Ảnh giấy tờ chưa cho thấy bạn đủ 18 tuổi. Mở \"Chỉnh sửa hồ sơ công khai\" và tải lên ảnh rõ nét chỉ hiện ngày sinh.",check:"Kiểm tra lại trạng thái",checking:"Đang kiểm tra…",edit:"Tải lại ảnh giấy tờ"},
-      ms:{pendingTitle:"Pengesahan umur sedang disemak",pendingBody:"Pentadbir sedang menyemak tarikh lahir pada ID anda. Selepas diluluskan, anda boleh mencabut tugasan harian, melihat suapan pengesahan dan mengundi. Biasanya kurang daripada 24 jam.",rejectedTitle:"Pengesahan umur tidak diluluskan",rejectedBody:"Foto ID anda tidak menunjukkan bahawa anda berumur 18 tahun ke atas. Buka \"Sunting profil awam\" dan muat naik foto jelas yang hanya menunjukkan tarikh lahir.",check:"Semak status sekali lagi",checking:"Menyemak…",edit:"Muat naik foto ID baharu"},
-      fil:{pendingTitle:"Sinusuri ang age verification",pendingBody:"Tinitingnan ng admin ang petsa ng kapanganakan sa iyong ID. Kapag naaprubahan, puwede ka nang kumuha ng daily task, makita ang verification feed at bumoto. Karaniwang wala pang 24 oras.",rejectedTitle:"Hindi naaprubahan ang age verification",rejectedBody:"Hindi naipakita ng iyong ID photo na ikaw ay 18 pataas. Buksan ang \"I-edit ang public profile\" at mag-upload ng malinaw na larawang petsa ng kapanganakan lang ang kita.",check:"Suriin muli ang status",checking:"Sinusuri…",edit:"Mag-upload ng bagong ID photo"}
+      "zh-Hant":{pendingTitle:"年齡驗證審核中",pendingBody:"管理員正在確認你上傳的證件生日。通過後就能抽選每日任務、查看大家的驗證動態並參與投票。審核會在 3 個工作天內完成。",rejectedTitle:"年齡驗證未通過",rejectedBody:"你上傳的證件照片無法確認你已年滿 18 歲。請到「編輯公開檔案」重新上傳清楚、只露出生日的證件照片。",check:"重新檢查審核狀態",checking:"正在檢查…",edit:"重新上傳證件照片"},
+      en:{pendingTitle:"Age verification in review",pendingBody:"An admin is checking the date of birth on your ID. Once approved you can draw daily tasks, see members' verifications and vote. This takes up to 3 working days.",rejectedTitle:"Age verification not approved",rejectedBody:"Your ID photo did not show that you are 18 or older. Open \"Edit public profile\" and upload a clear ID photo showing only your date of birth.",check:"Check review status again",checking:"Checking…",edit:"Upload a new ID photo"},
+      ja:{pendingTitle:"年齢確認の審査中",pendingBody:"管理者が身分証の生年月日を確認しています。承認されると、毎日のタスク、メンバーの認証フィード、投票が使えるようになります。3 営業日以内に完了します。",rejectedTitle:"年齢確認が承認されませんでした",rejectedBody:"アップロードされた身分証では 18 歳以上であることを確認できませんでした。「公開プロフィールを編集」から、生年月日だけが見える鮮明な写真を再アップロードしてください。",check:"審査状況を再確認",checking:"確認中…",edit:"身分証写真を再アップロード"},
+      ko:{pendingTitle:"연령 인증 검토 중",pendingBody:"관리자가 신분증의 생년월일을 확인하고 있습니다. 승인되면 오늘의 과제, 회원 인증 피드, 투표를 이용할 수 있습니다. 영업일 기준 3일 이내에 완료됩니다.",rejectedTitle:"연령 인증이 승인되지 않았습니다",rejectedBody:"업로드한 신분증으로 만 18세 이상임을 확인할 수 없습니다. '공개 프로필 편집'에서 생년월일만 보이는 선명한 사진을 다시 올려 주세요.",check:"검토 상태 다시 확인",checking:"확인 중…",edit:"신분증 사진 다시 올리기"},
+      vi:{pendingTitle:"Đang xét duyệt xác minh tuổi",pendingBody:"Quản trị viên đang kiểm tra ngày sinh trên giấy tờ của bạn. Sau khi được duyệt, bạn có thể bốc nhiệm vụ hằng ngày, xem bảng xác minh và bỏ phiếu. Mất tối đa 3 ngày làm việc.",rejectedTitle:"Xác minh tuổi chưa được duyệt",rejectedBody:"Ảnh giấy tờ chưa cho thấy bạn đủ 18 tuổi. Mở \"Chỉnh sửa hồ sơ công khai\" và tải lên ảnh rõ nét chỉ hiện ngày sinh.",check:"Kiểm tra lại trạng thái",checking:"Đang kiểm tra…",edit:"Tải lại ảnh giấy tờ"},
+      ms:{pendingTitle:"Pengesahan umur sedang disemak",pendingBody:"Pentadbir sedang menyemak tarikh lahir pada ID anda. Selepas diluluskan, anda boleh mencabut tugasan harian, melihat suapan pengesahan dan mengundi. Ini mengambil masa sehingga 3 hari bekerja.",rejectedTitle:"Pengesahan umur tidak diluluskan",rejectedBody:"Foto ID anda tidak menunjukkan bahawa anda berumur 18 tahun ke atas. Buka \"Sunting profil awam\" dan muat naik foto jelas yang hanya menunjukkan tarikh lahir.",check:"Semak status sekali lagi",checking:"Menyemak…",edit:"Muat naik foto ID baharu"},
+      fil:{pendingTitle:"Sinusuri ang age verification",pendingBody:"Tinitingnan ng admin ang petsa ng kapanganakan sa iyong ID. Kapag naaprubahan, puwede ka nang kumuha ng daily task, makita ang verification feed at bumoto. Aabot ito nang hanggang 3 araw ng trabaho.",rejectedTitle:"Hindi naaprubahan ang age verification",rejectedBody:"Hindi naipakita ng iyong ID photo na ikaw ay 18 pataas. Buksan ang \"I-edit ang public profile\" at mag-upload ng malinaw na larawang petsa ng kapanganakan lang ang kita.",check:"Suriin muli ang status",checking:"Sinusuri…",edit:"Mag-upload ng bagong ID photo"}
     };
     function verificationGateText(key) {
       const language = document.getElementById("languageSelect")?.value || "zh-Hant";
@@ -1115,6 +1115,7 @@
       showOnly(dashboardPage);
       renderVerificationGate();
       checkRecoveryReminder();
+      checkConsent();
       if (!memberVerified()) {
         homeNavigation.ready();
         onboarding.resume();
@@ -2464,6 +2465,55 @@
       message.dataset.key = key || "";
       message.textContent = key ? dt(key) : "";
     }
+    // Members who joined before v6.5.0 give the explicit special-category consent once (consent-prompt.js).
+    function renderConsentCopy() {
+      const copy = consentCopy(currentLanguage());
+      document.getElementById("consentTitle").textContent = copy.title;
+      document.getElementById("consentBody").textContent = copy.body;
+      document.getElementById("consentCheckText").textContent = copy.check;
+      document.getElementById("consentAgree").textContent = copy.agree;
+      document.getElementById("consentDelete").textContent = copy.remove;
+      document.getElementById("consentPolicyLink").textContent = copy.policy;
+    }
+    function checkConsent() {
+      const consentDialog = document.getElementById("consentDialog");
+      if (!needsConsent(state.member) || consentDialog.open) return;
+      renderConsentCopy();
+      document.getElementById("consentCheck").checked = false;
+      document.getElementById("consentStatus").textContent = "";
+      consentDialog.showModal();
+    }
+    // The prompt cannot be dismissed: agree, or delete the account.
+    document.getElementById("consentDialog").addEventListener("cancel", event => event.preventDefault());
+    document.getElementById("consentAgree").addEventListener("click", async () => {
+      const copy = consentCopy(currentLanguage());
+      const status = document.getElementById("consentStatus");
+      if (!document.getElementById("consentCheck").checked) { status.textContent = copy.tick; return; }
+      const uid = state.member?.uid;
+      if (!uid) return;
+      const button = document.getElementById("consentAgree");
+      button.disabled = true;
+      status.textContent = copy.saving;
+      try {
+        await setDoc(doc(db, "members", uid), { profile: { consentPolicy: POLICY_VERSION }, updatedAt: serverTimestamp() }, { merge: true });
+        if (state.member?.uid === uid) state.member.profile = { ...state.member.profile, consentPolicy: POLICY_VERSION };
+        document.getElementById("consentDialog").close();
+      } catch (error) {
+        console.warn("Consent could not be saved.", error);
+        status.textContent = copy.failed;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    document.getElementById("consentDelete").addEventListener("click", () => {
+      document.getElementById("consentDialog").close();
+      openAccountDeleteDialog();
+    });
+    // Closing the delete dialog without deleting brings the consent prompt back.
+    document.getElementById("accountDeleteDialog").addEventListener("close", () => {
+      if (state.member && !dashboardPage.classList.contains("hidden")) setTimeout(checkConsent, 0);
+    });
+
     function openAccountDeleteDialog() {
       if (!state.member?.uid) return;
       document.querySelector(".account-menu").open = false;
@@ -2534,6 +2584,7 @@
     document.getElementById("accountDeleteForm").addEventListener("submit", deleteAccount);
     document.querySelectorAll("[data-account-delete-close]").forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
     document.getElementById("languageSelect").addEventListener("change", renderAccountDeleteCopy);
+    document.getElementById("languageSelect").addEventListener("change", renderConsentCopy);
     renderAccountDeleteCopy();
 
     let photoRevision = 0, photoTaskId = null, uploadAttempt = null;

@@ -2,6 +2,12 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.6.0 — 2026-12-04
+
+Follow-up to 6.5.0, both owner decisions of 2026-12-04.
+- Members who registered before 6.5.0 never gave the explicit special-category consent (PDPA Article 6). When they open the member home they now get a prompt that cannot be dismissed (`consent-prompt.js`, 7 languages): tick and 同意並繼續 records `members/{uid}.profile.consentPolicy = "2026-12-04"` (allowed by the existing member update rule, no rules change); 不同意，刪除帳號 opens the existing delete-account dialog, and closing that without deleting brings the prompt back. New members already record it at signup.
+- Review times now say 3 working days instead of "usually within 24 hours" on the age-check status, the wearing-proof status and the onboarding tour, in all 7 languages.
+
 ## 6.5.0 — 2026-12-04
 
 Legal and accessibility round (owner's 21-item compliance list). Policy text is a template, not legal advice.
