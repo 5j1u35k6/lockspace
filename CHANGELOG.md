@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.4.3 — 2026-12-04
+
+- The daily reminder's sent date is now also kept server-side in `pushReminderState/{uid}`. Turning push off and on again after 21:00 rewrote `pushSubscriptions/{uid}` with an empty `lastSentDate`, which could send the same day's reminder a second time.
+
 ## 6.4.2 — 2026-12-03
 
 - The 21:00 reminder push is now sent by the 5-minute password-resets run (cron-job.org), so it arrives within about 5 minutes of 21:00. On 2026-12-03 the separate once-a-day trigger for streak-reminders.yml never fired, so no reminder was sent. Runs before 21:00 Taipei exit without reading Firestore; streak-reminders.yml stays for manual runs and shares the concurrency group so the two never double-send.
