@@ -1417,13 +1417,13 @@
     }
     // Middle of the two home tiles: today's time left / status, and what kinds of ideas members send.
     const HOME_TILE_TEXT = {
-      "zh-Hant":{todo:"還沒提交",done:"今天完成了",left:"{time}後換日",chip1:"📍 拍攝地點",chip2:"🔢 任務碼",chip3:"✋ 驗證方式",pool:"採用的點子會進入每日任務池"},
-      en:{todo:"Not submitted yet",done:"Done for today",left:"Resets in {time}",chip1:"📍 Photo spot",chip2:"🔢 Task code",chip3:"✋ Proof idea",pool:"Accepted ideas join the daily task pool"},
-      ja:{todo:"まだ未提出",done:"今日は完了",left:"あと{time}で切り替え",chip1:"📍 撮影場所",chip2:"🔢 タスクコード",chip3:"✋ 認証アイデア",pool:"採用されたアイデアは毎日のタスクに加わります"},
-      ko:{todo:"아직 제출 전",done:"오늘 완료",left:"{time} 후 초기화",chip1:"📍 촬영 장소",chip2:"🔢 미션 코드",chip3:"✋ 인증 아이디어",pool:"채택된 아이디어는 일일 미션에 추가돼요"},
-      vi:{todo:"Chưa nộp",done:"Hôm nay đã xong",left:"Đổi ngày sau {time}",chip1:"📍 Địa điểm chụp",chip2:"🔢 Mã nhiệm vụ",chip3:"✋ Ý tưởng xác minh",pool:"Ý tưởng được chọn sẽ vào kho nhiệm vụ hằng ngày"},
-      ms:{todo:"Belum dihantar",done:"Selesai hari ini",left:"Bertukar dalam {time}",chip1:"📍 Lokasi bergambar",chip2:"🔢 Kod tugasan",chip3:"✋ Idea pengesahan",pool:"Idea yang diterima masuk ke kumpulan tugasan harian"},
-      fil:{todo:"Hindi pa naipapasa",done:"Tapos na ngayon",left:"Magre-reset sa {time}",chip1:"📍 Photo spot",chip2:"🔢 Task code",chip3:"✋ Ideya sa pag-verify",pool:"Napupunta sa daily task pool ang tinanggap na ideya"}
+      "zh-Hant":{todo:"還沒提交",done:"今天完成了",left:"{time}後換日",chip1:"拍攝地點",chip2:"任務碼",chip3:"驗證方式",pool:"採用的點子會進入每日任務池"},
+      en:{todo:"Not submitted yet",done:"Done for today",left:"Resets in {time}",chip1:"Photo spot",chip2:"Task code",chip3:"Proof idea",pool:"Accepted ideas join the daily task pool"},
+      ja:{todo:"まだ未提出",done:"今日は完了",left:"あと{time}で切り替え",chip1:"撮影場所",chip2:"タスクコード",chip3:"認証アイデア",pool:"採用されたアイデアは毎日のタスクに加わります"},
+      ko:{todo:"아직 제출 전",done:"오늘 완료",left:"{time} 후 초기화",chip1:"촬영 장소",chip2:"미션 코드",chip3:"인증 아이디어",pool:"채택된 아이디어는 일일 미션에 추가돼요"},
+      vi:{todo:"Chưa nộp",done:"Hôm nay đã xong",left:"Đổi ngày sau {time}",chip1:"Địa điểm chụp",chip2:"Mã nhiệm vụ",chip3:"Ý tưởng xác minh",pool:"Ý tưởng được chọn sẽ vào kho nhiệm vụ hằng ngày"},
+      ms:{todo:"Belum dihantar",done:"Selesai hari ini",left:"Bertukar dalam {time}",chip1:"Lokasi bergambar",chip2:"Kod tugasan",chip3:"Idea pengesahan",pool:"Idea yang diterima masuk ke kumpulan tugasan harian"},
+      fil:{todo:"Hindi pa naipapasa",done:"Tapos na ngayon",left:"Magre-reset sa {time}",chip1:"Photo spot",chip2:"Task code",chip3:"Ideya sa pag-verify",pool:"Napupunta sa daily task pool ang tinanggap na ideya"}
     };
     function homeTileText(key) {
       const language = document.getElementById("languageSelect")?.value || "zh-Hant";
@@ -1431,11 +1431,9 @@
     }
     function renderHomeTiles() {
       document.querySelectorAll("[data-tile]").forEach(element => {
-        const text = homeTileText(element.dataset.tile), icon = element.querySelector("i");
-        if (!icon) { element.textContent = text; return; }
-        const [glyph, ...label] = text.split(" ");
-        icon.textContent = glyph;
-        element.querySelector("span").textContent = label.join(" ");
+        const text = homeTileText(element.dataset.tile), label = element.querySelector(":scope > span");
+        // Chips keep their line icon (<i>) and only swap the label.
+        if (label) label.textContent = text; else element.textContent = text;
       });
       const box = document.getElementById("taskTileStatus"), uid = state.member?.uid;
       const clock = state.clock?.uid === uid ? state.clock : null;
@@ -2107,8 +2105,7 @@
       if(saved&&!ownTaskIdeas.loaded&&writeRequest===ownTaskIdeas.writeRequest&&ownTaskIdeas.ownerUid===uid&&taskIdeaUid()===uid)await loadOwnTaskIdeas();
     }
 
-    // Birth dates are private (memberPrivate/{uid}). Older profiles kept them in
-    // profile.birthDate, which every member could read; move them on sign-in.
+    // Birth dates are private (memberPrivate/{uid}).
     function loadMemberBirthDate() {
       const uid = state.member?.uid;
       if (!uid) return Promise.resolve("");
@@ -2118,21 +2115,6 @@
         return value;
       }, () => "");
     }
-    function migrateLegacyBirthDate() {
-      const member = state.member;
-      const birthDate = member?.profile?.birthDate;
-      if (!member || typeof birthDate !== "string" || !birthDate) return;
-      const { birthDate: _removed, ...profile } = member.profile;
-      const batch = writeBatch(db);
-      batch.set(doc(db, "memberPrivate", member.uid), { birthDate, updatedAt:serverTimestamp() });
-      batch.update(doc(db, "members", member.uid), { profile, updatedAt:serverTimestamp() });
-      batch.commit().then(() => {
-        if (state.member?.uid !== member.uid) return;
-        state.member.profile = profile;
-        state.memberBirthDate = { uid:member.uid, value:birthDate };
-      }, error => console.warn("Birth date could not be moved to private storage.", error));
-    }
-
     function editProfile() {
       const profile = state.member.profile;
       profileForm.reset();
@@ -3709,7 +3691,6 @@
       state.pendingCredentials = null;
       loginForm.reset();
       quickSignupForm.reset();
-      migrateLegacyBirthDate();
       renderDashboard().catch(error => console.warn("Dashboard initialization failed.", error));
     }
     // Restoring sign-in takes a moment; show the member's last home right away instead of a blank page.
