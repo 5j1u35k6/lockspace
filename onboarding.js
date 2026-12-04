@@ -23,7 +23,7 @@ const APPROVED_ONLY = ["task", "streak", "feed", "vote"];
 export const TOUR_TEXT = {
   "zh-Hant": {
     label: "新手引導", skip: "略過", back: "上一步", next: "下一步", done: "開始使用", hint: "也可以直接點亮起來的地方",
-    gate: ["年齡驗證審核中", "管理員確認你的證件後（通常 24 小時內），就能選擇每日驗證任務、查看並驗證其他會員的紀錄。審核進度會顯示在這裡。"],
+    gate: ["年齡驗證審核中", "管理員確認你的證件後（3 個工作天內），就能選擇每日驗證任務、查看並驗證其他會員的紀錄。審核進度會顯示在這裡。"],
     task: ["選擇今天驗證方式", "每天從這裡選擇驗證碼或指定地點任務。兩種互不影響，可以只做一種或都完成；拍照後在任務頁送出，不想做也可以不參加。"],
     idea: ["提出任務點子", "想到有趣的拍攝地點或驗證方式？從這裡投稿，審核結果會出現在「我的提案」。"],
     streak: ["連續天數與提醒", "每天完成任務，連續天數就會累積。開啟提醒後，晚上 9 點還沒交任務會通知你。"],
@@ -37,7 +37,7 @@ export const TOUR_TEXT = {
   },
   en: {
     label: "Quick tour", skip: "Skip", back: "Back", next: "Next", done: "Let's go", hint: "You can also tap the highlighted spot",
-    gate: ["Age check in review", "Once an admin checks your ID (usually within 24 hours) you can choose daily tasks and see and verify other members' posts. The review status shows here."],
+    gate: ["Age check in review", "Once an admin checks your ID (within 3 working days) you can choose daily tasks and see and verify other members' posts. The review status shows here."],
     task: ["Choose today's verification", "Pick a code task or a location task here every day. They are independent: do one or both. Take the photo and submit it on the task page, or sit the day out."],
     idea: ["Suggest a task idea", "Got a fun photo spot or verification idea? Send it here. The admin's decision shows up in \"My ideas\"."],
     streak: ["Streak and reminders", "Every day you complete a task adds to your streak. Turn on reminders to get a nudge at 9 PM if today's task isn't in yet."],
@@ -51,7 +51,7 @@ export const TOUR_TEXT = {
   },
   ja: {
     label: "ガイド", skip: "スキップ", back: "戻る", next: "次へ", done: "はじめる", hint: "光っている場所をタップしても進めます",
-    gate: ["年齢確認の審査中", "管理者が身分証を確認すると（通常 24 時間以内）、毎日のタスクを選んだり、他のメンバーの記録を見て認証できるようになります。審査状況はここに表示されます。"],
+    gate: ["年齢確認の審査中", "管理者が身分証を確認すると（3 営業日以内）、毎日のタスクを選んだり、他のメンバーの記録を見て認証できるようになります。審査状況はここに表示されます。"],
     task: ["今日の認証方法を選ぶ", "毎日ここで認証コードか指定場所のタスクを選びます。2 つは独立しているので、片方だけでも両方でも OK。撮影してタスクページから提出します。参加しないことも選べます。"],
     idea: ["タスクのアイデアを提案", "面白い撮影場所や認証方法を思いついたらここから投稿。審査結果は「自分の提案」で確認できます。"],
     streak: ["連続日数とリマインダー", "毎日タスクを達成すると連続日数が伸びます。リマインダーをオンにすると、21 時までに未提出ならお知らせします。"],
@@ -65,7 +65,7 @@ export const TOUR_TEXT = {
   },
   ko: {
     label: "가이드", skip: "건너뛰기", back: "이전", next: "다음", done: "시작하기", hint: "밝게 표시된 곳을 눌러도 넘어갑니다",
-    gate: ["연령 인증 심사 중", "관리자가 신분증을 확인하면(보통 24시간 이내) 오늘의 미션을 고르고 다른 회원의 기록을 보고 인증할 수 있어요. 심사 상태는 여기에 표시됩니다."],
+    gate: ["연령 인증 심사 중", "관리자가 신분증을 확인하면(영업일 기준 3일 이내) 오늘의 미션을 고르고 다른 회원의 기록을 보고 인증할 수 있어요. 심사 상태는 여기에 표시됩니다."],
     task: ["오늘의 인증 방식 선택", "매일 여기서 인증 코드 미션이나 지정 장소 미션을 골라요. 두 미션은 서로 독립적이라 하나만 해도, 둘 다 해도 돼요. 사진을 찍어 미션 페이지에서 제출하세요. 참여하지 않아도 괜찮아요."],
     idea: ["미션 아이디어 제안", "재미있는 촬영 장소나 인증 방법이 떠오르면 여기서 보내 주세요. 심사 결과는 「내 제안」에서 볼 수 있어요."],
     streak: ["연속 일수와 알림", "매일 미션을 완료하면 연속 일수가 쌓여요. 알림을 켜면 밤 9시까지 제출하지 않았을 때 알려 드려요."],
@@ -79,7 +79,7 @@ export const TOUR_TEXT = {
   },
   vi: {
     label: "Hướng dẫn", skip: "Bỏ qua", back: "Quay lại", next: "Tiếp", done: "Bắt đầu", hint: "Bạn cũng có thể chạm vào chỗ đang sáng",
-    gate: ["Đang xét duyệt độ tuổi", "Khi quản trị viên kiểm tra giấy tờ của bạn (thường trong 24 giờ), bạn có thể chọn nhiệm vụ mỗi ngày, xem và xác minh bài của thành viên khác. Trạng thái xét duyệt hiện ở đây."],
+    gate: ["Đang xét duyệt độ tuổi", "Khi quản trị viên kiểm tra giấy tờ của bạn (trong vòng 3 ngày làm việc), bạn có thể chọn nhiệm vụ mỗi ngày, xem và xác minh bài của thành viên khác. Trạng thái xét duyệt hiện ở đây."],
     task: ["Chọn cách xác minh hôm nay", "Mỗi ngày chọn ở đây nhiệm vụ mã xác minh hoặc nhiệm vụ địa điểm chỉ định. Hai loại độc lập: làm một hoặc cả hai. Chụp ảnh rồi gửi ở trang nhiệm vụ, hoặc chọn không tham gia."],
     idea: ["Đề xuất ý tưởng nhiệm vụ", "Có địa điểm chụp hay cách xác minh thú vị? Gửi ở đây. Kết quả duyệt sẽ hiện trong \"Đề xuất của tôi\"."],
     streak: ["Chuỗi ngày và nhắc nhở", "Hoàn thành nhiệm vụ mỗi ngày để kéo dài chuỗi. Bật nhắc nhở để được báo lúc 21 giờ nếu bạn chưa nộp nhiệm vụ hôm nay."],
@@ -93,7 +93,7 @@ export const TOUR_TEXT = {
   },
   ms: {
     label: "Panduan", skip: "Langkau", back: "Kembali", next: "Seterusnya", done: "Mula", hint: "Anda juga boleh ketik bahagian yang menyala",
-    gate: ["Semakan umur sedang diproses", "Selepas admin menyemak ID anda (biasanya dalam 24 jam), anda boleh memilih tugasan harian serta melihat dan mengesahkan rekod ahli lain. Status semakan dipaparkan di sini."],
+    gate: ["Semakan umur sedang diproses", "Selepas admin menyemak ID anda (dalam 3 hari bekerja), anda boleh memilih tugasan harian serta melihat dan mengesahkan rekod ahli lain. Status semakan dipaparkan di sini."],
     task: ["Pilih cara pengesahan hari ini", "Pilih tugasan kod pengesahan atau tugasan lokasi ditetapkan di sini setiap hari. Kedua-duanya berasingan: buat satu atau kedua-duanya. Ambil gambar dan hantar di halaman tugasan, atau pilih untuk tidak menyertai."],
     idea: ["Cadangkan idea tugasan", "Ada lokasi bergambar atau cara pengesahan yang menarik? Hantar di sini. Keputusan admin akan dipaparkan dalam \"Cadangan saya\"."],
     streak: ["Rentetan dan peringatan", "Setiap hari anda selesaikan tugasan, rentetan anda bertambah. Hidupkan peringatan untuk dimaklumkan pada 9 malam jika tugasan hari ini belum dihantar."],
@@ -107,7 +107,7 @@ export const TOUR_TEXT = {
   },
   fil: {
     label: "Gabay", skip: "Laktawan", back: "Bumalik", next: "Susunod", done: "Simulan na", hint: "Puwede mo ring i-tap ang naka-highlight",
-    gate: ["Sinusuri ang edad mo", "Kapag nasuri na ng admin ang ID mo (karaniwan sa loob ng 24 oras), puwede ka nang pumili ng daily task at tumingin at mag-verify ng post ng ibang miyembro. Makikita rito ang status ng pagsusuri."],
+    gate: ["Sinusuri ang edad mo", "Kapag nasuri na ng admin ang ID mo (sa loob ng 3 araw ng trabaho), puwede ka nang pumili ng daily task at tumingin at mag-verify ng post ng ibang miyembro. Makikita rito ang status ng pagsusuri."],
     task: ["Piliin ang verification ngayon", "Pumili dito araw-araw ng code task o location task. Magkahiwalay ang dalawa: gawin ang isa o pareho. Kumuha ng litrato at ipasa sa task page, o huwag munang sumali."],
     idea: ["Magmungkahi ng task", "May magandang photo spot o paraan ng pag-verify? Ipadala dito. Lalabas sa \"Aking mga mungkahi\" ang desisyon ng admin."],
     streak: ["Streak at paalala", "Bawat araw na natapos mo ang task, humahaba ang streak mo. I-on ang paalala para maabisuhan ka nang 9 PM kung hindi pa naipapasa ang task ngayon."],

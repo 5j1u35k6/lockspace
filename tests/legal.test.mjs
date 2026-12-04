@@ -50,3 +50,19 @@ test('member pushes carry a notification-settings action', () => {
   assert.match(read('app.js'), /lockspace-open-push-settings/);
   assert.match(read('keyholder.html'), /lockspace-open-push-settings/);
 });
+
+test('members without the current consent are asked once, in every language', async () => {
+  const { needsConsent, POLICY_VERSION, CONSENT_COPY } = await import('../consent-prompt.js');
+  assert.equal(needsConsent({ profile: {} }), true);
+  assert.equal(needsConsent({ profile: { consentPolicy: POLICY_VERSION } }), false);
+  assert.equal(needsConsent(null), false);
+  const keys = Object.keys(CONSENT_COPY['zh-Hant']);
+  for (const lang of ['en', 'ja', 'ko', 'vi', 'ms', 'fil']) assert.deepEqual(Object.keys(CONSENT_COPY[lang]), keys, lang);
+  const app = read('app.js');
+  assert.match(app, /checkConsent\(\);/);
+  assert.match(read('index.html'), /<dialog id="consentDialog"/);
+});
+
+test('review times promise 3 working days, not 24 hours', () => {
+  for (const file of ['app.js', 'onboarding.js', 'lock-proof.js']) assert.doesNotMatch(read(file), /24 ?(小時|hours|時間|시간|giờ|jam|oras)/, file);
+});
