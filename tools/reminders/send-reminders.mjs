@@ -17,9 +17,18 @@ if (missing.length) {
 }
 
 // Every member is on Taipei time with the default reminder hour, so earlier runs have nothing to send.
+// A GitHub run takes about a minute to reach this step, so the last tick before the reminder hour
+// (20:55 Taipei) waits here and sends at 21:00:00 sharp instead of leaving it to the 21:00 tick (~21:01).
+// Taipei has no daylight saving, so its hours start on UTC hour boundaries.
 if (process.env.REMINDER_WINDOW_ONLY === "1" && localHour(DEFAULT_TIME_ZONE, new Date()) < DEFAULT_REMINDER_HOUR) {
-  console.log(JSON.stringify({ at: new Date().toISOString(), skipped: "before reminder hour" }));
-  process.exit(0);
+  const untilHour = 3600000 - (Date.now() % 3600000);
+  if (localHour(DEFAULT_TIME_ZONE, new Date()) === DEFAULT_REMINDER_HOUR - 1 && untilHour <= 7 * 60000) {
+    console.log(JSON.stringify({ at: new Date().toISOString(), waitingMs: untilHour }));
+    await new Promise(resolve => setTimeout(resolve, untilHour + 500));
+  } else {
+    console.log(JSON.stringify({ at: new Date().toISOString(), skipped: "before reminder hour" }));
+    process.exit(0);
+  }
 }
 
 initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });

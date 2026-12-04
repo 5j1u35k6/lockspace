@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.4.4 — 2026-12-04
+
+- The daily reminder now goes out at 21:00:00 Taipei: the 20:55 five-minute run waits inside the reminder step until the hour, instead of the 21:00 run sending it about a minute late. The 21:00 run remains the fallback (once per day).
+
 ## 6.4.3 — 2026-12-04
 
 - The daily reminder's sent date is now also kept server-side in `pushReminderState/{uid}`. Turning push off and on again after 21:00 rewrote `pushSubscriptions/{uid}` with an empty `lastSentDate`, which could send the same day's reminder a second time.
