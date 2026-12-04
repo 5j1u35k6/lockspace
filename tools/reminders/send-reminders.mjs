@@ -62,7 +62,12 @@ for (const item of subscriptions.docs) {
     const streak = streakSnapshot.exists ? streakSnapshot.data() : null;
     // The streak record holds the authoritative time zone.
     const timeZone = isValidTimeZone(streak?.timeZone) ? streak.timeZone : subscription.timeZone;
-    const due = reminderDue({ ...subscription, timeZone }, streak, now);
+    // The app rewrites pushSubscriptions with lastSentDate "" whenever push is switched on again, so
+    // the sent date is also kept server-side in pushReminderState/{uid}; a re-enable never resends today.
+    const reminderStateRef = db.collection("pushReminderState").doc(uid);
+    const reminderState = await reminderStateRef.get();
+    const lastSentDate = [subscription.lastSentDate || "", reminderState.exists ? reminderState.get("date") || "" : ""].sort().pop();
+    const due = reminderDue({ ...subscription, timeZone, lastSentDate }, streak, now);
     if (!due) {
       if (await sendReviewSummary(uid, subscription, timeZone)) summaries++; else skipped++;
       continue;
@@ -84,6 +89,7 @@ for (const item of subscriptions.docs) {
       JSON.stringify(reminderMessage(subscription.language, due.status)),
       { TTL: 3 * 60 * 60, urgency: "normal" }
     );
+    await reminderStateRef.set({ date: due.today, sentAt: now.toISOString() });
     await item.ref.update({ lastSentDate: due.today });
     sent++;
   } catch (error) {
