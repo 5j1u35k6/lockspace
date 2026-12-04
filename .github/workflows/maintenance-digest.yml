@@ -27,7 +27,13 @@ jobs:
       - name: Install
         working-directory: tools/maintenance
         run: npm install --no-audit --no-fund --no-package-lock
+      - name: Legacy check (temporary)
+        working-directory: tools/maintenance
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node legacy-check.mjs
       - name: Build encrypted digest
+        if: false
         working-directory: tools/maintenance
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -35,7 +41,7 @@ jobs:
           DIGEST_OUT: digest.enc.json
         run: npm run digest
       - name: Smoke-check live pages
-        if: always()
+        if: false
         continue-on-error: true
         working-directory: tools/maintenance
         run: |
@@ -43,6 +49,7 @@ jobs:
           npx playwright install --with-deps chromium
           node smoke.mjs
       - uses: actions/upload-artifact@v4
+        if: false
         with:
           name: maintenance-digest
           path: tools/maintenance/digest.enc.json

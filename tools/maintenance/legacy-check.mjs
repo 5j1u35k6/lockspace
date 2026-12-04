@@ -1,0 +1,26 @@
+// One-off: counts documents that still need the legacy compatibility code (counts only, no ids).
+import { initializeApp, cert } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+const db = getFirestore();
+const all = async (name, ...fields) => (await db.collection(name).select(...fields).get()).docs.map(d => d.data());
+const out = {};
+const members = await all("members", "profile.birthDate", "deleted", "deactivation");
+out.members = members.length;
+out.membersProfileBirthDate = members.filter(m => typeof m.profile?.birthDate === "string" && m.profile.birthDate).length;
+out.membersProfileBirthDateActive = members.filter(m => m.deleted !== true && typeof m.profile?.birthDate === "string" && m.profile.birthDate).length;
+out.deletedWithoutDeactivation = members.filter(m => m.deleted === true && !m.deactivation).length;
+const subs = await all("submissions", "taskType", "taskCode");
+out.submissions = subs.length;
+out.submissionsNoTaskType = subs.filter(s => !s.taskType).length;
+out.submissionsNoTaskTypeWithCode = subs.filter(s => !s.taskType && s.taskCode).length;
+const tasks = await all("dailyMemberTasks", "type", "instruction");
+out.dailyTasks = tasks.length;
+out.dailyTasksByType = tasks.reduce((m, t) => (m[t.type] = (m[t.type] || 0) + 1, m), {});
+out.actionTasksWithCodeText = tasks.filter(t => t.type === "指定動作" && /任務碼|驗證碼/.test(String(t.instruction || ""))).length;
+const reports = await all("reports", "status");
+out.reports = reports.length;
+out.reportsLegacyStatus = reports.filter(r => !["open", "accepted", "rejected"].includes(r.status)).length;
+const kh = await all("keyholders", "birthDate");
+out.keyholders = kh.length;
+console.log("LEGACY:" + JSON.stringify(out));
