@@ -34,7 +34,7 @@ Versions are `Major.Minor.Patch`, e.g. `v2.4.1`. Compare with the version before
   1. `npx web-push generate-vapid-keys`.
   2. Put the public key in `PUSH_PUBLIC_KEY` in `index.html`.
   3. In GitHub → Settings → Secrets and variables → Actions add secrets `FIREBASE_SERVICE_ACCOUNT` (service-account JSON) and `VAPID_PRIVATE_KEY`, and variables `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` (e.g. `mailto:you@example.com`) and `REMINDERS_ENABLED=true`.
-  4. The reminder is sent by a step of `.github/workflows/password-resets.yml`, which cron-job.org starts every 5 minutes (GitHub schedules never fired here). Before 21:00 Taipei the step exits without reading Firestore; from 21:00 it notifies members (once per day) when today's task is not submitted, so it arrives within about 5 minutes of 21:00. `.github/workflows/streak-reminders.yml` runs the same sender by hand ("Run workflow"); it shares a concurrency group with password resets so the two never double-send.
+  4. The reminder is sent by a step of `.github/workflows/password-resets.yml`, which cron-job.org starts every 5 minutes (GitHub schedules never fired here). Before 21:00 Taipei the step exits without reading Firestore; from 21:00 it notifies members (once per day) when today's task is not submitted, so it arrives at 21:00: the 20:55 run waits in that step and sends at 21:00:00 (the 21:00 run is the fallback). `.github/workflows/streak-reminders.yml` runs the same sender by hand ("Run workflow"); it shares a concurrency group with password resets so the two never double-send.
 - On iPhone/iPad, Web Push only works after "Add to Home Screen" (iOS 16.4+).
 
 ### 後台 App (admin app on its own origin)
