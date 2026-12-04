@@ -1,7 +1,6 @@
 // Sends the daily "task not submitted yet" push to members whose local reminder hour is now.
 // Runs every 5 minutes inside .github/workflows/password-resets.yml (cron-job.org trigger), with
 // REMINDER_WINDOW_ONLY=1 so runs before the reminder hour exit without reading Firestore.
-// .github/workflows/streak-reminders.yml still runs it on demand.
 // Env: FIREBASE_SERVICE_ACCOUNT (JSON), VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: or https:).
 import { initializeApp, cert } from "firebase-admin/app";
 import { getFirestore, FieldPath } from "firebase-admin/firestore";

@@ -2,8 +2,9 @@
 //   node scripts/bump-version.mjs patch   bug fix or small tweak, no new feature
 //   node scripts/bump-version.mjs minor   new feature, still compatible
 //   node scripts/bump-version.mjs major   big redesign or incompatible change
-// Updates package.json, APP_VERSION and the ?v= stamps in app.js, the version shown and stamped in
-// index.html, admin.html and feedback.html,
+// Updates package.json, APP_VERSION, the version shown in index.html, admin.html and feedback.html,
+// and every Major.Minor.Patch ?v= stamp on our own .js/.css files in all root pages and modules (so a
+// page or module never keeps loading an older copy, and a module is never loaded twice under two stamps),
 // and adds a TODO entry to CHANGELOG.md and RELEASE_NOTES; replace both TODOs before committing
 // (npm test fails while they remain).
 import fs from 'node:fs';
@@ -41,8 +42,17 @@ export function setVersion(from, to) {
       .replace(/(version-stamp">[^<]*v)\d+\.\d+\.\d+/g, `$1${to}`)
       .replace(/(<span>Lockspace v)\d+\.\d+\.\d+/g, `$1${to}`)
       .replace(/const APP_VERSION\s*=\s*"[^"]*";/, `const APP_VERSION="${to}";`);
-    if (page === 'index.html') html = html.replace(new RegExp(`\\.(js|css)\\?v=${escaped}(?=["'])`, 'g'), `.$1?v=${to}`);
     write(page, html);
+  }
+  stampAssets(to);
+}
+// Our own scripts and styles carry ?v=<app version>; vendor bundles and i18n-runtime keep their own counters.
+export const ASSET_STAMP = /((?:^|["'\/])[a-z0-9-]+\.(?:js|css))\?v=\d+\.\d+\.\d+(?=["'])/g;
+export function stampAssets(to) {
+  const files = fs.readdirSync(root).filter(file => /\.(html|js)$/.test(file));
+  for (const file of files) {
+    const text = read(file), next = text.replace(ASSET_STAMP, `$1?v=${to}`);
+    if (next !== text) write(file, next);
   }
 }
 

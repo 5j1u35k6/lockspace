@@ -1,5 +1,5 @@
 // Processes password-reset requests filed from the sign-in page (passwordResets/{username}).
-// Runs every 15 minutes from .github/workflows/password-resets.yml.
+// Runs every 5 minutes from .github/workflows/password-resets.yml (cron-job.org).
 // Env: FIREBASE_SERVICE_ACCOUNT (service-account JSON, same secret as streak reminders).
 import { initializeApp, cert } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";

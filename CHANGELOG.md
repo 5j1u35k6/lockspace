@@ -2,6 +2,15 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.4.5 — 2026-12-04
+
+Cleanup round (owner picked every item of the 2026-12-04 list).
+- The member app's 後台管理 button now opens the admin app at lockspace-19edc.web.app, and the old admin.html on lockspace-app.github.io forwards there, so there is only one admin console.
+- The 提出任務點子 chips use the platform's line icons (pin, hash, new hand and dice icons) instead of emoji.
+- Every own .js/.css ?v= stamp in every page and module now follows the app version (bump-version.mjs stamps them all). keyholder.html, badge, feedback, policy pages and push-settings.js were still loading copies stamped 0.28–4.11, and push-events.js was loaded twice under two stamps.
+- The 5-minute workflow is now named "Every 5 minutes (password resets, account deletions, pushes, daily reminder)"; the file name stays so cron-job.org and the admin console keep working.
+- Removed: the manual Streak reminders workflow (the reminder runs in the 5-minute job), the one-time username backfill workflow and tool (ran 2026-12-01), the never-enabled X API posting workflow and script (daily posts are made in Chrome; posts.json/cards.json stay), the birth-date move code in the member app and admin console (no profile still holds a birth date, checked 2026-12-04), the admin 舊版已處理 report filter (no such reports), and about 60 CSS selectors for the old home hero/action tiles, guide actions and streak buttons that no page uses.
+
 ## 6.4.4 — 2026-12-04
 
 - The daily reminder now goes out at 21:00:00 Taipei: the 20:55 five-minute run waits inside the reminder step until the hour, instead of the 21:00 run sending it about a minute late. The 21:00 run remains the fallback (once per day).
