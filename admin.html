@@ -11,7 +11,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="application-version" content="6.4.4">
+  <meta name="application-version" content="6.4.5">
   <link rel="icon" href="public/favicon.svg?v=3" type="image/svg+xml">
   <link rel="manifest" href="admin.webmanifest?v=6.0.1">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png?v=3">
@@ -81,7 +81,7 @@
       <button id="retryAdminAccess" class="button hidden" type="button">重新確認管理權限</button>
       <button id="reloadLogin" class="button hidden" type="button">重新載入</button>
     </form>
-    <p class="version-stamp">Lockspace Admin v6.4.4</p>
+    <p class="version-stamp">Lockspace Admin v6.4.5</p>
   </main>
 
   <main id="dashboard" class="shell hidden">
@@ -114,7 +114,7 @@
     <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
     <symbol id="i-verify" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol>
   </svg>
-    <header class="top"><div class="brand-wrap"><div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b> <small>管理</small></div><span class="version-stamp">v6.4.4</span></div><div class="actions"><button id="refreshAll" class="icon-button" type="button" aria-label="重新整理" title="重新整理"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button><button id="adminPushButton" class="icon-button" type="button" aria-pressed="false" aria-label="後台推播" title="後台推播：有新的待審項目時推播到這台裝置" data-no-translate><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="moreButton" class="icon-button" type="button" aria-label="更多" aria-haspopup="dialog" title="更多"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div></header>
+    <header class="top"><div class="brand-wrap"><div class="brand"><span class="brand-mark" aria-hidden="true">⌑</span>lockspace<b>.</b> <small>管理</small></div><span class="version-stamp">v6.4.5</span></div><div class="actions"><button id="refreshAll" class="icon-button" type="button" aria-label="重新整理" title="重新整理"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button><button id="adminPushButton" class="icon-button" type="button" aria-pressed="false" aria-label="後台推播" title="後台推播：有新的待審項目時推播到這台裝置" data-no-translate><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></button><button id="moreButton" class="icon-button" type="button" aria-label="更多" aria-haspopup="dialog" title="更多"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div></header>
     <nav id="adminTabs" class="tabbar" aria-label="後台分頁"><button type="button" data-tab="inbox" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>待辦</span><b class="tab-badge hidden" data-tab-badge="inbox"></b></button><button type="button" data-tab="members"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>會員</span></button><button type="button" data-tab="reports"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span>檢舉</span><b class="tab-badge hidden" data-tab-badge="reports"></b></button><button type="button" data-tab="push"><svg class="i" aria-hidden="true"><use href="#i-megaphone"/></svg><span>推播</span></button><button type="button" data-tab="stats"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>統計</span></button></nav>
     <p id="pullHint" class="pull-hint" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>放開以更新</span></p>
     <p id="dashboardError" class="error hidden" role="alert" data-no-translate></p>
@@ -198,13 +198,13 @@
     // iOS Safari only shows :active pressed states when a touch listener exists.
     document.addEventListener("touchstart", () => {}, { passive: true });
     import { createAdminLogin, withDeadline } from "./admin-login.js";
-    import { ageOn, taipeiToday, ADULT_AGE, AGE_REJECT_REASONS, AGE_REJECT_LABELS } from "./age-check.js?v=6.0.0";
+    import { ageOn, taipeiToday, ADULT_AGE, AGE_REJECT_REASONS, AGE_REJECT_LABELS } from "./age-check.js?v=6.4.5";
     import { initializeApp } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     import { getFirestore, collection, doc, getDoc as getDocRaw, getDocs as getDocsRaw, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "./vendor/firebase-admin-12.3.0.min.js?v=3";
     const getDoc = (...args) => withDeadline(getDocRaw(...args));
     const getDocs = (...args) => withDeadline(getDocsRaw(...args));
-    const APP_VERSION="6.4.4";
+    const APP_VERSION="6.4.5";
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config,"lockspace-admin"),auth=getAuth(app),db=getFirestore(app);
     const persistenceReady = setPersistence(auth,browserSessionPersistence);
@@ -1976,8 +1976,8 @@
     function accountEmail(username){return `${String(username).trim().toLowerCase()}@members.lockspace.app`}
     function esc(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char])}
   </script>
-<script src="sheet-swipe.js?v=4.11.0" defer></script>
-<script src="net-status.js?v=4.11.0" defer></script>
-<script src="select-sheet.js?v=4.11.0" defer></script>
+<script src="sheet-swipe.js?v=6.4.5" defer></script>
+<script src="net-status.js?v=6.4.5" defer></script>
+<script src="select-sheet.js?v=6.4.5" defer></script>
 </body>
 </html>
