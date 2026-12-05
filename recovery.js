@@ -58,7 +58,7 @@ export const RECOVERY_TEXT = {
     forgot: "忘記密碼？", resetTitle: "用救援碼重設密碼", account: "帳號", code: "救援碼", newPassword: "新密碼", confirmPassword: "確認新密碼",
     resetHelp: "新密碼至少 8 個字元，須包含 1 個英文大寫字母與 1 個特殊符號。送出後約 15 分鐘內生效，救援碼用過就會失效，請登入後再產生新的。",
     submit: "送出重設", sending: "正在送出…",
-    badAccount: "請輸入正確的帳號。", badCode: "救援碼是 24 個英文字母與數字，請檢查是否輸入完整。", badPassword: "新密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。", mismatch: "兩次輸入的新密碼不一致。",
+    badAccount: "請輸入正確的帳號。", badCode: "救援碼是 24 個英文字母與數字，請檢查是否輸入完整。", pwned: "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。", badPassword: "新密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。", mismatch: "兩次輸入的新密碼不一致。",
     queued: "已送出。系統約每 15 分鐘處理一次，請保持此頁開啟，或稍後再回來查看。", busy: "這個帳號已有一筆重設要求在處理中，請 15 分鐘後再試。", sendFailed: "送出失敗，請檢查網路後再試。",
     done: "密碼已重設，請用新密碼登入。", invalid: "帳號或救援碼不正確，密碼沒有變更。", check: "檢查結果", checking: "正在檢查…", stillWaiting: "還在處理中，請稍後再查看。"
   },
@@ -72,7 +72,7 @@ export const RECOVERY_TEXT = {
     forgot: "Forgot password?", resetTitle: "Reset password with a recovery code", account: "Username", code: "Recovery code", newPassword: "New password", confirmPassword: "Confirm new password",
     resetHelp: "At least 8 characters, including one uppercase letter and one special character. The change takes effect within about 15 minutes. The recovery code then stops working, so create a new one after you sign in.",
     submit: "Reset password", sending: "Sending…",
-    badAccount: "Enter a valid username.", badCode: "The recovery code has 24 letters and digits. Check that you entered all of it.", badPassword: "The new password needs at least 8 characters, including one uppercase letter and one special character.", mismatch: "The new passwords do not match.",
+    badAccount: "Enter a valid username.", badCode: "The recovery code has 24 letters and digits. Check that you entered all of it.", pwned: "This password has appeared in a data breach on another site. Choose a new one that you use only for Lockspace.", badPassword: "The new password needs at least 8 characters, including one uppercase letter and one special character.", mismatch: "The new passwords do not match.",
     queued: "Sent. Requests are processed about every 15 minutes. Keep this page open or check back later.", busy: "A reset for this username is already being processed. Try again in 15 minutes.", sendFailed: "Could not send. Check your connection and try again.",
     done: "Your password was reset. Sign in with the new password.", invalid: "The username or recovery code is incorrect. Your password was not changed.", check: "Check result", checking: "Checking…", stillWaiting: "Still processing. Check again a little later."
   },
@@ -86,7 +86,7 @@ export const RECOVERY_TEXT = {
     forgot: "パスワードを忘れた場合", resetTitle: "リカバリーコードでパスワードを再設定", account: "ユーザー名", code: "リカバリーコード", newPassword: "新しいパスワード", confirmPassword: "新しいパスワード（確認）",
     resetHelp: "8 文字以上で、英大文字と記号を各 1 つ以上含めてください。約 15 分以内に反映されます。使用したリカバリーコードは無効になるため、ログイン後に新しく作成してください。",
     submit: "再設定を送信", sending: "送信中…",
-    badAccount: "正しいユーザー名を入力してください。", badCode: "リカバリーコードは英数字 24 文字です。すべて入力されているか確認してください。", badPassword: "新しいパスワードは 8 文字以上で、英大文字と記号を含めてください。", mismatch: "新しいパスワードが一致しません。",
+    badAccount: "正しいユーザー名を入力してください。", badCode: "リカバリーコードは英数字 24 文字です。すべて入力されているか確認してください。", pwned: "このパスワードは他のサイトの情報漏えいで流出したことがあります。Lockspace 専用の新しいパスワードを設定してください。", badPassword: "新しいパスワードは 8 文字以上で、英大文字と記号を含めてください。", mismatch: "新しいパスワードが一致しません。",
     queued: "送信しました。約 15 分ごとに処理されます。このページを開いたままにするか、後で確認してください。", busy: "このユーザー名の再設定はすでに処理中です。15 分後にもう一度お試しください。", sendFailed: "送信できませんでした。接続を確認して再度お試しください。",
     done: "パスワードを再設定しました。新しいパスワードでログインしてください。", invalid: "ユーザー名またはリカバリーコードが正しくありません。パスワードは変更されていません。", check: "結果を確認", checking: "確認中…", stillWaiting: "まだ処理中です。少し後でもう一度確認してください。"
   },
@@ -100,7 +100,7 @@ export const RECOVERY_TEXT = {
     forgot: "비밀번호를 잊으셨나요?", resetTitle: "복구 코드로 비밀번호 재설정", account: "아이디", code: "복구 코드", newPassword: "새 비밀번호", confirmPassword: "새 비밀번호 확인",
     resetHelp: "8자 이상이며 영문 대문자와 특수문자를 각각 1개 이상 포함해야 합니다. 약 15분 이내에 적용됩니다. 사용한 복구 코드는 무효가 되므로 로그인 후 새로 만들어 주세요.",
     submit: "재설정 요청", sending: "보내는 중…",
-    badAccount: "올바른 아이디를 입력해 주세요.", badCode: "복구 코드는 영문과 숫자 24자입니다. 모두 입력했는지 확인해 주세요.", badPassword: "새 비밀번호는 8자 이상이며 영문 대문자와 특수문자를 포함해야 합니다.", mismatch: "새 비밀번호가 일치하지 않습니다.",
+    badAccount: "올바른 아이디를 입력해 주세요.", badCode: "복구 코드는 영문과 숫자 24자입니다. 모두 입력했는지 확인해 주세요.", pwned: "이 비밀번호는 다른 사이트의 정보 유출에서 발견되었습니다. Lockspace에서만 쓰는 새 비밀번호를 정해 주세요.", badPassword: "새 비밀번호는 8자 이상이며 영문 대문자와 특수문자를 포함해야 합니다.", mismatch: "새 비밀번호가 일치하지 않습니다.",
     queued: "요청을 보냈습니다. 약 15분마다 처리됩니다. 이 페이지를 열어 두거나 나중에 다시 확인해 주세요.", busy: "이 아이디의 재설정 요청이 이미 처리 중입니다. 15분 후 다시 시도해 주세요.", sendFailed: "보내지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
     done: "비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해 주세요.", invalid: "아이디 또는 복구 코드가 올바르지 않습니다. 비밀번호는 변경되지 않았습니다.", check: "결과 확인", checking: "확인 중…", stillWaiting: "아직 처리 중입니다. 잠시 후 다시 확인해 주세요."
   },
@@ -114,7 +114,7 @@ export const RECOVERY_TEXT = {
     forgot: "Quên mật khẩu?", resetTitle: "Đặt lại mật khẩu bằng mã khôi phục", account: "Tên đăng nhập", code: "Mã khôi phục", newPassword: "Mật khẩu mới", confirmPassword: "Xác nhận mật khẩu mới",
     resetHelp: "Ít nhất 8 ký tự, gồm 1 chữ in hoa và 1 ký tự đặc biệt. Thay đổi có hiệu lực trong khoảng 15 phút. Mã khôi phục sau đó sẽ hết hiệu lực, hãy tạo mã mới sau khi đăng nhập.",
     submit: "Gửi yêu cầu", sending: "Đang gửi…",
-    badAccount: "Nhập tên đăng nhập hợp lệ.", badCode: "Mã khôi phục gồm 24 chữ cái và chữ số. Hãy kiểm tra đã nhập đủ chưa.", badPassword: "Mật khẩu mới cần ít nhất 8 ký tự, gồm 1 chữ in hoa và 1 ký tự đặc biệt.", mismatch: "Hai mật khẩu mới không khớp.",
+    badAccount: "Nhập tên đăng nhập hợp lệ.", badCode: "Mã khôi phục gồm 24 chữ cái và chữ số. Hãy kiểm tra đã nhập đủ chưa.", pwned: "Mật khẩu này từng bị lộ trong một vụ rò rỉ dữ liệu ở trang khác. Hãy chọn mật khẩu mới chỉ dùng cho Lockspace.", badPassword: "Mật khẩu mới cần ít nhất 8 ký tự, gồm 1 chữ in hoa và 1 ký tự đặc biệt.", mismatch: "Hai mật khẩu mới không khớp.",
     queued: "Đã gửi. Yêu cầu được xử lý khoảng mỗi 15 phút. Hãy để trang này mở hoặc quay lại kiểm tra sau.", busy: "Tên đăng nhập này đang có yêu cầu đặt lại. Hãy thử lại sau 15 phút.", sendFailed: "Không thể gửi. Kiểm tra kết nối và thử lại.",
     done: "Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.", invalid: "Tên đăng nhập hoặc mã khôi phục không đúng. Mật khẩu chưa được thay đổi.", check: "Kiểm tra kết quả", checking: "Đang kiểm tra…", stillWaiting: "Vẫn đang xử lý. Hãy kiểm tra lại sau ít phút."
   },
@@ -128,7 +128,7 @@ export const RECOVERY_TEXT = {
     forgot: "Lupa kata laluan?", resetTitle: "Tetapkan semula kata laluan dengan kod pemulihan", account: "Nama pengguna", code: "Kod pemulihan", newPassword: "Kata laluan baharu", confirmPassword: "Sahkan kata laluan baharu",
     resetHelp: "Sekurang-kurangnya 8 aksara, termasuk 1 huruf besar dan 1 aksara khas. Perubahan berkuat kuasa dalam kira-kira 15 minit. Kod pemulihan kemudian tidak lagi sah, jadi cipta yang baharu selepas log masuk.",
     submit: "Hantar permintaan", sending: "Menghantar…",
-    badAccount: "Masukkan nama pengguna yang sah.", badCode: "Kod pemulihan mempunyai 24 huruf dan digit. Semak sama ada anda memasukkan semuanya.", badPassword: "Kata laluan baharu perlu sekurang-kurangnya 8 aksara, termasuk 1 huruf besar dan 1 aksara khas.", mismatch: "Kata laluan baharu tidak sepadan.",
+    badAccount: "Masukkan nama pengguna yang sah.", badCode: "Kod pemulihan mempunyai 24 huruf dan digit. Semak sama ada anda memasukkan semuanya.", pwned: "Kata laluan ini pernah terdedah dalam kebocoran data di laman lain. Pilih kata laluan baharu yang anda gunakan untuk Lockspace sahaja.", badPassword: "Kata laluan baharu perlu sekurang-kurangnya 8 aksara, termasuk 1 huruf besar dan 1 aksara khas.", mismatch: "Kata laluan baharu tidak sepadan.",
     queued: "Dihantar. Permintaan diproses lebih kurang setiap 15 minit. Biarkan halaman ini terbuka atau semak semula kemudian.", busy: "Permintaan untuk nama pengguna ini sedang diproses. Cuba lagi selepas 15 minit.", sendFailed: "Tidak dapat dihantar. Semak sambungan dan cuba lagi.",
     done: "Kata laluan telah ditetapkan semula. Log masuk dengan kata laluan baharu.", invalid: "Nama pengguna atau kod pemulihan salah. Kata laluan tidak diubah.", check: "Semak keputusan", checking: "Menyemak…", stillWaiting: "Masih diproses. Semak semula sebentar lagi."
   },
@@ -142,7 +142,7 @@ export const RECOVERY_TEXT = {
     forgot: "Nakalimutan ang password?", resetTitle: "I-reset ang password gamit ang recovery code", account: "Username", code: "Recovery code", newPassword: "Bagong password", confirmPassword: "Kumpirmahin ang bagong password",
     resetHelp: "Hindi bababa sa 8 character, may 1 malaking titik at 1 special character. Magkakabisa ito sa loob ng mga 15 minuto. Mawawalan na ng bisa ang recovery code, kaya gumawa ng bago pagka-sign in.",
     submit: "Ipadala ang reset", sending: "Ipinapadala…",
-    badAccount: "Maglagay ng tamang username.", badCode: "May 24 na titik at numero ang recovery code. Tiyaking buo ang inilagay mo.", badPassword: "Kailangang hindi bababa sa 8 character ang bagong password, may 1 malaking titik at 1 special character.", mismatch: "Hindi magkatugma ang mga bagong password.",
+    badAccount: "Maglagay ng tamang username.", badCode: "May 24 na titik at numero ang recovery code. Tiyaking buo ang inilagay mo.", pwned: "Lumabas na ang password na ito sa isang data breach sa ibang site. Pumili ng bagong password na para lang sa Lockspace.", badPassword: "Kailangang hindi bababa sa 8 character ang bagong password, may 1 malaking titik at 1 special character.", mismatch: "Hindi magkatugma ang mga bagong password.",
     queued: "Naipadala na. Pinoproseso ang mga request mga bawat 15 minuto. Panatilihing bukas ang page na ito o bumalik mamaya.", busy: "May pinoprosesong reset na para sa username na ito. Subukang muli pagkalipas ng 15 minuto.", sendFailed: "Hindi naipadala. Suriin ang koneksyon at subukang muli.",
     done: "Na-reset na ang password. Mag-sign in gamit ang bagong password.", invalid: "Mali ang username o recovery code. Hindi binago ang password.", check: "Tingnan ang resulta", checking: "Tinitingnan…", stillWaiting: "Pinoproseso pa. Tingnan muli mamaya."
   }

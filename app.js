@@ -1,19 +1,20 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.6.1";
-    import { createOnboarding } from "./onboarding.js?v=6.6.1";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.6.1";
-    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.6.1";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.6.1";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.6.1";
-    import { encodePhoto, listImage } from "./photo-encode.js?v=6.6.1";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.6.1";
-    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.6.1";
-    import { createPushSettings } from "./push-settings.js?v=6.6.1";
-    import { pushSettingsText } from "./push-events.js?v=6.6.1";
-    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.6.1";
-    import { ageRejectText } from "./age-check.js?v=6.6.1";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.6.1";
-    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.6.1";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.7.0";
+    import { createOnboarding } from "./onboarding.js?v=6.7.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.7.0";
+    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.7.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.7.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.7.0";
+    import { encodePhoto, listImage } from "./photo-encode.js?v=6.7.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.7.0";
+    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.7.0";
+    import { createPushSettings } from "./push-settings.js?v=6.7.0";
+    import { pushSettingsText } from "./push-events.js?v=6.7.0";
+    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.7.0";
+    import { ageRejectText } from "./age-check.js?v=6.7.0";
+    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.7.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.7.0";
+    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.7.0";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -164,8 +165,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.6.1";
+    const APP_VERSION = "6.7.0";
     const RELEASE_NOTES = [
+      { version:"6.7.0", date:"2026-12-05", changes:["設定密碼時會提醒避開已外洩的密碼。"] },
       { version:"6.6.1", date:"2026-12-05", changes:["修正政策頁在手機上的「回到平台」按鈕被切掉。"] },
       { version:"6.6.0", date:"2026-12-04", changes:["舊會員補勾個資同意；審核改為 3 個工作天內"] },
       { version:"6.5.0", date:"2026-12-04", changes:["更新隱私權與服務條款，新增 Cookie 與退款政策"] },
@@ -546,6 +548,11 @@
       }
       if (data.password !== data.confirmPassword) {
         showError("signupError", "兩次輸入的密碼不一致。");
+        return;
+      }
+      if (await isPwnedPassword(data.password)) {
+        showError("signupError", PWNED_MESSAGE);
+        quickSignupForm.elements.password.focus();
         return;
       }
       state.pendingCredentials = { account: data.account, password: data.password };
@@ -1085,6 +1092,7 @@
       if (!/(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}/.test(newPassword) || newPassword.length > 128) return setResetMessage("badPassword");
       if (newPassword !== form.elements.confirm.value) return setResetMessage("mismatch");
       button.disabled = true;
+      if (await isPwnedPassword(newPassword)) { button.disabled = false; return setResetMessage("pwned"); }
       button.dataset.recoveryBusy = "1";
       button.textContent = rt("sending");
       const statusId = newStatusId();
