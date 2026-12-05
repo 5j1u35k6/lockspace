@@ -2,6 +2,11 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.7.2 — 2026-12-05
+
+- Password reset with a recovery code: the recovery code and new password used to be written to `passwordResets/{username}` in plain text and stayed there until the 5-minute job ran. The browser now seals both (`reset-seal.js`: AES-256-GCM, key wrapped with RSA-OAEP-SHA-256) and the request holds only `username`, `sealed`, `statusId`, `createdAt`. The job opens it with the new `RESET_PRIVATE_KEY` secret; without the secret, sealed requests wait instead of failing. Requests filed in plain text before this version are still processed.
+- Rules: `passwordResets` accepts only the sealed shape (emulator test updated).
+
 ## 6.7.1 — 2026-12-05
 
 - Keyholder signup now uses the member password rule (at least 8 characters with one uppercase letter and one special symbol, at most 128) and asks for the password twice. It used to accept 6 characters. Existing keyholders sign in as before.

@@ -179,19 +179,19 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <a class="active" href="keyholder.html" aria-current="page"><span class="ui-icon icon-key" aria-hidden="true"></span><span data-kh="持鑰者">持鑰者</span></a>
     <a href="index.html#me"><span class="ui-icon icon-user" aria-hidden="true"></span><span data-kh="我的">我的</span></a>
   </nav>
-  <script src="scroll-lock.js?v=6.7.1"></script>
+  <script src="scroll-lock.js?v=6.7.2"></script>
   <script src="i18n-runtime.js?v=5bf4756425"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
     // iOS Safari only shows :active pressed states when a touch listener exists.
     document.addEventListener("touchstart", () => {}, { passive: true });
     import { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, EmailAuthProvider, reauthenticateWithCredential, readMemberProfile, getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
-    import { keyholderCopy } from "./keyholder-copy.js?v=6.7.1";
-    import { ageRejectText } from "./age-check.js?v=6.7.1";
-    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.7.1";
-    import { createPushSettings } from "./push-settings.js?v=6.7.1";
-    import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=6.7.1";
-    import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=6.7.1";
+    import { keyholderCopy } from "./keyholder-copy.js?v=6.7.2";
+    import { ageRejectText } from "./age-check.js?v=6.7.2";
+    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.7.2";
+    import { createPushSettings } from "./push-settings.js?v=6.7.2";
+    import { PUSH_EVENT_GROUPS, pushSettingsText } from "./push-events.js?v=6.7.2";
+    import { createInviteCode, inviteUrl, readInviteCode, inviteState, historyDates, taipeiDate, safeImage, TASK_STATUS } from "./keyholder-core.js?v=6.7.2";
 
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
     const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
@@ -623,10 +623,10 @@ body.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     syncCopy();
   </script>
 <footer class="legal-footer" data-legal-links></footer>
-<script src="sheet-swipe.js?v=6.7.1" defer></script>
-<script src="legal.js?v=6.7.1" defer></script>
-<script src="net-status.js?v=6.7.1" defer></script>
-<script src="photo-picker.js?v=6.7.1" defer></script>
-<script src="date-sheet.js?v=6.7.1" defer></script>
+<script src="sheet-swipe.js?v=6.7.2" defer></script>
+<script src="legal.js?v=6.7.2" defer></script>
+<script src="net-status.js?v=6.7.2" defer></script>
+<script src="photo-picker.js?v=6.7.2" defer></script>
+<script src="date-sheet.js?v=6.7.2" defer></script>
 </body>
 </html>

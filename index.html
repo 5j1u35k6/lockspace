@@ -6,24 +6,24 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png?v=3">
-  <meta name="application-version" content="6.7.1">
+  <meta name="application-version" content="6.7.2">
   <meta name="translations-version" content="5bf4756425">
   <link rel="icon" href="public/favicon.svg?v=3" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=6.0.1">
   <meta name="theme-color" content="#090a09">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="modulepreload" href="app.js?v=6.7.1">
+  <link rel="modulepreload" href="app.js?v=6.7.2">
   <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
   <!-- Fetch the app's own modules alongside Firebase instead of after it. -->
-  <link rel="modulepreload" href="confirmed-actions.js?v=6.7.1">
-  <link rel="modulepreload" href="onboarding.js?v=6.7.1">
-  <link rel="modulepreload" href="return-cache.js?v=6.7.1">
-  <link rel="modulepreload" href="streak.js?v=6.7.1">
-  <link rel="modulepreload" href="badge-streak.js?v=6.7.1">
-  <link rel="modulepreload" href="badge-copy.js?v=6.7.1">
-  <link rel="modulepreload" href="photo-encode.js?v=6.7.1">
-  <link rel="modulepreload" href="referral.js?v=6.7.1">
-  <link rel="modulepreload" href="recovery.js?v=6.7.1">
+  <link rel="modulepreload" href="confirmed-actions.js?v=6.7.2">
+  <link rel="modulepreload" href="onboarding.js?v=6.7.2">
+  <link rel="modulepreload" href="return-cache.js?v=6.7.2">
+  <link rel="modulepreload" href="streak.js?v=6.7.2">
+  <link rel="modulepreload" href="badge-streak.js?v=6.7.2">
+  <link rel="modulepreload" href="badge-copy.js?v=6.7.2">
+  <link rel="modulepreload" href="photo-encode.js?v=6.7.2">
+  <link rel="modulepreload" href="referral.js?v=6.7.2">
+  <link rel="modulepreload" href="recovery.js?v=6.7.2">
   <script>
     // Phones and tablets must open Lockspace from the home screen (install-gate.js shows how).
     (() => {
@@ -33,8 +33,8 @@
       if (mobile && !standalone && !/bot|crawler|spider|Lighthouse/i.test(ua)) document.documentElement.classList.add("install-gate");
     })();
   </script>
-  <script src="error-report.js?v=6.7.1"></script>
-  <script src="install-gate.js?v=6.7.1" defer></script>
+  <script src="error-report.js?v=6.7.2"></script>
+  <script src="install-gate.js?v=6.7.2" defer></script>
   <script>
     try {
       if (localStorage.getItem("lockspace-active-session") || localStorage.getItem("lockspace-return-v3"))
@@ -97,9 +97,9 @@
   <meta property="og:url" content="https://lockspace-app.github.io/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@LockspaceTW">
-  <link rel="stylesheet" href="app.css?v=6.7.1">
-  <link rel="stylesheet" href="welcome.css?v=6.7.1">
-  <link rel="stylesheet" href="home.css?v=6.7.1">
+  <link rel="stylesheet" href="app.css?v=6.7.2">
+  <link rel="stylesheet" href="welcome.css?v=6.7.2">
+  <link rel="stylesheet" href="home.css?v=6.7.2">
 </head>
 <body>
   <div id="installGate" class="install-gate-screen" role="main" data-no-translate></div>
@@ -201,7 +201,7 @@
       </form>
       <div class="keyholder-entry"><span>只當持鑰者、不配戴貞操鎖？</span><a id="keyholderSignupLink" class="button secondary full" href="keyholder.html?signup=1">建立持鑰者帳號</a><span class="field-help">持鑰者不用填身體與貞操鎖資料，只要通過 18 歲生日查驗。</span></div>
       <div class="policy-links" data-legal-links></div>
-      <p class="version-stamp">Lockspace v6.7.1</p>
+      <p class="version-stamp">Lockspace v6.7.2</p>
     </section>
   </main>
 
@@ -361,7 +361,7 @@
         <button id="profileStepNext" class="button primary" type="button">下一步</button>
       </div>
       <button id="profileSubmitButton" class="button primary full" type="submit">完成註冊並進入任務</button>
-      <p class="version-stamp">Lockspace v6.7.1</p>
+      <p class="version-stamp">Lockspace v6.7.2</p>
     </form>
   </main>
 
@@ -445,7 +445,7 @@
         <button id="loadMoreFeedButton" class="button secondary full feed-more hidden" type="button" data-no-translate>載入更多紀錄</button>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><span class="footer-legal" data-legal-links></span><span>Lockspace v6.7.1</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><span class="footer-legal" data-legal-links></span><span>Lockspace v6.7.2</span></footer>
     <nav id="homeTabs" class="home-tabs" aria-label="主要功能" data-no-translate>
       <button class="home-tab active" type="button" data-home-tab="home"><span class="ui-icon icon-home" aria-hidden="true"></span><span data-v5="home" data-no-translate>首頁</span></button>
       <button class="home-tab" type="button" data-home-tab="verify"><span class="ui-icon icon-verify" aria-hidden="true"></span><span data-v5="verify" data-no-translate>驗證</span><b id="verifyTabCount" class="tab-count hidden" data-no-translate></b></button>
@@ -479,7 +479,7 @@
         </form>
       </section>
     </div>
-    <footer class="site-footer"><span>僅限年滿 18 歲</span><span class="footer-legal" data-legal-links></span><span>Lockspace v6.7.1</span></footer>
+    <footer class="site-footer"><span>僅限年滿 18 歲</span><span class="footer-legal" data-legal-links></span><span>Lockspace v6.7.2</span></footer>
   </main>
 
   <dialog id="ageGateDialog" class="modal-dialog" tabindex="-1" aria-labelledby="ageGateTitle">
@@ -658,13 +658,13 @@
       <button id="passwordResetCheck" class="button secondary full hidden" type="button" data-recovery="check"></button>
     </form>
   </dialog>
-  <script src="scroll-lock.js?v=6.7.1"></script>
-  <script src="entry.js?v=6.7.1"></script>
-  <script type="module" src="app.js?v=6.7.1"></script>
-<script src="sheet-swipe.js?v=6.7.1" defer></script>
-<script src="net-status.js?v=6.7.1" defer></script>
-<script src="photo-picker.js?v=6.7.1" defer></script>
-<script src="select-sheet.js?v=6.7.1" defer></script>
-<script src="legal.js?v=6.7.1" defer></script>
+  <script src="scroll-lock.js?v=6.7.2"></script>
+  <script src="entry.js?v=6.7.2"></script>
+  <script type="module" src="app.js?v=6.7.2"></script>
+<script src="sheet-swipe.js?v=6.7.2" defer></script>
+<script src="net-status.js?v=6.7.2" defer></script>
+<script src="photo-picker.js?v=6.7.2" defer></script>
+<script src="select-sheet.js?v=6.7.2" defer></script>
+<script src="legal.js?v=6.7.2" defer></script>
 </body>
 </html>
