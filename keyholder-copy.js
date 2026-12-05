@@ -48,7 +48,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "You can accept once your birth-date check is approved.",
     "請選擇出生日期（必須年滿 18 歲）。": "Choose a date of birth (you must be 18 or older).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "Upload a JPG, PNG or WebP image up to 8 MB.",
     "正在處理圖片…": "Processing the image…", "已送出，等待管理員查驗。": "Sent. Waiting for an admin to review.",
-    "帳號或密碼不正確。": "Wrong account or password.", "這個帳號名稱已被使用。": "That account name is taken.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "This password has appeared in a data breach on another site. Choose a new one that you use only for Lockspace.", "帳號或密碼不正確。": "Wrong account or password.", "這個帳號名稱已被使用。": "That account name is taken.",
     "建立帳號失敗，請稍後再試。": "Could not create the account. Try again later.", "登入失敗，請稍後再試。": "Sign-in failed. Try again later."
   },
   ja: {
@@ -98,7 +98,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "生年月日の確認が承認されると招待を受けられます。",
     "請選擇出生日期（必須年滿 18 歲）。": "生年月日を選択してください（18 歳以上）。", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "8 MB 以下の JPG・PNG・WebP 画像をアップロードしてください。",
     "正在處理圖片…": "画像を処理中…", "已送出，等待管理員查驗。": "送信しました。管理者の確認をお待ちください。",
-    "帳號或密碼不正確。": "アカウントまたはパスワードが正しくありません。", "這個帳號名稱已被使用。": "このアカウント名は使用されています。",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "このパスワードは他のサイトの情報漏えいで流出したことがあります。Lockspace 専用の新しいパスワードを設定してください。", "帳號或密碼不正確。": "アカウントまたはパスワードが正しくありません。", "這個帳號名稱已被使用。": "このアカウント名は使用されています。",
     "建立帳號失敗，請稍後再試。": "アカウントを作成できませんでした。しばらくしてから再試行してください。", "登入失敗，請稍後再試。": "ログインに失敗しました。しばらくしてから再試行してください。"
   },
   ko: {
@@ -148,7 +148,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "생년월일 확인이 승인되면 초대를 수락할 수 있습니다.",
     "請選擇出生日期（必須年滿 18 歲）。": "생년월일을 선택하세요 (만 18세 이상).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "8MB 이하의 JPG, PNG 또는 WebP 이미지를 올려 주세요.",
     "正在處理圖片…": "이미지 처리 중…", "已送出，等待管理員查驗。": "보냈습니다. 관리자 확인을 기다리는 중입니다.",
-    "帳號或密碼不正確。": "계정 또는 비밀번호가 올바르지 않습니다.", "這個帳號名稱已被使用。": "이미 사용 중인 계정 이름입니다.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "이 비밀번호는 다른 사이트의 정보 유출에서 발견되었습니다. Lockspace에서만 쓰는 새 비밀번호를 정해 주세요.", "帳號或密碼不正確。": "계정 또는 비밀번호가 올바르지 않습니다.", "這個帳號名稱已被使用。": "이미 사용 중인 계정 이름입니다.",
     "建立帳號失敗，請稍後再試。": "계정을 만들 수 없습니다. 잠시 후 다시 시도하세요.", "登入失敗，請稍後再試。": "로그인에 실패했습니다. 잠시 후 다시 시도하세요."
   },
   vi: {
@@ -198,7 +198,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "Bạn có thể chấp nhận sau khi xác minh ngày sinh được duyệt.",
     "請選擇出生日期（必須年滿 18 歲）。": "Chọn ngày sinh (phải đủ 18 tuổi).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "Tải lên ảnh JPG, PNG hoặc WebP tối đa 8 MB.",
     "正在處理圖片…": "Đang xử lý ảnh…", "已送出，等待管理員查驗。": "Đã gửi. Đang chờ quản trị viên xét duyệt.",
-    "帳號或密碼不正確。": "Sai tài khoản hoặc mật khẩu.", "這個帳號名稱已被使用。": "Tên tài khoản này đã được dùng.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Mật khẩu này từng bị lộ trong một vụ rò rỉ dữ liệu ở trang khác. Hãy chọn mật khẩu mới chỉ dùng cho Lockspace.", "帳號或密碼不正確。": "Sai tài khoản hoặc mật khẩu.", "這個帳號名稱已被使用。": "Tên tài khoản này đã được dùng.",
     "建立帳號失敗，請稍後再試。": "Không tạo được tài khoản. Vui lòng thử lại sau.", "登入失敗，請稍後再試。": "Đăng nhập không thành công. Vui lòng thử lại sau."
   },
   ms: {
@@ -248,7 +248,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "Anda boleh menerima selepas semakan tarikh lahir diluluskan.",
     "請選擇出生日期（必須年滿 18 歲）。": "Pilih tarikh lahir (mesti berumur 18 tahun ke atas).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "Muat naik imej JPG, PNG atau WebP sehingga 8 MB.",
     "正在處理圖片…": "Memproses imej…", "已送出，等待管理員查驗。": "Dihantar. Menunggu semakan pentadbir.",
-    "帳號或密碼不正確。": "Akaun atau kata laluan salah.", "這個帳號名稱已被使用。": "Nama akaun itu telah digunakan.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Kata laluan ini pernah terdedah dalam kebocoran data di laman lain. Pilih kata laluan baharu yang anda gunakan untuk Lockspace sahaja.", "帳號或密碼不正確。": "Akaun atau kata laluan salah.", "這個帳號名稱已被使用。": "Nama akaun itu telah digunakan.",
     "建立帳號失敗，請稍後再試。": "Akaun tidak dapat dicipta. Cuba lagi nanti.", "登入失敗，請稍後再試。": "Log masuk gagal. Cuba lagi nanti."
   },
   fil: {
@@ -298,7 +298,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "Makakatanggap ka kapag naaprubahan ang iyong birth-date check.",
     "請選擇出生日期（必須年滿 18 歲）。": "Pumili ng petsa ng kapanganakan (dapat 18 pataas).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "Mag-upload ng JPG, PNG o WebP na larawan na hanggang 8 MB.",
     "正在處理圖片…": "Pinoproseso ang larawan…", "已送出，等待管理員查驗。": "Naipadala. Hinihintay ang pagsusuri ng admin.",
-    "帳號或密碼不正確。": "Mali ang account o password.", "這個帳號名稱已被使用。": "Ginagamit na ang account name na iyan.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Lumabas na ang password na ito sa isang data breach sa ibang site. Pumili ng bagong password na para lang sa Lockspace.", "帳號或密碼不正確。": "Mali ang account o password.", "這個帳號名稱已被使用。": "Ginagamit na ang account name na iyan.",
     "建立帳號失敗，請稍後再試。": "Hindi nagawa ang account. Subukang muli mamaya.", "登入失敗，請稍後再試。": "Hindi naka-sign in. Subukang muli mamaya."
   }
 };

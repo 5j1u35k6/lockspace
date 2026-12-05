@@ -6,7 +6,7 @@
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
   <meta name="application-version" content="0.17.0">
-  <meta name="translations-version" content="3dea0961ec">
+  <meta name="translations-version" content="cb14c5b556">
   <link rel="icon" href="public/favicon.svg?v=3" type="image/svg+xml">
   <title>lockspace. 隱私權政策</title>
   <style>:root{color-scheme:dark;--bg:#090a09;--panel:#121412;--line:#30352f;--text:#f5f4f7;--muted:#afacba;--lime:#b6ff70;--cyan:#86e8ff;--red:#ff91a6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.page{width:min(820px,calc(100% - 30px));margin:30px auto 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:18px;border-bottom:1px solid #ffffff18}.brand{font-size:22px;font-weight:800}.brand b{color:var(--lime)}.button{padding:9px 13px;border:1px solid var(--line);border-radius:6px;color:var(--text);text-decoration:none;font-weight:700}.policy{margin-top:22px;padding:24px;border:1px solid #ffffff17;border-radius:8px;background:var(--panel)}h1{margin:0 0 8px;font-size:30px;line-height:1.25}h2{margin:30px 0 8px;font-size:18px;color:var(--lime)}h3{margin:18px 0 5px;font-size:15px;color:var(--cyan)}p,li{color:#d9d6e1}.muted{color:var(--muted);font-size:13px}.notice{padding:13px 15px;border-left:3px solid var(--cyan);background:#86e8ff0d}.warning{color:var(--red);font-weight:800}ul{padding-left:22px}a{color:var(--cyan)}@media(max-width:560px){.policy{padding:19px 16px}.top{align-items:flex-start;flex-direction:column}}.brand{display:flex;align-items:center;gap:9px}.brand-mark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:6px;background:var(--lime);color:#151711;font-size:18px;font-weight:700;line-height:1}.brand>b{margin-left:-9px;color:var(--lime)}@media(max-width:560px){.top{flex-direction:row;align-items:center;gap:10px}.top>.button{margin-left:auto}}.language-control{display:none}</style>
@@ -30,6 +30,7 @@
 <ul>
 <li>帳號名稱與密碼。密碼由 Firebase Authentication 加密保存，平台看不到原始密碼。</li>
 <li>Firebase Authentication 為登入安全處理的 IP 位址、裝置與瀏覽器資訊。</li>
+<li>設定新密碼時，瀏覽器會把密碼雜湊值的前 5 個字元送到 Have I Been Pwned（api.pwnedpasswords.com），檢查這組密碼是否曾在外洩事件中出現。密碼本身與完整雜湊值不會送出，平台也不保存檢查結果。</li>
 <li>救援碼：只保存無法還原的雜湊值，用於忘記密碼時重設。</li>
 </ul>
 <h3>成年查驗與配戴證明</h3>
@@ -120,6 +121,6 @@
 <li><a href="cookies.html">Cookie 與本機儲存政策</a></li>
 <li><a href="refund.html">退款政策</a></li>
 </ul>
-</article></main><script src="i18n-runtime.js?v=3dea0961ec"></script><script>initPolicyI18n("privacy.html");</script><script src="sheet-swipe.js?v=6.6.1" defer></script>
-<script src="legal.js?v=6.6.1" defer></script>
+</article></main><script src="i18n-runtime.js?v=cb14c5b556"></script><script>initPolicyI18n("privacy.html");</script><script src="sheet-swipe.js?v=6.7.0" defer></script>
+<script src="legal.js?v=6.7.0" defer></script>
 </body></html>

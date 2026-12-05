@@ -2,6 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.7.0 — 2026-12-05
+
+- New passwords are checked against Have I Been Pwned's Pwned Passwords list (`pwned-password.js`) on member signup, password reset with a recovery code, and keyholder signup. A password that appears in a known breach is refused with 這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。 (7 languages). Chrome had been warning members who reused such passwords.
+- Privacy: only the first 5 characters of the password's SHA-1 hash are sent (k-anonymity range API, plain GET, no cookies or referrer); the password and full hash never leave the browser.
+- The check fails open: if the service is offline, blocked or takes over 4 seconds, signup and reset continue as before. Existing passwords and sign-in are not checked.
+- Privacy and cookie policies list the check (Have I Been Pwned, api.pwnedpasswords.com) as a third party.
+
 ## 6.6.1 — 2026-12-05
 
 - Policy pages (privacy, terms, refunds, cookies): on phones the header's 回到平台 / Back to Lockspace button ran past the right edge and the page scrolled sideways (English at 390px and below, both languages at 320px). The button now wraps onto two lines on screens up to 560px, and moves under the logo on screens 360px or narrower.
