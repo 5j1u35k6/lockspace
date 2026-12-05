@@ -63,13 +63,19 @@ test('recovery keys are write-only hashes for their owner', async () => {
 
 test('anyone can file one reset request but nobody can read it', async () => {
   await seed();
-  const request = { username: 'alice', code: CODE, newPassword: 'NewPass!123', statusId: STATUS, createdAt: serverTimestamp() };
+  const SEALED = 'v1.' + 'A'.repeat(512) + '.' + 'B'.repeat(16) + '.' + 'C'.repeat(100) + '==';
+  const request = { username: 'alice', sealed: SEALED, statusId: STATUS, createdAt: serverTimestamp() };
   await assertSucceeds(setDoc(doc(anon(), 'passwordResets', 'alice'), request));
   await assertFails(setDoc(doc(anon(), 'passwordResets', 'alice'), request));
   await assertFails(getDoc(doc(anon(), 'passwordResets', 'alice')));
   await assertFails(getDoc(doc(db('alice'), 'passwordResets', 'alice')));
   await assertFails(setDoc(doc(anon(), 'passwordResets', 'bob'), request));
-  await assertFails(setDoc(doc(anon(), 'passwordResets', 'carol'), { ...request, username: 'carol', newPassword: 'short' }));
+  // Plain-text code/password are refused; only a sealed request is accepted.
+  await assertFails(setDoc(doc(anon(), 'passwordResets', 'carol'), { username: 'carol', code: CODE, newPassword: 'NewPass!123', statusId: STATUS, createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(anon(), 'passwordResets', 'carol'), { ...request, username: 'carol', newPassword: 'NewPass!123' }));
+  await assertFails(setDoc(doc(anon(), 'passwordResets', 'carol'), { ...request, username: 'carol', sealed: 'NewPass!123' }));
+  await assertFails(setDoc(doc(anon(), 'passwordResets', 'carol'), { ...request, username: 'carol', sealed: 'v1.' + 'A'.repeat(2400) + '.AA.AA' }));
+  await assertSucceeds(setDoc(doc(anon(), 'passwordResets', 'carol'), { ...request, username: 'carol' }));
   await assertSucceeds(getDoc(doc(anon(), 'passwordResetStatus', STATUS)));
   await assertFails(getDocs(collection(anon(), 'passwordResetStatus')));
   await assertFails(setDoc(doc(anon(), 'passwordResetStatus', STATUS), { status: 'done' }));

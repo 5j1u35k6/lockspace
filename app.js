@@ -1,20 +1,21 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.7.1";
-    import { createOnboarding } from "./onboarding.js?v=6.7.1";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.7.1";
-    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.7.1";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.7.1";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.7.1";
-    import { encodePhoto, listImage } from "./photo-encode.js?v=6.7.1";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.7.1";
-    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.7.1";
-    import { createPushSettings } from "./push-settings.js?v=6.7.1";
-    import { pushSettingsText } from "./push-events.js?v=6.7.1";
-    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.7.1";
-    import { ageRejectText } from "./age-check.js?v=6.7.1";
-    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.7.1";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.7.1";
-    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.7.1";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.7.2";
+    import { createOnboarding } from "./onboarding.js?v=6.7.2";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.7.2";
+    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.7.2";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.7.2";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.7.2";
+    import { encodePhoto, listImage } from "./photo-encode.js?v=6.7.2";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.7.2";
+    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.7.2";
+    import { createPushSettings } from "./push-settings.js?v=6.7.2";
+    import { pushSettingsText } from "./push-events.js?v=6.7.2";
+    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.7.2";
+    import { ageRejectText } from "./age-check.js?v=6.7.2";
+    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.7.2";
+    import { sealReset } from "./reset-seal.js?v=6.7.2";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.7.2";
+    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.7.2";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -165,8 +166,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.7.1";
+    const APP_VERSION = "6.7.2";
     const RELEASE_NOTES = [
+      { version:"6.7.2", date:"2026-12-05", changes:["用救援碼重設密碼時，資料改為加密傳送。"] },
       { version:"6.7.1", date:"2026-12-05", changes:["持鑰者密碼規則與會員一致，並改善讀取速度。"] },
       { version:"6.7.0", date:"2026-12-05", changes:["設定密碼時會提醒避開已外洩的密碼。"] },
       { version:"6.6.1", date:"2026-12-05", changes:["修正政策頁在手機上的「回到平台」按鈕被切掉。"] },
@@ -1098,7 +1100,8 @@
       button.textContent = rt("sending");
       const statusId = newStatusId();
       try {
-        await withTimeout(setDoc(doc(db, "passwordResets", username), { username, code, newPassword, statusId, createdAt:serverTimestamp() }), 12000, "reset-timeout");
+        const sealed = await sealReset({ code, newPassword });
+        await withTimeout(setDoc(doc(db, "passwordResets", username), { username, sealed, statusId, createdAt:serverTimestamp() }), 12000, "reset-timeout");
         try { localStorage.setItem(RESET_STATUS_KEY, JSON.stringify({ statusId, username, at:Date.now() })); } catch {}
         form.elements.code.value = ""; form.elements.password.value = ""; form.elements.confirm.value = "";
         setResetMessage("queued");

@@ -20,6 +20,25 @@ export function validPassword(password) {
   return typeof password === "string" && password.length <= 128 && /(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}/.test(password);
 }
 
+export const SEALED_PATTERN = /^v1\.[A-Za-z0-9+/]+=*\.[A-Za-z0-9+/]+=*\.[A-Za-z0-9+/]+=*$/;
+
+// Opens a request sealed by reset-seal.js (browser). Returns { code, newPassword } or null.
+export function openSealed(sealed, privateKeyPem) {
+  try {
+    if (typeof sealed !== "string" || !SEALED_PATTERN.test(sealed) || !privateKeyPem) return null;
+    const [, wrapped, iv, data] = sealed.split(".").map(part => Buffer.from(part, "base64"));
+    if (iv.length !== 12 || data.length < 17) return null;
+    const key = crypto.privateDecrypt({ key: privateKeyPem, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" }, wrapped);
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAuthTag(data.subarray(data.length - 16));
+    const plain = Buffer.concat([decipher.update(data.subarray(0, data.length - 16)), decipher.final()]).toString("utf8");
+    const { code, newPassword } = JSON.parse(plain);
+    return typeof code === "string" && typeof newPassword === "string" ? { code, newPassword } : null;
+  } catch {
+    return null;
+  }
+}
+
 // deps: findUid(email) -> uid|null, readHash(uid) -> hex|null, setPassword(uid, password), dropKey(uid)
 // Returns "done" or "invalid". Every failure looks the same to the requester.
 export async function decideReset(request, deps, now = Date.now()) {
