@@ -1,21 +1,21 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.7.2";
-    import { createOnboarding } from "./onboarding.js?v=6.7.2";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.7.2";
-    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.7.2";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.7.2";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.7.2";
-    import { encodePhoto, listImage } from "./photo-encode.js?v=6.7.2";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.7.2";
-    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.7.2";
-    import { createPushSettings } from "./push-settings.js?v=6.7.2";
-    import { pushSettingsText } from "./push-events.js?v=6.7.2";
-    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.7.2";
-    import { ageRejectText } from "./age-check.js?v=6.7.2";
-    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.7.2";
-    import { sealReset } from "./reset-seal.js?v=6.7.2";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.7.2";
-    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.7.2";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.7.3";
+    import { createOnboarding } from "./onboarding.js?v=6.7.3";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.7.3";
+    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.7.3";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.7.3";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.7.3";
+    import { encodePhoto, listImage } from "./photo-encode.js?v=6.7.3";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.7.3";
+    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.7.3";
+    import { createPushSettings } from "./push-settings.js?v=6.7.3";
+    import { pushSettingsText } from "./push-events.js?v=6.7.3";
+    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.7.3";
+    import { ageRejectText } from "./age-check.js?v=6.7.3";
+    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.7.3";
+    import { sealReset } from "./reset-seal.js?v=6.7.3";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.7.3";
+    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.7.3";
     import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
@@ -166,8 +166,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.7.2";
+    const APP_VERSION = "6.7.3";
     const RELEASE_NOTES = [
+      { version:"6.7.3", date:"2026-12-05", changes:["重設密碼不符規則時，會在欄位旁直接提醒。"] },
       { version:"6.7.2", date:"2026-12-05", changes:["用救援碼重設密碼時，資料改為加密傳送。"] },
       { version:"6.7.1", date:"2026-12-05", changes:["持鑰者密碼規則與會員一致，並改善讀取速度。"] },
       { version:"6.7.0", date:"2026-12-05", changes:["設定密碼時會提醒避開已外洩的密碼。"] },
@@ -1038,12 +1039,28 @@
         return saved && Date.now() - saved.at < 2 * 3600000 ? saved : null;
       } catch { return null; }
     }
+    const RESET_ERRORS = new Set(["badAccount", "badCode", "badPassword", "mismatch", "pwned", "busy", "sendFailed", "invalid"]);
     function setResetMessage(key) {
       const message = document.getElementById("passwordResetMessage");
       message.textContent = key ? rt(key) : "";
       message.dataset.key = key || "";
       message.classList.toggle("hidden", !key);
+      message.classList.toggle("error", RESET_ERRORS.has(key));
+      message.classList.toggle("muted", !RESET_ERRORS.has(key));
+      message.setAttribute("role", RESET_ERRORS.has(key) ? "alert" : "status");
     }
+    // Pops the browser's own reminder bubble on the field that needs fixing.
+    function resetFieldError(input, key) {
+      setResetMessage(key);
+      input.setCustomValidity(rt(key));
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      input.reportValidity();
+    }
+    function clearResetFieldErrors(form) {
+      for (const input of form.querySelectorAll("input")) { input.setCustomValidity(""); input.removeAttribute("aria-invalid"); }
+    }
+    const resetPasswordOk = password => /(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}/.test(password) && password.length <= 128;
     async function checkResetStatus() {
       const saved = storedReset();
       if (!saved) return;
@@ -1070,6 +1087,7 @@
     function openPasswordResetDialog() {
       const form = document.getElementById("passwordResetForm");
       form.reset();
+      clearResetFieldErrors(form);
       document.getElementById("passwordResetSubmit").classList.remove("hidden");
       document.getElementById("passwordResetCheck").classList.add("hidden");
       setResetMessage("");
@@ -1083,6 +1101,24 @@
     document.getElementById("forgotPasswordButton").addEventListener("click", openPasswordResetDialog);
     document.getElementById("passwordResetCheck").addEventListener("click", () => { setResetMessage("checking"); void checkResetStatus(); });
     document.getElementById("passwordResetDialog").addEventListener("close", () => { clearInterval(resetPoll); resetPoll = null; });
+    {
+      const form = document.getElementById("passwordResetForm");
+      // Typing clears the reminder on that field; leaving the new-password field checks it at once.
+      form.addEventListener("input", event => {
+        if (!event.target.matches("input")) return;
+        event.target.setCustomValidity("");
+        event.target.removeAttribute("aria-invalid");
+        if (document.getElementById("passwordResetMessage").classList.contains("error")) setResetMessage("");
+      });
+      form.elements.password.addEventListener("blur", () => {
+        const value = form.elements.password.value;
+        if (value && !resetPasswordOk(value)) {
+          setResetMessage("badPassword");
+          form.elements.password.setCustomValidity(rt("badPassword"));
+          form.elements.password.setAttribute("aria-invalid", "true");
+        }
+      });
+    }
     document.getElementById("passwordResetForm").addEventListener("submit", async event => {
       event.preventDefault();
       const form = event.currentTarget, button = document.getElementById("passwordResetSubmit");
@@ -1090,12 +1126,13 @@
       const username = String(form.elements.account.value || "").trim().toLowerCase();
       const code = normalizeRecoveryCode(form.elements.code.value);
       const newPassword = form.elements.password.value;
-      if (!/^[a-z0-9._-]{3,24}$/.test(username)) return setResetMessage("badAccount");
-      if (!isRecoveryCode(code)) return setResetMessage("badCode");
-      if (!/(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}/.test(newPassword) || newPassword.length > 128) return setResetMessage("badPassword");
-      if (newPassword !== form.elements.confirm.value) return setResetMessage("mismatch");
+      clearResetFieldErrors(form);
+      if (!/^[a-z0-9._-]{3,24}$/.test(username)) return resetFieldError(form.elements.account, "badAccount");
+      if (!isRecoveryCode(code)) return resetFieldError(form.elements.code, "badCode");
+      if (!resetPasswordOk(newPassword)) return resetFieldError(form.elements.password, "badPassword");
+      if (newPassword !== form.elements.confirm.value) return resetFieldError(form.elements.confirm, "mismatch");
       button.disabled = true;
-      if (await isPwnedPassword(newPassword)) { button.disabled = false; return setResetMessage("pwned"); }
+      if (await isPwnedPassword(newPassword)) { button.disabled = false; return resetFieldError(form.elements.password, "pwned"); }
       button.dataset.recoveryBusy = "1";
       button.textContent = rt("sending");
       const statusId = newStatusId();

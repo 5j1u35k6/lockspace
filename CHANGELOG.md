@@ -2,6 +2,10 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.7.3 — 2026-12-05
+
+- Password reset dialog: a wrong account, incomplete recovery code, password that breaks the rule, mismatched confirmation or breached password now pops the browser's reminder bubble on that field, moves the cursor there and outlines it in red; the message under the form turns red (role="alert") instead of grey. Leaving the new-password field checks the rule at once; typing clears the reminder.
+
 ## 6.7.2 — 2026-12-05
 
 - Password reset with a recovery code: the recovery code and new password used to be written to `passwordResets/{username}` in plain text and stayed there until the 5-minute job ran. The browser now seals both (`reset-seal.js`: AES-256-GCM, key wrapped with RSA-OAEP-SHA-256) and the request holds only `username`, `sealed`, `statusId`, `createdAt`. The job opens it with the new `RESET_PRIVATE_KEY` secret; without the secret, sealed requests wait instead of failing. Requests filed in plain text before this version are still processed.
