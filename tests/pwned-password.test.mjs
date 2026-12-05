@@ -66,3 +66,14 @@ test("the breach message is translated everywhere it is shown", () => {
   }
   for (const lang of ["zh-Hant", "en", "ja", "ko", "vi", "ms", "fil"]) assert.notEqual(recoveryText(lang, "pwned"), undefined, `recovery ${lang}`);
 });
+
+test("keyholder signup uses the same password rule as members", () => {
+  const keyholder = fs.readFileSync(new URL("../keyholder.html", import.meta.url), "utf8");
+  const reset = fs.readFileSync(new URL("../tools/password-resets/reset-core.mjs", import.meta.url), "utf8");
+  const rule = "/(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}/";
+  assert.ok(keyholder.includes(rule) && reset.includes(rule));
+  assert.match(keyholder, /if\(!validNewPassword\(data\.password\)\)/);
+  assert.match(keyholder, /data\.password!==data\.confirmPassword/);
+  assert.match(keyholder, /name="password" type="password" autocomplete="new-password" minlength="8"/);
+  assert.doesNotMatch(keyholder, /至少 6 個字元/);
+});

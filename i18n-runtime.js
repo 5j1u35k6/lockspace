@@ -114,7 +114,12 @@
       if (event.clientY < box.top || event.clientY > box.bottom || event.clientX < box.left || event.clientX > box.right) sheet.close();
     });
     select.addEventListener("change", label);
-    (select.closest("label") || select).classList.add("ls-hidden-select");
+    // The globe button is the visible, accessible control; keep the native select
+    // working for scripts but out of the tab order and the accessibility tree.
+    const hiddenBox = select.closest("label") || select;
+    hiddenBox.classList.add("ls-hidden-select");
+    hiddenBox.setAttribute("aria-hidden", "true");
+    select.tabIndex = -1;
     const brand = mount?.querySelector(".brand");
     if (brand && brand.parentElement === mount) brand.after(button);
     else if (mount) mount.append(button);
