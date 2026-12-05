@@ -102,5 +102,5 @@ test('the reset dialog pops a reminder on the field that breaks a rule', () => {
   for (const [field, key] of [['account', 'badAccount'], ['code', 'badCode'], ['password', 'badPassword'], ['confirm', 'mismatch'], ['password', 'pwned']])
     assert.match(app, new RegExp(`resetFieldError\\(form\\.elements\\.${field}, "${key}"\\)`));
   assert.match(app, /form\.elements\.password\.addEventListener\("blur"/);
-  assert.match(readFileSync(new URL('../app.css', import.meta.url), 'utf8'), /#passwordResetMessage\.error\{/);
+  assert.match(readFileSync(new URL('../app.css', import.meta.url), 'utf8'), /#passwordResetMessage\.error,#passwordChangeMessage\.error\{/);
 });

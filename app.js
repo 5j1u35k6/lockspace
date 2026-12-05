@@ -1,24 +1,24 @@
 // Member site application, moved out of index.html so browsers can cache it separately.
-    import { createWriteTracker } from "./confirmed-actions.js?v=6.7.3";
-    import { createOnboarding } from "./onboarding.js?v=6.7.3";
-    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.7.3";
-    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.7.3";
-    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.7.3";
-    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.7.3";
-    import { encodePhoto, listImage } from "./photo-encode.js?v=6.7.3";
-    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.7.3";
-    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.7.3";
-    import { createPushSettings } from "./push-settings.js?v=6.7.3";
-    import { pushSettingsText } from "./push-events.js?v=6.7.3";
-    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.7.3";
-    import { ageRejectText } from "./age-check.js?v=6.7.3";
-    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.7.3";
-    import { sealReset } from "./reset-seal.js?v=6.7.3";
-    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.7.3";
-    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.7.3";
-    import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=4";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential } from "./vendor/firebase-12.3.0.min.js?v=4";
-    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
+    import { createWriteTracker } from "./confirmed-actions.js?v=6.8.0";
+    import { createOnboarding } from "./onboarding.js?v=6.8.0";
+    import { readReturnCache, peekReturnCache, writeReturnCache as saveReturnCache, clearReturnCache as dropReturnCache } from "./return-cache.js?v=6.8.0";
+    import { DEFAULT_TIME_ZONE, DEFAULT_REMINDER_HOUR, localDate, localHour, minutesUntilMidnight, emptyStreak, recordSubmission, streakStatus } from "./streak.js?v=6.8.0";
+    import { badgeFromStreak, badgeMatches, badgeStatus, newBadgeId } from "./badge-streak.js?v=6.8.0";
+    import { badgeCopy, formatBadgeDate } from "./badge-copy.js?v=6.8.0";
+    import { encodePhoto, listImage } from "./photo-encode.js?v=6.8.0";
+    import { selfDeletionRecords, confirmsAccount, accountDeleteText } from "./account-delete.js?v=6.8.0";
+    import { newRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, isRecoveryCode, hashRecoveryCode, newStatusId, recoveryText } from "./recovery.js?v=6.8.0";
+    import { createPushSettings } from "./push-settings.js?v=6.8.0";
+    import { pushSettingsText } from "./push-events.js?v=6.8.0";
+    import { POLICY_VERSION, needsConsent, consentCopy } from "./consent-prompt.js?v=6.8.0";
+    import { ageRejectText } from "./age-check.js?v=6.8.0";
+    import { isPwnedPassword, PWNED_MESSAGE } from "./pwned-password.js?v=6.8.0";
+    import { sealReset } from "./reset-seal.js?v=6.8.0";
+    import { LOCK_PROOF_REASONS, lockProofCleared, lockProofGate, lockProofText, lockProofSubmission, taipeiDate as lockNoteDate, validLockProofFile } from "./lock-proof.js?v=6.8.0";
+    import { createReferralCode, readReferralParam, referralUrl, rememberReferral, storedReferral, forgetReferral, referralSummary, referralCopy } from "./referral.js?v=6.8.0";
+    import { initializeApp, readMemberProfile } from "./vendor/firebase-12.3.0.min.js?v=5";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "./vendor/firebase-12.3.0.min.js?v=5";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, addDoc, deleteDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=5";
 
     const LANGUAGE_KEY = "lockspace-language-v1";
     function detectInterfaceLanguage(saved, tags, supported) {
@@ -166,8 +166,9 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    const APP_VERSION = "6.7.3";
+    const APP_VERSION = "6.8.0";
     const RELEASE_NOTES = [
+      { version:"6.8.0", date:"2026-12-05", changes:["新增「修改密碼」，改完立即生效。", "已在其他裝置開推播就不再重複詢問。"] },
       { version:"6.7.3", date:"2026-12-05", changes:["重設密碼不符規則時，會在欄位旁直接提醒。"] },
       { version:"6.7.2", date:"2026-12-05", changes:["用救援碼重設密碼時，資料改為加密傳送。"] },
       { version:"6.7.1", date:"2026-12-05", changes:["持鑰者密碼規則與會員一致，並改善讀取速度。"] },
@@ -1082,7 +1083,7 @@
     function watchReset() {
       document.getElementById("passwordResetCheck").classList.remove("hidden");
       clearInterval(resetPoll);
-      resetPoll = setInterval(() => { if (document.getElementById("passwordResetDialog").open) void checkResetStatus(); }, 30000);
+      resetPoll = setInterval(() => { if (document.getElementById("passwordResetDialog").open) void checkResetStatus(); }, 10000);
     }
     function openPasswordResetDialog() {
       const form = document.getElementById("passwordResetForm");
@@ -1116,6 +1117,83 @@
           setResetMessage("badPassword");
           form.elements.password.setCustomValidity(rt("badPassword"));
           form.elements.password.setAttribute("aria-invalid", "true");
+        }
+      });
+    }
+    // 我的帳號 → 修改密碼: signed-in members change the password directly with Firebase Auth,
+    // so the new password works at once (the recovery-code reset above waits for the 5-minute job).
+    {
+      const dialog = document.getElementById("passwordChangeDialog"), form = document.getElementById("passwordChangeForm");
+      const button = document.getElementById("passwordChangeSubmit"), message = document.getElementById("passwordChangeMessage");
+      const CHANGE_ERRORS = new Set(["wrongCurrent", "badPassword", "samePassword", "mismatch", "pwned", "changeFailed", "tooMany"]);
+      const setChangeMessage = key => {
+        message.textContent = key ? rt(key) : "";
+        message.classList.toggle("hidden", !key);
+        message.classList.toggle("error", CHANGE_ERRORS.has(key));
+        message.classList.toggle("muted", !CHANGE_ERRORS.has(key));
+        message.setAttribute("role", CHANGE_ERRORS.has(key) ? "alert" : "status");
+      };
+      const fieldError = (input, key) => {
+        setChangeMessage(key);
+        input.setCustomValidity(rt(key));
+        input.setAttribute("aria-invalid", "true");
+        input.focus();
+        input.reportValidity();
+      };
+      document.getElementById("changePasswordButton").addEventListener("click", () => {
+        form.reset();
+        clearResetFieldErrors(form);
+        setChangeMessage("");
+        renderRecoveryCopy();
+        form.elements.username.value = state.member?.profile?.username || auth.currentUser?.email?.split("@")[0] || "";
+        if (!dialog.open) dialog.showModal();
+      });
+      form.addEventListener("input", event => {
+        if (!event.target.matches("input")) return;
+        event.target.setCustomValidity("");
+        event.target.removeAttribute("aria-invalid");
+        if (message.classList.contains("error")) setChangeMessage("");
+      });
+      form.elements.password.addEventListener("blur", () => {
+        const value = form.elements.password.value;
+        if (value && !resetPasswordOk(value)) {
+          setChangeMessage("badPassword");
+          form.elements.password.setCustomValidity(rt("badPassword"));
+          form.elements.password.setAttribute("aria-invalid", "true");
+        }
+      });
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        const user = auth.currentUser;
+        const current = form.elements.current.value, next = form.elements.password.value;
+        clearResetFieldErrors(form);
+        if (!current) return fieldError(form.elements.current, "wrongCurrent");
+        if (!resetPasswordOk(next)) return fieldError(form.elements.password, "badPassword");
+        if (next === current) return fieldError(form.elements.password, "samePassword");
+        if (next !== form.elements.confirm.value) return fieldError(form.elements.confirm, "mismatch");
+        if (!user) return setChangeMessage("changeFailed");
+        button.disabled = true;
+        button.dataset.recoveryBusy = "1";
+        button.textContent = rt("changing");
+        try {
+          if (await isPwnedPassword(next)) return fieldError(form.elements.password, "pwned");
+          try {
+            await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, current));
+          } catch (error) {
+            if (["auth/invalid-credential", "auth/wrong-password"].includes(error?.code)) return fieldError(form.elements.current, "wrongCurrent");
+            return setChangeMessage(error?.code === "auth/too-many-requests" ? "tooMany" : "changeFailed");
+          }
+          await updatePassword(user, next);
+          form.reset();
+          setChangeMessage("changed");
+        } catch (error) {
+          console.warn("Password could not be changed.", error?.code);
+          setChangeMessage(error?.code === "auth/too-many-requests" ? "tooMany" : "changeFailed");
+        } finally {
+          button.disabled = false;
+          delete button.dataset.recoveryBusy;
+          button.textContent = rt("changeSubmit");
         }
       });
     }
@@ -1357,7 +1435,8 @@
       const template = STREAK_TEXT[language]?.[key] ?? STREAK_TEXT["zh-Hant"][key];
       return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
     }
-    const streakUi = { pushEnabled: false, pushChecked: false, busy: false, note: "" };
+    // pushElsewhere: the account already gets pushes on another device (one device per account).
+    const streakUi = { pushEnabled: false, pushChecked: false, pushElsewhere: false, busy: false, note: "" };
     let clockLoad = null;
     function streakRecord(streak) {
       return { timeZone: streak.timeZone, current: streak.current, best: streak.best, lastDate: streak.lastDate, lastDay: streak.lastDay, updatedAt: serverTimestamp() };
@@ -1434,7 +1513,7 @@
       try {
         localStorage.setItem(HOME_NOTICES_KEY, JSON.stringify({ uid, savedAt: Date.now(), timeZone: clock.timeZone,
           streak: clock.unavailable ? null : { current: clock.streak.current || 0, best: clock.streak.best || 0, lastDate: clock.streak.lastDate || null, lastDay: clock.streak.lastDay ?? null },
-          pushChecked: streakUi.pushChecked, pushEnabled: streakUi.pushEnabled }));
+          pushChecked: streakUi.pushChecked, pushEnabled: streakUi.pushEnabled, pushElsewhere: streakUi.pushElsewhere }));
       } catch {}
     }
     function restoreHomeNotices(uid) {
@@ -1442,7 +1521,7 @@
         const saved = JSON.parse(localStorage.getItem(HOME_NOTICES_KEY));
         if (!saved || saved.uid !== uid || !(Date.now() - saved.savedAt < 14 * 864e5) || saved.timeZone !== DEFAULT_TIME_ZONE) return;
         if (state.clock?.uid !== uid) state.clock = { uid, timeZone: saved.timeZone, streak: saved.streak ? { ...emptyStreak(saved.timeZone), ...saved.streak } : null, unavailable: !saved.streak, restored: true };
-        if (!streakUi.pushChecked && saved.pushChecked === true) { streakUi.pushChecked = true; streakUi.pushEnabled = saved.pushEnabled === true; }
+        if (!streakUi.pushChecked && saved.pushChecked === true) { streakUi.pushChecked = true; streakUi.pushEnabled = saved.pushEnabled === true; streakUi.pushElsewhere = saved.pushElsewhere === true; }
         renderStreakCard();
       } catch {}
     }
@@ -1470,7 +1549,7 @@
       reminderButton.classList.toggle("hidden", support !== "ok" || !streakUi.pushEnabled);
       reminderButton.disabled = streakUi.busy;
       reminderButton.textContent = streakUi.busy ? streakCopy("working") : streakCopy(streakUi.pushEnabled ? "remindOff" : "remindOn");
-      const note = streakUi.note ? streakCopy(streakUi.note) : support === "ios" ? streakCopy("remindIos")
+      const note = streakUi.note ? streakCopy(streakUi.note) : support === "ios" && !streakUi.pushElsewhere ? streakCopy("remindIos")
         : support === "ok" && streakUi.pushEnabled ? streakCopy("remindActive", { hour: DEFAULT_REMINDER_HOUR }) : "";
       const noteElement = document.getElementById("streakReminderNote");
       noteElement.textContent = note;
@@ -1580,7 +1659,7 @@
     function renderPushReminder(support = pushSupport()) {
       const card = document.getElementById("pushReminder"), uid = state.member?.uid;
       const clock = state.clock?.uid === uid ? state.clock : null;
-      const show = Boolean(uid && clock && !clock.unavailable) && (support === "ok" && streakUi.pushChecked && (!streakUi.pushEnabled || streakUi.busy) || support === "ios") && (streakUi.busy || Boolean(streakUi.note) || !pushNudgeDismissed(uid));
+      const show = Boolean(uid && clock && !clock.unavailable) && !streakUi.pushElsewhere && (support === "ok" && streakUi.pushChecked && (!streakUi.pushEnabled || streakUi.busy) || support === "ios") && (streakUi.busy || Boolean(streakUi.note) || !pushNudgeDismissed(uid));
       card.classList.toggle("hidden", !show);
       if (!show) return;
       document.getElementById("pushReminderText").textContent = streakUi.note ? streakCopy(streakUi.note)
@@ -1637,8 +1716,19 @@
       if (uid && streakUi.pushEnabled) void syncPushLanguage(uid);
     });
     async function refreshPushState(uid) {
-      if (pushSupport() !== "ok") return;
+      const support = pushSupport();
+      if (support !== "ok" && support !== "ios") return;
       try {
+        // The account's device record: if it points at another device, pushes are already on
+        // for this account, so neither the ask dialog nor the home reminder card should nag here.
+        const stored = await getDoc(doc(db, "pushSubscriptions", uid));
+        const storedEndpoint = stored.exists() ? stored.data().endpoint : "";
+        if (support === "ios") {
+          if (state.member?.uid !== uid) return;
+          streakUi.pushElsewhere = Boolean(storedEndpoint);
+          renderStreakCard();
+          return;
+        }
         const registration = await pushRegistration();
         // Phones keep an old service worker for a long time; check for a newer sw.js on every visit
         // so notification icons (badge) stay current.
@@ -1646,16 +1736,16 @@
         const subscription = await registration?.pushManager.getSubscription();
         let enabled = false;
         if (subscription && Notification.permission === "granted") {
-          const stored = await getDoc(doc(db, "pushSubscriptions", uid));
-          enabled = stored.exists() && stored.data().endpoint === subscription.endpoint;
+          enabled = Boolean(storedEndpoint) && storedEndpoint === subscription.endpoint;
           // Pushes are written in the language stored here: keep it in step with the site language.
           if (enabled && stored.data().language !== currentPushLanguage()) void syncPushLanguage(uid);
         }
         if (state.member?.uid !== uid) return;
         streakUi.pushEnabled = enabled;
+        streakUi.pushElsewhere = !enabled && Boolean(storedEndpoint);
         streakUi.pushChecked = true;
         renderStreakCard();
-        if (!enabled) maybeAskForPush(uid);
+        if (!enabled && !streakUi.pushElsewhere) maybeAskForPush(uid);
       } catch (error) { console.warn("Push reminder state could not be read.", error); }
     }
     function pushKeyBytes(base64) {
@@ -1672,6 +1762,7 @@
           await deleteDoc(doc(db, "pushSubscriptions", uid));
           await subscription?.unsubscribe().catch(() => {});
           streakUi.pushEnabled = false;
+          streakUi.pushElsewhere = false;
         } else {
           const permission = await Notification.requestPermission();
           if (permission !== "granted") { streakUi.note = "remindDenied"; return; }
@@ -1688,6 +1779,7 @@
             lastSentDate: "", updatedAt: serverTimestamp()
           });
           streakUi.pushEnabled = true;
+          streakUi.pushElsewhere = false;
         }
       } catch (error) {
         console.warn("Push reminder could not be changed.", error);
@@ -3680,7 +3772,7 @@
         if (!user) forgetHomeNotices();
         try { localStorage.removeItem(HOME_STATUS_KEY); } catch {}
         document.documentElement.classList.remove("home-known", "verification-locked", "lockproof-locked");
-        streakUi.pushEnabled = false; streakUi.pushChecked = false; streakUi.busy = false; streakUi.note = "";
+        streakUi.pushEnabled = false; streakUi.pushChecked = false; streakUi.pushElsewhere = false; streakUi.busy = false; streakUi.note = "";
         document.getElementById("streakCard").classList.add("hidden");
         document.getElementById("pushReminder").classList.add("hidden");
         document.getElementById("taskTileStatus").classList.add("hidden");

@@ -2,6 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.8.0 — 2026-12-05
+
+- 我的帳號 → 修改密碼 (new): a signed-in member enters the current password and a new one; the app reauthenticates and calls Firebase `updatePassword`, so the new password works immediately (the recovery-code reset still goes through the 5-minute job). Same rules as signup (8+ characters, uppercase, symbol, breached-password check), plus "must differ from the current one"; each problem pops a reminder on its field. Copy in 7 languages. The member Firebase bundle now exports `updatePassword` (rebuilt, `?v=5`).
+- Recovery-code reset: the dialog checks the request status every 10 seconds instead of 30, and switches to sign-in with the account filled in once it is done.
+- Push: an account has one push device. Members who turned pushes on with one device (e.g. their phone) were asked again on every other device (the 要開啟通知嗎？ dialog and the home reminder card). When `pushSubscriptions/{uid}` already points at another device, both now stay hidden; 我的帳號 → 推播通知 can still move pushes to this device.
+- Tests: fixed a stale assertion from 6.7.3 (the reset dialog's breached-password message moved to `resetFieldError`).
+
 ## 6.7.3 — 2026-12-05
 
 - Password reset dialog: a wrong account, incomplete recovery code, password that breaks the rule, mismatched confirmation or breached password now pops the browser's reminder bubble on that field, moves the cursor there and outlines it in red; the message under the form turns red (role="alert") instead of grey. Leaving the new-password field checks the rule at once; typing clears the reminder.
