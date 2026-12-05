@@ -54,7 +54,8 @@ test("member signup, password reset and keyholder signup all run the check", () 
   const app = fs.readFileSync(new URL("../app.js", import.meta.url), "utf8");
   const keyholder = fs.readFileSync(new URL("../keyholder.html", import.meta.url), "utf8");
   assert.match(app, /isPwnedPassword\(data\.password\)/);
-  assert.match(app, /isPwnedPassword\(newPassword\)[^\n]*setResetMessage\("pwned"\)/);
+  assert.match(app, /isPwnedPassword\(newPassword\)[^\n]*resetFieldError\(form\.elements\.password, "pwned"\)/);
+  assert.match(app, /isPwnedPassword\(next\)\) return fieldError\(form\.elements\.password, "pwned"\)/);
   assert.match(keyholder, /isPwnedPassword\(data\.password\)[^\n]*PWNED_MESSAGE/);
 });
 

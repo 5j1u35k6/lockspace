@@ -49,6 +49,7 @@ export function newStatusId(cryptoImpl) {
 
 export const RECOVERY_TEXT = {
   "zh-Hant": {
+    changeMenu: "修改密碼", changeTitle: "修改密碼", currentPassword: "目前密碼", changeHelp: "新密碼至少 8 個字元，須包含 1 個英文大寫字母與 1 個特殊符號。按下後立即生效，其他裝置可能需要重新登入。", changeSubmit: "修改密碼", changing: "修改中…", changed: "密碼已修改，立即生效。下次登入請使用新密碼。", wrongCurrent: "目前密碼不正確。", samePassword: "新密碼不能和目前密碼相同。", changeFailed: "修改失敗，請檢查網路後再試一次。", tooMany: "嘗試次數太多，請稍後再試。",
     menu: "救援碼", title: "密碼救援碼", close: "關閉",
     intro: "Lockspace 不收集 email，忘記密碼時只能用救援碼重設。請把救援碼存在密碼管理器或安全的地方，不要分享給任何人。",
     none: "你還沒有救援碼。", has: "你已經設定救援碼。產生新的救援碼後，舊的會立即失效。",
@@ -63,6 +64,7 @@ export const RECOVERY_TEXT = {
     done: "密碼已重設，請用新密碼登入。", invalid: "帳號或救援碼不正確，密碼沒有變更。", check: "檢查結果", checking: "正在檢查…", stillWaiting: "還在處理中，請稍後再查看。"
   },
   en: {
+    changeMenu: "Change password", changeTitle: "Change password", currentPassword: "Current password", changeHelp: "The new password needs at least 8 characters, including 1 uppercase letter and 1 special character. It works as soon as you save it; other devices may need to sign in again.", changeSubmit: "Change password", changing: "Changing…", changed: "Password changed. It works right away; use it next time you sign in.", wrongCurrent: "The current password is wrong.", samePassword: "The new password must be different from the current one.", changeFailed: "Could not change the password. Check your connection and try again.", tooMany: "Too many attempts. Try again later.",
     menu: "Recovery code", title: "Password recovery code", close: "Close",
     intro: "Lockspace does not collect email, so a recovery code is the only way to reset a forgotten password. Keep it in a password manager or another safe place and never share it.",
     none: "You don't have a recovery code yet.", has: "You already have a recovery code. Creating a new one immediately cancels the old one.",
@@ -77,6 +79,7 @@ export const RECOVERY_TEXT = {
     done: "Your password was reset. Sign in with the new password.", invalid: "The username or recovery code is incorrect. Your password was not changed.", check: "Check result", checking: "Checking…", stillWaiting: "Still processing. Check again a little later."
   },
   ja: {
+    changeMenu: "パスワードを変更", changeTitle: "パスワードを変更", currentPassword: "現在のパスワード", changeHelp: "新しいパスワードは大文字 1 文字と特殊記号 1 文字を含む 8 文字以上です。保存するとすぐに有効になり、他の端末では再ログインが必要になる場合があります。", changeSubmit: "パスワードを変更", changing: "変更中…", changed: "パスワードを変更しました。すぐに有効です。次回から新しいパスワードでログインしてください。", wrongCurrent: "現在のパスワードが正しくありません。", samePassword: "新しいパスワードは現在のパスワードと異なるものにしてください。", changeFailed: "変更できませんでした。接続を確認してもう一度お試しください。", tooMany: "試行回数が多すぎます。しばらくしてからお試しください。",
     menu: "リカバリーコード", title: "パスワードのリカバリーコード", close: "閉じる",
     intro: "Lockspace はメールアドレスを集めないため、パスワードを忘れたときはリカバリーコードでのみ再設定できます。パスワード管理アプリなど安全な場所に保管し、誰にも共有しないでください。",
     none: "まだリカバリーコードがありません。", has: "リカバリーコードは設定済みです。新しいコードを作成すると古いコードはすぐに無効になります。",
@@ -91,6 +94,7 @@ export const RECOVERY_TEXT = {
     done: "パスワードを再設定しました。新しいパスワードでログインしてください。", invalid: "ユーザー名またはリカバリーコードが正しくありません。パスワードは変更されていません。", check: "結果を確認", checking: "確認中…", stillWaiting: "まだ処理中です。少し後でもう一度確認してください。"
   },
   ko: {
+    changeMenu: "비밀번호 변경", changeTitle: "비밀번호 변경", currentPassword: "현재 비밀번호", changeHelp: "새 비밀번호는 대문자 1개와 특수문자 1개를 포함해 8자 이상이어야 합니다. 저장하면 바로 적용되며, 다른 기기에서는 다시 로그인해야 할 수 있습니다.", changeSubmit: "비밀번호 변경", changing: "변경 중…", changed: "비밀번호를 변경했습니다. 바로 적용되며 다음 로그인부터 새 비밀번호를 사용하세요.", wrongCurrent: "현재 비밀번호가 올바르지 않습니다.", samePassword: "새 비밀번호는 현재 비밀번호와 달라야 합니다.", changeFailed: "변경하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.", tooMany: "시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
     menu: "복구 코드", title: "비밀번호 복구 코드", close: "닫기",
     intro: "Lockspace는 이메일을 수집하지 않으므로 비밀번호를 잊었을 때는 복구 코드로만 재설정할 수 있습니다. 비밀번호 관리자 등 안전한 곳에 보관하고 누구와도 공유하지 마세요.",
     none: "아직 복구 코드가 없습니다.", has: "복구 코드가 설정되어 있습니다. 새 코드를 만들면 기존 코드는 즉시 무효가 됩니다.",
@@ -105,6 +109,7 @@ export const RECOVERY_TEXT = {
     done: "비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해 주세요.", invalid: "아이디 또는 복구 코드가 올바르지 않습니다. 비밀번호는 변경되지 않았습니다.", check: "결과 확인", checking: "확인 중…", stillWaiting: "아직 처리 중입니다. 잠시 후 다시 확인해 주세요."
   },
   vi: {
+    changeMenu: "Đổi mật khẩu", changeTitle: "Đổi mật khẩu", currentPassword: "Mật khẩu hiện tại", changeHelp: "Mật khẩu mới cần ít nhất 8 ký tự, gồm 1 chữ in hoa và 1 ký tự đặc biệt. Mật khẩu có hiệu lực ngay khi lưu; các thiết bị khác có thể phải đăng nhập lại.", changeSubmit: "Đổi mật khẩu", changing: "Đang đổi…", changed: "Đã đổi mật khẩu và có hiệu lực ngay. Hãy dùng mật khẩu mới ở lần đăng nhập sau.", wrongCurrent: "Mật khẩu hiện tại không đúng.", samePassword: "Mật khẩu mới phải khác mật khẩu hiện tại.", changeFailed: "Không đổi được mật khẩu. Hãy kiểm tra kết nối rồi thử lại.", tooMany: "Thử quá nhiều lần. Hãy thử lại sau.",
     menu: "Mã khôi phục", title: "Mã khôi phục mật khẩu", close: "Đóng",
     intro: "Lockspace không thu thập email, nên mã khôi phục là cách duy nhất để đặt lại mật khẩu đã quên. Hãy lưu mã trong trình quản lý mật khẩu hoặc nơi an toàn và không chia sẻ với ai.",
     none: "Bạn chưa có mã khôi phục.", has: "Bạn đã có mã khôi phục. Tạo mã mới sẽ hủy mã cũ ngay lập tức.",
@@ -119,6 +124,7 @@ export const RECOVERY_TEXT = {
     done: "Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.", invalid: "Tên đăng nhập hoặc mã khôi phục không đúng. Mật khẩu chưa được thay đổi.", check: "Kiểm tra kết quả", checking: "Đang kiểm tra…", stillWaiting: "Vẫn đang xử lý. Hãy kiểm tra lại sau ít phút."
   },
   ms: {
+    changeMenu: "Tukar kata laluan", changeTitle: "Tukar kata laluan", currentPassword: "Kata laluan semasa", changeHelp: "Kata laluan baharu perlu sekurang-kurangnya 8 aksara, termasuk 1 huruf besar dan 1 aksara khas. Ia berkuat kuasa sebaik sahaja disimpan; peranti lain mungkin perlu log masuk semula.", changeSubmit: "Tukar kata laluan", changing: "Sedang menukar…", changed: "Kata laluan telah ditukar dan berkuat kuasa serta-merta. Gunakannya apabila log masuk seterusnya.", wrongCurrent: "Kata laluan semasa salah.", samePassword: "Kata laluan baharu mesti berbeza daripada yang semasa.", changeFailed: "Kata laluan tidak dapat ditukar. Semak sambungan dan cuba lagi.", tooMany: "Terlalu banyak percubaan. Cuba lagi kemudian.",
     menu: "Kod pemulihan", title: "Kod pemulihan kata laluan", close: "Tutup",
     intro: "Lockspace tidak mengumpul e-mel, jadi kod pemulihan ialah satu-satunya cara untuk menetapkan semula kata laluan yang dilupakan. Simpan dalam pengurus kata laluan atau tempat selamat dan jangan kongsi dengan sesiapa.",
     none: "Anda belum mempunyai kod pemulihan.", has: "Anda sudah mempunyai kod pemulihan. Kod baharu akan membatalkan kod lama serta-merta.",
@@ -133,6 +139,7 @@ export const RECOVERY_TEXT = {
     done: "Kata laluan telah ditetapkan semula. Log masuk dengan kata laluan baharu.", invalid: "Nama pengguna atau kod pemulihan salah. Kata laluan tidak diubah.", check: "Semak keputusan", checking: "Menyemak…", stillWaiting: "Masih diproses. Semak semula sebentar lagi."
   },
   fil: {
+    changeMenu: "Palitan ang password", changeTitle: "Palitan ang password", currentPassword: "Kasalukuyang password", changeHelp: "Kailangang hindi bababa sa 8 character ang bagong password, may 1 malaking letra at 1 special character. Gagana ito agad pagka-save; maaaring kailangang mag-sign in ulit sa ibang device.", changeSubmit: "Palitan ang password", changing: "Pinapalitan…", changed: "Napalitan na ang password at gagana agad. Gamitin ito sa susunod na pag-sign in.", wrongCurrent: "Mali ang kasalukuyang password.", samePassword: "Dapat iba ang bagong password sa kasalukuyan.", changeFailed: "Hindi napalitan ang password. Tingnan ang koneksyon at subukan ulit.", tooMany: "Masyadong maraming subok. Subukan ulit mamaya.",
     menu: "Recovery code", title: "Recovery code ng password", close: "Isara",
     intro: "Hindi nangongolekta ng email ang Lockspace, kaya recovery code lang ang paraan para i-reset ang nakalimutang password. Itago ito sa password manager o ibang ligtas na lugar at huwag ibahagi kaninuman.",
     none: "Wala ka pang recovery code.", has: "May recovery code ka na. Kapag gumawa ka ng bago, agad na mawawalan ng bisa ang luma.",

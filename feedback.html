@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
   <meta name="rating" content="adult">
-  <meta name="application-version" content="6.7.3">
+  <meta name="application-version" content="6.8.0">
   <meta name="translations-version" content="5bf4756425">
   <link rel="icon" href="public/favicon.svg?v=3" type="image/svg+xml">
-  <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=4">
+  <link rel="modulepreload" href="vendor/firebase-12.3.0.min.js?v=5">
   <title>lockspace. 問題回饋</title>
   <style>
     :root{color-scheme:dark;--bg:#090a09;--panel:#121412;--line:#30352f;--text:#f5f4f7;--muted:#afacba;--lime:#b6ff70;--red:#ff91a6}
@@ -76,7 +76,7 @@
   <script src="i18n-runtime.js?v=5bf4756425"></script>
   <script>LockspaceI18n.init();</script>
   <script type="module">
-    import { initializeApp, getAuth, onAuthStateChanged, readMemberProfile, getFirestore, collection, doc, getDocs, setDoc, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=4";
+    import { initializeApp, getAuth, onAuthStateChanged, readMemberProfile, getFirestore, collection, doc, getDocs, setDoc, query, where, serverTimestamp } from "./vendor/firebase-12.3.0.min.js?v=5";
 
     const APP_VERSION=document.querySelector('meta[name="application-version"]').content;
     const config={apiKey:"AIzaSyCaM21hcPsRHxJ-YdIzWpjPu0aneRPPvOI",authDomain:"lockspace-19edc.firebaseapp.com",projectId:"lockspace-19edc",storageBucket:"lockspace-19edc.firebasestorage.app",messagingSenderId:"726438557640",appId:"1:726438557640:web:d0e51ec0280cd1066e32fd"};
@@ -262,9 +262,9 @@
     function esc(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[char])}
   </script>
 <footer class="legal-footer" data-legal-links></footer>
-<script src="sheet-swipe.js?v=6.7.3" defer></script>
-<script src="legal.js?v=6.7.3" defer></script>
-<script src="net-status.js?v=6.7.3" defer></script>
-<script src="select-sheet.js?v=6.7.3" defer></script>
+<script src="sheet-swipe.js?v=6.8.0" defer></script>
+<script src="legal.js?v=6.8.0" defer></script>
+<script src="net-status.js?v=6.8.0" defer></script>
+<script src="select-sheet.js?v=6.8.0" defer></script>
 </body>
 </html>
