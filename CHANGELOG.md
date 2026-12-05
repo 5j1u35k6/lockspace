@@ -2,6 +2,13 @@
 
 Versions follow Major.Minor.Patch (README → Versioning). On 2026-12-01 every earlier release was renumbered under that rule, counting the first release as 1.0.0; "(was x.y.z)" gives the number it originally shipped with, which older commit titles still use. Major releases: 2.0.0 redesigned landing page and member home; 3.0.0 enforced age gate and moved birth dates to private storage (members without an approved proof lose access); 4.0.0 one-screen member home.
 
+## 6.7.1 — 2026-12-05
+
+- Keyholder signup now uses the member password rule (at least 8 characters with one uppercase letter and one special symbol, at most 128) and asks for the password twice. It used to accept 6 characters. Existing keyholders sign in as before.
+- keyholder.html and feedback.html loaded the Firebase bundle as `?v=2` while the member app used `?v=4`, so browsers kept two copies of the same 349 KB file. All pages now use `?v=4`.
+- Accessibility: the hidden native language select behind the globe button is out of the tab order and the accessibility tree (it was an invisible tab stop outside any landmark on keyholder and feedback pages); the badge page has a level-one heading for screen readers. axe reports no issues on index, keyholder, badge, feedback and privacy.
+- README: the vendored bundle is built from Firebase 13.4.0; its file name `firebase-12.3.0.min.js` is historical.
+
 ## 6.7.0 — 2026-12-05
 
 - New passwords are checked against Have I Been Pwned's Pwned Passwords list (`pwned-password.js`) on member signup, password reset with a recovery code, and keyholder signup. A password that appears in a known breach is refused with 這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。 (7 languages). Chrome had been warning members who reused such passwords.

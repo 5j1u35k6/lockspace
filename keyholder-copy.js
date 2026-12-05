@@ -6,7 +6,7 @@ export const KH_TEXT = {
     "← 回首頁": "← Home", "登出": "Sign out", "持鑰者": "Keyholder",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "A wearer can invite one trusted keyholder. The keyholder can see the wearer's verification history and assign tasks.",
     "接受邀請，成為持鑰者": "Accept and become keyholder", "登入": "Sign in", "建立持鑰者帳號": "Create keyholder account",
-    "帳號": "Account", "密碼": "Password", "帳號（3–24 個英數字）": "Account (3–24 letters or digits)", "密碼（至少 6 個字元）": "Password (at least 6 characters)", "顯示名稱": "Display name",
+    "帳號": "Account", "密碼": "Password", "帳號（3–24 個英數字）": "Account (3–24 letters or digits)", "顯示名稱": "Display name",
     "我已年滿 18 歲，並同意隱私權政策與平台使用須知。": "I am 18 or older and agree to the privacy policy and platform terms.",
     "建立帳號": "Create account", "完成持鑰者資料": "Finish keyholder profile",
     "這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。": "This account has not finished member registration. Create a keyholder profile, or go home to register as a member.",
@@ -48,7 +48,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "You can accept once your birth-date check is approved.",
     "請選擇出生日期（必須年滿 18 歲）。": "Choose a date of birth (you must be 18 or older).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "Upload a JPG, PNG or WebP image up to 8 MB.",
     "正在處理圖片…": "Processing the image…", "已送出，等待管理員查驗。": "Sent. Waiting for an admin to review.",
-    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "This password has appeared in a data breach on another site. Choose a new one that you use only for Lockspace.", "帳號或密碼不正確。": "Wrong account or password.", "這個帳號名稱已被使用。": "That account name is taken.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "This password has appeared in a data breach on another site. Choose a new one that you use only for Lockspace.", "密碼（至少 8 個字元，含 1 個英文大寫字母與 1 個特殊符號）": "Password (at least 8 characters, with 1 uppercase letter and 1 special symbol)", "確認密碼": "Confirm password", "密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。": "Password must be at least 8 characters, including one uppercase letter and one special symbol.", "兩次輸入的密碼不一致。": "The passwords entered twice are inconsistent.", "帳號或密碼不正確。": "Wrong account or password.", "這個帳號名稱已被使用。": "That account name is taken.",
     "建立帳號失敗，請稍後再試。": "Could not create the account. Try again later.", "登入失敗，請稍後再試。": "Sign-in failed. Try again later."
   },
   ja: {
@@ -56,7 +56,7 @@ export const KH_TEXT = {
     "← 回首頁": "← ホーム", "登出": "ログアウト", "持鑰者": "キーホルダー",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "装着者は信頼できるキーホルダーを1人招待できます。キーホルダーは装着者の認証履歴を確認し、タスクを指示できます。",
     "接受邀請，成為持鑰者": "招待を受けてキーホルダーになる", "登入": "ログイン", "建立持鑰者帳號": "キーホルダーアカウントを作成",
-    "帳號": "アカウント", "密碼": "パスワード", "帳號（3–24 個英數字）": "アカウント（英数字 3〜24 文字）", "密碼（至少 6 個字元）": "パスワード（6 文字以上）", "顯示名稱": "表示名",
+    "帳號": "アカウント", "密碼": "パスワード", "帳號（3–24 個英數字）": "アカウント（英数字 3〜24 文字）", "顯示名稱": "表示名",
     "我已年滿 18 歲，並同意隱私權政策與平台使用須知。": "18 歳以上であり、プライバシーポリシーと利用規約に同意します。",
     "建立帳號": "アカウントを作成", "完成持鑰者資料": "キーホルダー情報を登録",
     "這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。": "このアカウントは会員登録が完了していません。キーホルダー情報を作成するか、ホームで会員登録を完了してください。",
@@ -98,7 +98,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "生年月日の確認が承認されると招待を受けられます。",
     "請選擇出生日期（必須年滿 18 歲）。": "生年月日を選択してください（18 歳以上）。", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "8 MB 以下の JPG・PNG・WebP 画像をアップロードしてください。",
     "正在處理圖片…": "画像を処理中…", "已送出，等待管理員查驗。": "送信しました。管理者の確認をお待ちください。",
-    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "このパスワードは他のサイトの情報漏えいで流出したことがあります。Lockspace 専用の新しいパスワードを設定してください。", "帳號或密碼不正確。": "アカウントまたはパスワードが正しくありません。", "這個帳號名稱已被使用。": "このアカウント名は使用されています。",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "このパスワードは他のサイトの情報漏えいで流出したことがあります。Lockspace 専用の新しいパスワードを設定してください。", "密碼（至少 8 個字元，含 1 個英文大寫字母與 1 個特殊符號）": "パスワード（8 文字以上、大文字 1 文字と特殊記号 1 文字を含む）", "確認密碼": "パスワードの確認", "密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。": "パスワードは、大文字 1 文字と特殊記号 1 文字を含む 8 文字以上である必要があります。", "兩次輸入的密碼不一致。": "2 回入力したパスワードは一致しません。", "帳號或密碼不正確。": "アカウントまたはパスワードが正しくありません。", "這個帳號名稱已被使用。": "このアカウント名は使用されています。",
     "建立帳號失敗，請稍後再試。": "アカウントを作成できませんでした。しばらくしてから再試行してください。", "登入失敗，請稍後再試。": "ログインに失敗しました。しばらくしてから再試行してください。"
   },
   ko: {
@@ -106,7 +106,7 @@ export const KH_TEXT = {
     "← 回首頁": "← 홈", "登出": "로그아웃", "持鑰者": "키홀더",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "착용자는 신뢰하는 키홀더 한 명을 초대할 수 있습니다. 키홀더는 착용자의 인증 기록을 보고 과제를 지시할 수 있습니다.",
     "接受邀請，成為持鑰者": "초대를 수락하고 키홀더 되기", "登入": "로그인", "建立持鑰者帳號": "키홀더 계정 만들기",
-    "帳號": "계정", "密碼": "비밀번호", "帳號（3–24 個英數字）": "계정 (영문·숫자 3–24자)", "密碼（至少 6 個字元）": "비밀번호 (6자 이상)", "顯示名稱": "표시 이름",
+    "帳號": "계정", "密碼": "비밀번호", "帳號（3–24 個英數字）": "계정 (영문·숫자 3–24자)", "顯示名稱": "표시 이름",
     "我已年滿 18 歲，並同意隱私權政策與平台使用須知。": "만 18세 이상이며 개인정보 처리방침과 이용 약관에 동의합니다.",
     "建立帳號": "계정 만들기", "完成持鑰者資料": "키홀더 정보 완성",
     "這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。": "이 계정은 회원 가입을 마치지 않았습니다. 키홀더 정보를 만들거나 홈에서 회원 가입을 완료하세요.",
@@ -148,7 +148,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "생년월일 확인이 승인되면 초대를 수락할 수 있습니다.",
     "請選擇出生日期（必須年滿 18 歲）。": "생년월일을 선택하세요 (만 18세 이상).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "8MB 이하의 JPG, PNG 또는 WebP 이미지를 올려 주세요.",
     "正在處理圖片…": "이미지 처리 중…", "已送出，等待管理員查驗。": "보냈습니다. 관리자 확인을 기다리는 중입니다.",
-    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "이 비밀번호는 다른 사이트의 정보 유출에서 발견되었습니다. Lockspace에서만 쓰는 새 비밀번호를 정해 주세요.", "帳號或密碼不正確。": "계정 또는 비밀번호가 올바르지 않습니다.", "這個帳號名稱已被使用。": "이미 사용 중인 계정 이름입니다.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "이 비밀번호는 다른 사이트의 정보 유출에서 발견되었습니다. Lockspace에서만 쓰는 새 비밀번호를 정해 주세요.", "密碼（至少 8 個字元，含 1 個英文大寫字母與 1 個特殊符號）": "비밀번호(8자 이상, 대문자 1개와 특수기호 1개 포함)", "確認密碼": "비밀번호 확인", "密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。": "비밀번호는 대문자 1개, 특수기호 1개를 포함해 8자 이상이어야 합니다.", "兩次輸入的密碼不一致。": "두 번 입력한 비밀번호가 일치하지 않습니다.", "帳號或密碼不正確。": "계정 또는 비밀번호가 올바르지 않습니다.", "這個帳號名稱已被使用。": "이미 사용 중인 계정 이름입니다.",
     "建立帳號失敗，請稍後再試。": "계정을 만들 수 없습니다. 잠시 후 다시 시도하세요.", "登入失敗，請稍後再試。": "로그인에 실패했습니다. 잠시 후 다시 시도하세요."
   },
   vi: {
@@ -156,7 +156,7 @@ export const KH_TEXT = {
     "← 回首頁": "← Trang chủ", "登出": "Đăng xuất", "持鑰者": "Người giữ chìa khóa",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "Người đeo có thể mời một người giữ chìa khóa đáng tin cậy. Người giữ chìa khóa xem được lịch sử xác minh của người đeo và giao nhiệm vụ.",
     "接受邀請，成為持鑰者": "Chấp nhận và trở thành người giữ chìa khóa", "登入": "Đăng nhập", "建立持鑰者帳號": "Tạo tài khoản người giữ chìa khóa",
-    "帳號": "Tài khoản", "密碼": "Mật khẩu", "帳號（3–24 個英數字）": "Tài khoản (3–24 chữ cái hoặc số)", "密碼（至少 6 個字元）": "Mật khẩu (ít nhất 6 ký tự)", "顯示名稱": "Tên hiển thị",
+    "帳號": "Tài khoản", "密碼": "Mật khẩu", "帳號（3–24 個英數字）": "Tài khoản (3–24 chữ cái hoặc số)", "顯示名稱": "Tên hiển thị",
     "我已年滿 18 歲，並同意隱私權政策與平台使用須知。": "Tôi đủ 18 tuổi trở lên và đồng ý với chính sách quyền riêng tư và điều khoản nền tảng.",
     "建立帳號": "Tạo tài khoản", "完成持鑰者資料": "Hoàn tất hồ sơ người giữ chìa khóa",
     "這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。": "Tài khoản này chưa hoàn tất đăng ký thành viên. Hãy tạo hồ sơ người giữ chìa khóa, hoặc về trang chủ để đăng ký thành viên.",
@@ -198,7 +198,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "Bạn có thể chấp nhận sau khi xác minh ngày sinh được duyệt.",
     "請選擇出生日期（必須年滿 18 歲）。": "Chọn ngày sinh (phải đủ 18 tuổi).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "Tải lên ảnh JPG, PNG hoặc WebP tối đa 8 MB.",
     "正在處理圖片…": "Đang xử lý ảnh…", "已送出，等待管理員查驗。": "Đã gửi. Đang chờ quản trị viên xét duyệt.",
-    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Mật khẩu này từng bị lộ trong một vụ rò rỉ dữ liệu ở trang khác. Hãy chọn mật khẩu mới chỉ dùng cho Lockspace.", "帳號或密碼不正確。": "Sai tài khoản hoặc mật khẩu.", "這個帳號名稱已被使用。": "Tên tài khoản này đã được dùng.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Mật khẩu này từng bị lộ trong một vụ rò rỉ dữ liệu ở trang khác. Hãy chọn mật khẩu mới chỉ dùng cho Lockspace.", "密碼（至少 8 個字元，含 1 個英文大寫字母與 1 個特殊符號）": "Mật khẩu (ít nhất 8 ký tự, có 1 chữ in hoa và 1 ký hiệu đặc biệt)", "確認密碼": "Xác nhận mật khẩu", "密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。": "Mật khẩu phải có ít nhất 8 ký tự, bao gồm một chữ in hoa và một ký hiệu đặc biệt.", "兩次輸入的密碼不一致。": "Mật khẩu được nhập hai lần không nhất quán.", "帳號或密碼不正確。": "Sai tài khoản hoặc mật khẩu.", "這個帳號名稱已被使用。": "Tên tài khoản này đã được dùng.",
     "建立帳號失敗，請稍後再試。": "Không tạo được tài khoản. Vui lòng thử lại sau.", "登入失敗，請稍後再試。": "Đăng nhập không thành công. Vui lòng thử lại sau."
   },
   ms: {
@@ -206,7 +206,7 @@ export const KH_TEXT = {
     "← 回首頁": "← Laman utama", "登出": "Log keluar", "持鑰者": "Pemegang kunci",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "Pemakai boleh menjemput seorang pemegang kunci yang dipercayai. Pemegang kunci boleh melihat sejarah pengesahan pemakai dan memberi tugasan.",
     "接受邀請，成為持鑰者": "Terima dan jadi pemegang kunci", "登入": "Log masuk", "建立持鑰者帳號": "Cipta akaun pemegang kunci",
-    "帳號": "Akaun", "密碼": "Kata laluan", "帳號（3–24 個英數字）": "Akaun (3–24 huruf atau angka)", "密碼（至少 6 個字元）": "Kata laluan (sekurang-kurangnya 6 aksara)", "顯示名稱": "Nama paparan",
+    "帳號": "Akaun", "密碼": "Kata laluan", "帳號（3–24 個英數字）": "Akaun (3–24 huruf atau angka)", "顯示名稱": "Nama paparan",
     "我已年滿 18 歲，並同意隱私權政策與平台使用須知。": "Saya berumur 18 tahun ke atas dan bersetuju dengan dasar privasi serta terma platform.",
     "建立帳號": "Cipta akaun", "完成持鑰者資料": "Lengkapkan profil pemegang kunci",
     "這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。": "Akaun ini belum selesai pendaftaran ahli. Cipta profil pemegang kunci, atau kembali ke laman utama untuk mendaftar sebagai ahli.",
@@ -248,7 +248,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "Anda boleh menerima selepas semakan tarikh lahir diluluskan.",
     "請選擇出生日期（必須年滿 18 歲）。": "Pilih tarikh lahir (mesti berumur 18 tahun ke atas).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "Muat naik imej JPG, PNG atau WebP sehingga 8 MB.",
     "正在處理圖片…": "Memproses imej…", "已送出，等待管理員查驗。": "Dihantar. Menunggu semakan pentadbir.",
-    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Kata laluan ini pernah terdedah dalam kebocoran data di laman lain. Pilih kata laluan baharu yang anda gunakan untuk Lockspace sahaja.", "帳號或密碼不正確。": "Akaun atau kata laluan salah.", "這個帳號名稱已被使用。": "Nama akaun itu telah digunakan.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Kata laluan ini pernah terdedah dalam kebocoran data di laman lain. Pilih kata laluan baharu yang anda gunakan untuk Lockspace sahaja.", "密碼（至少 8 個字元，含 1 個英文大寫字母與 1 個特殊符號）": "Kata laluan (sekurang-kurangnya 8 aksara, dengan 1 huruf besar dan 1 simbol khas)", "確認密碼": "Sahkan kata laluan", "密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。": "Kata laluan mestilah sekurang-kurangnya 8 aksara, termasuk satu huruf besar dan satu simbol khas.", "兩次輸入的密碼不一致。": "Kata laluan yang dimasukkan dua kali tidak konsisten.", "帳號或密碼不正確。": "Akaun atau kata laluan salah.", "這個帳號名稱已被使用。": "Nama akaun itu telah digunakan.",
     "建立帳號失敗，請稍後再試。": "Akaun tidak dapat dicipta. Cuba lagi nanti.", "登入失敗，請稍後再試。": "Log masuk gagal. Cuba lagi nanti."
   },
   fil: {
@@ -256,7 +256,7 @@ export const KH_TEXT = {
     "← 回首頁": "← Home", "登出": "Mag-sign out", "持鑰者": "Keyholder",
     "配戴者可以邀請一位信任的持鑰者。持鑰者能查看配戴者的驗證紀錄，並指派任務。": "Maaaring mag-imbita ang nagsusuot ng isang pinagkakatiwalaang keyholder. Makikita ng keyholder ang verification history ng nagsusuot at makapagbibigay ng mga gawain.",
     "接受邀請，成為持鑰者": "Tanggapin at maging keyholder", "登入": "Mag-sign in", "建立持鑰者帳號": "Gumawa ng keyholder account",
-    "帳號": "Account", "密碼": "Password", "帳號（3–24 個英數字）": "Account (3–24 letra o numero)", "密碼（至少 6 個字元）": "Password (hindi bababa sa 6 na character)", "顯示名稱": "Display name",
+    "帳號": "Account", "密碼": "Password", "帳號（3–24 個英數字）": "Account (3–24 letra o numero)", "顯示名稱": "Display name",
     "我已年滿 18 歲，並同意隱私權政策與平台使用須知。": "Ako ay 18 taong gulang pataas at sumasang-ayon sa privacy policy at mga tuntunin ng platform.",
     "建立帳號": "Gumawa ng account", "完成持鑰者資料": "Kumpletuhin ang keyholder profile",
     "這個帳號尚未完成會員註冊。你可以先建立持鑰者資料，或回首頁完成會員註冊。": "Hindi pa tapos ang pagpaparehistro ng account na ito bilang miyembro. Gumawa ng keyholder profile, o bumalik sa home para magparehistro bilang miyembro.",
@@ -298,7 +298,7 @@ export const KH_TEXT = {
     "通過生日查驗後才能接受邀請。": "Makakatanggap ka kapag naaprubahan ang iyong birth-date check.",
     "請選擇出生日期（必須年滿 18 歲）。": "Pumili ng petsa ng kapanganakan (dapat 18 pataas).", "請上傳 8 MB 以內的 JPG、PNG 或 WebP 圖片。": "Mag-upload ng JPG, PNG o WebP na larawan na hanggang 8 MB.",
     "正在處理圖片…": "Pinoproseso ang larawan…", "已送出，等待管理員查驗。": "Naipadala. Hinihintay ang pagsusuri ng admin.",
-    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Lumabas na ang password na ito sa isang data breach sa ibang site. Pumili ng bagong password na para lang sa Lockspace.", "帳號或密碼不正確。": "Mali ang account o password.", "這個帳號名稱已被使用。": "Ginagamit na ang account name na iyan.",
+    "這組密碼曾出現在其他網站的外洩資料中，請換一組只用在 Lockspace 的密碼。": "Lumabas na ang password na ito sa isang data breach sa ibang site. Pumili ng bagong password na para lang sa Lockspace.", "密碼（至少 8 個字元，含 1 個英文大寫字母與 1 個特殊符號）": "Password (hindi bababa sa 8 character, may 1 malaking letra at 1 special symbol)", "確認密碼": "Kumpirmahin ang password", "密碼須至少 8 個字元，包含一個英文大寫字母與一個特殊符號。": "Dapat hindi bababa sa 8 character ang password, kasama ang isang malaking letra at isang espesyal na simbolo.", "兩次輸入的密碼不一致。": "Hindi magkapareho ang dalawang password na inilagay.", "帳號或密碼不正確。": "Mali ang account o password.", "這個帳號名稱已被使用。": "Ginagamit na ang account name na iyan.",
     "建立帳號失敗，請稍後再試。": "Hindi nagawa ang account. Subukang muli mamaya.", "登入失敗，請稍後再試。": "Hindi naka-sign in. Subukang muli mamaya."
   }
 };
