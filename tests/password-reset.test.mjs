@@ -95,3 +95,12 @@ test('the shipped public key is RSA 3072 and the app seals before writing', () =
   const workflow = readFileSync(new URL('../.github/workflows/password-resets.yml', import.meta.url), 'utf8');
   assert.match(workflow, /RESET_PRIVATE_KEY: \$\{\{ secrets\.RESET_PRIVATE_KEY \}\}/);
 });
+
+test('the reset dialog pops a reminder on the field that breaks a rule', () => {
+  const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  assert.match(app, /input\.setCustomValidity\(rt\(key\)\);[\s\S]{0,120}input\.reportValidity\(\);/);
+  for (const [field, key] of [['account', 'badAccount'], ['code', 'badCode'], ['password', 'badPassword'], ['confirm', 'mismatch'], ['password', 'pwned']])
+    assert.match(app, new RegExp(`resetFieldError\\(form\\.elements\\.${field}, "${key}"\\)`));
+  assert.match(app, /form\.elements\.password\.addEventListener\("blur"/);
+  assert.match(readFileSync(new URL('../app.css', import.meta.url), 'utf8'), /#passwordResetMessage\.error\{/);
+});
